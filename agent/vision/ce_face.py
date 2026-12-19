@@ -23,9 +23,10 @@ CE_VECTOR_WIDTH = 64
 CE_VECTOR_HEIGHT = 29
 #: 空礼装位（灰色卡背）实测饱和度 20~28，装备礼装 45+；取 32 留余量。
 MIN_SATURATION = 32.0
-#: 正确礼装相似度 0.49~0.61，错误最高约 0.46；阈值取 0.45 并配合 margin。
-MIN_SCORE = 0.45
-MIN_MARGIN = 0.02
+#: 正确礼装相似度 0.86~0.99，错误最高约 0.70；阈值取 0.80 并配合 margin。
+#: 2026-12-19 修正 CE_BOX_REL 对齐后从 0.45/0.02 收紧，避免近似卡面误采信。
+MIN_SCORE = 0.80
+MIN_MARGIN = 0.10
 
 
 @dataclass(frozen=True)

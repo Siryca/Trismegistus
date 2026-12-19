@@ -119,7 +119,24 @@ class TestFormationIdentify(unittest.TestCase):
         )
         self.assertEqual(result.servants.get(5), "4000100")
         self.assertEqual(result.servants.get(3), "504400")
-        self.assertEqual(result.craft_essences.get(5), "9405510")
+        # 配置变更页槽 5 的礼装不在当前向量库里（旧 ROI 偏位时曾误命中的 9405510 已废弃），
+        # 识别不到时保持 fail-closed，不应写入错误礼装。
+        self.assertNotIn(5, result.craft_essences)
+
+    def test_user_team_ce_box_scores_are_high(self):
+        """礼装裁剪框必须对齐卡面全幅：夹具 06 的三张礼装相似度应 >0.9 而不是旧版的 ~0.5。"""
+        from agent.vision.formation import read_slots
+
+        frame = _frame(USER_TEAM)
+        slots = read_slots(frame, IMAGE_ROOT)
+        expected = {1: (9402090, "圣夜晚餐"), 2: (9402830, "新的起始"), 3: (9407480, "来自ＮＦＦ的爱")}
+        for slot_no, (ce_id, name) in expected.items():
+            hit = self.ces.identify_card(frame, slots[slot_no - 1].ce_box)
+            self.assertIsNotNone(hit)
+            self.assertEqual(hit.ce_id, ce_id, name)
+            self.assertTrue(hit.accepted)
+            self.assertGreater(hit.score, 0.90, f"槽 {slot_no} 礼装相似度偏低: {hit.describe()}")
+            self.assertGreater(hit.margin, 0.30, f"槽 {slot_no} 礼装 margin 过低: {hit.describe()}")
 
     def test_empty_support_slot_keeps_placeholder(self):
         from agent.vision.formation import read_slots
