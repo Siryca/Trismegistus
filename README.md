@@ -11,11 +11,11 @@
 
 <p align="center">基于 <a href="https://github.com/MaaXYZ/MaaFramework">MaaFramework</a> 的 <strong>Fate/Grand Order（FGO）自动化助手</strong>（实验性）· 简称 <strong>Tris</strong></p>
 
-- **当前版本**：`0.15.2`
+- **当前版本**：`0.15.3`
 - **代码仓库**：`https://github.com/Siryca/Trismegistus`
 - **项目图标**：`assets/icon/trismegistus_icon_256.png`（特里斯墨吉斯忒斯方形图标，1024 PNG + 16~256 多尺寸 ICO）
 - **运行环境**：Windows · 横屏 16:9（推荐 1280×720）· 已实机验证 MuMu 12
-- **质量状态**：全量单元测试 **714 条通过（1 跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
+- **质量状态**：全量单元测试 **717 条通过（1 跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
 - **分发产物**：`dist/Trismegistus/Trismegistus.exe`（PyInstaller onedir，约 642.4 MB）
 
 项目通过**截图识别 + 模拟点击**操作游戏，不修改游戏文件、不注入进程、不读写内存；不自动消耗圣晶石、令咒等付费资源。
@@ -220,7 +220,7 @@ Trismegistus/
 
 ### 4. 战斗与编队
 
-- 编队 6 格从者/礼装识别、助战位定位（按「+助战」标记所在格判定，不写死格位）。
+- 编队 6 格从者/礼装识别、助战位定位（按「+助战」标记所在格判定，不写死格位）；助战选择完成后把**实际检测到的助战格**与**精确从者 ID**写入编队识别提示，同名多职阶从者（如 Caster/Berserker 阿尔托莉雅·卡斯特）不会被错误职阶覆盖；ORB 低置信/漏识别时对同一候选集懒加载 SIFT 二次匹配（修复陈宫等低纹理卡面漏识）。
 - 战斗方案：优先执行 Chaldea / 本地方案（`assets/schema/battle_plan.schema.json`），无方案时走启发式；3T 编队校验；技能优先级配置；换人（order change）动作已实现。
 - 感知：阶段指示灯、血量/波次、NP、技能 CD、手牌、宝具卡；战败画面 OCR「战斗不能」早停。
 - 安全停止：危险模板硬停 / 未知画面超时软停并落截图；白名单页面放行；支持停止后继续与任务队列暂停。
@@ -267,6 +267,7 @@ Trismegistus/
 
 | 版本 | 主要变更 |
 |---|---|
+| **0.15.3** | 修复编队从者识别：① 同名多职阶从者的 OCR 解析不再取第一个 ID 的职阶（`_class_of` 仅在唯一职阶时返回，避免助战位被 Caster 提示覆盖）；② 助战选择完成后按「+助战」实际位置写入精确从者 ID 提示，编队识别优先用该 ID 约束助战位候选，指定从者 ID 时不再被职阶名否决；③ ORB 低置信/失败时对当前候选集懒加载 SIFT 二次匹配（陈宫 504400 从 ORB ~0.017 提升到 SIFT ~0.22、good 94）；新增真实队伍夹具 `09_support_slot3_full_team.png` 与 3 条回归测试 |
 | **0.15.2** | 启动时自动清理版本低于内置资源基线的过期热更 overlay（旧 `hot/` 的 pipeline 曾覆盖新版 `05_main.json`，导致每日任务走回旧 `日常-点击每日任务` 模板链并卡死）；仅删除状态中登记且 sha256 一致的派生缓存，不碰配置/日志；补 2 条清理回归测试 |
 | **0.15.1** | 修复编队礼装识别误判：`CE_BOX_REL` 由 `(0,295,170,77)` 修正为 `(-14,284,188,84)`（完整对齐游戏内礼装卡面与 EquipFaces），正确礼装相似度从 ~0.5 提升到 0.86~0.99；`CraftEssenceLibrary` 阈值收紧为 `MIN_SCORE=0.80 / MIN_MARGIN=0.10`；补对齐回归测试 |
 | **0.15.0** | 项目更名为 **Trismegistus**（全称 *Spiritron Calculation Engine: Trismegistus*，简称 Tris）：GitHub 仓库迁至 `Siryca/Trismegistus`，程序改名 `Trismegistus.exe`（产物目录 `dist/Trismegistus`）；窗口/侧栏/关于页/CLI 品牌同步更新，README/关于页加入「致敬紫苑与特里斯墨吉斯忒斯Ⅱ」；新增内部 CLI 别名 `sion.py`；热更与 User-Agent 同步新仓库名；保留用户数据目录 `%LOCALAPPDATA%\MAA_AUTO_FGO` 兼容 |

@@ -78,6 +78,7 @@ def identify_formation(
     face_library: Any = None,
     ce_library: Any = None,
     class_overrides: dict[int, str | None] | None = None,
+    servant_overrides: dict[int, Iterable[Any]] | None = None,
     identify_ce: bool = True,
 ) -> FormationServants:
     """识别编队页。
@@ -98,6 +99,9 @@ def identify_formation(
         要识别的槽位；默认 1..6。传 `()` 表示不识别从者。
     class_overrides:
         slot → 职阶覆盖（助战选择刚写入的职阶比编队徽章可信）。
+    servant_overrides:
+        slot → 已知从者 ID 候选（助战位刚选中的从者 ID 是精确约束，
+        优先于职阶候选；避免同名多职阶/立绘被「+助战」徽章遮挡时 ORB 认错）。
     """
     from agent.vision.formation import read_slots  # noqa: PLC0415
 
@@ -129,6 +133,11 @@ def identify_formation(
         else tuple(sorted({int(s) for s in slots_to_identify if 1 <= int(s) <= 6}))
     )
     overrides = {int(k): v for k, v in (class_overrides or {}).items()}
+    id_overrides = {
+        int(k): shared_ids
+        for k, raw_ids in (servant_overrides or {}).items()
+        if (shared_ids := _as_candidate_ids(raw_ids or ()))
+    }
 
     servants: dict[int, str] = {}
     craft_essences: dict[int, str] = {}
@@ -143,14 +152,17 @@ def identify_formation(
                 craft_essences[slot_no] = str(ce_hit.ce_id)
 
         class_name = getattr(info, "class_name", "")
+        is_support = bool(getattr(info, "is_support", False))
+        # 助战位：刚选完的精确从者 ID 优先（同名多职阶/「+助战」遮挡时也只认它）。
+        support_ids = id_overrides.get(slot_no, []) if is_support else []
         # 助战提示只用于助战位；普通位保留编队页自己的职阶，避免旧提示串位。
-        if class_name and getattr(info, "is_support", False):
+        if class_name and is_support:
             class_name = overrides.get(slot_no) or class_name
-        elif not class_name and getattr(info, "is_support", False):
+        elif not class_name and is_support:
             class_name = overrides.get(slot_no) or ""
-        if not class_name:
+        if not class_name and not support_ids:
             continue
-        candidates = _as_candidate_ids(index.candidates(class_name))
+        candidates = list(support_ids) if support_ids else _as_candidate_ids(index.candidates(class_name))
         if not candidates:
             continue
         hit = face_library.identify_card(

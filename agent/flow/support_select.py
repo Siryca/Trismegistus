@@ -709,16 +709,28 @@ def bind_ocr_frame(ocr, frame):
 
 
 def _class_of(ids: tuple[str, ...], servant_index: object | None) -> str | None:
-    """从从者 ID 查职阶（比读 UI 上的职阶图标准得多）。"""
+    """从从者 ID 查职阶（比读 UI 上的职阶图标准得多）。
+
+    ⚠ 同名多版本从者的 OCR 名称会解析出多个不同职阶的 ID
+    （如「阿尔托莉雅·卡斯特」同时有 Caster 504500 和 Berserker 704700）。
+    这种情况下不能取第一个 ID 的职阶——否则会把助战位职阶覆盖错；
+    只有所有可解析 ID 的职阶唯一时才返回，否则返回 None 交给 UI/候选约束。
+    """
     if servant_index is None or not ids:
         return None
+    classes: set[str] = set()
     for ident in ids:
         try:
             entry = servant_index.get(int(ident))  # type: ignore[attr-defined]
         except (TypeError, ValueError):
             continue
-        if entry is not None:
-            return getattr(entry, "class_name", None)
+        if entry is None:
+            continue
+        class_name = getattr(entry, "class_name", None)
+        if class_name:
+            classes.add(str(class_name))
+    if len(classes) == 1:
+        return next(iter(classes))
     return None
 
 
@@ -824,7 +836,9 @@ def entry_matches(entry: SupportEntry, cand: SupportCandidate) -> bool:
         # 精确相等几乎不可能命中。真子串仍然足够精确（玩家名很少互为子串）。
         if not player_match(entry.player_name, cand.player):
             return False
-    if cand.class_name is not None:
+    if cand.class_name is not None and not cand.servant_ids:
+        # 只有「未指定精确从者 ID」时职阶才是主判据；已指定从者 ID 时
+        # entry.class_name 可能因同名多职阶为 None，不能再拿它否决 ID 命中。
         if entry.class_name != cand.class_name:
             return False
     if cand.min_level is not None:

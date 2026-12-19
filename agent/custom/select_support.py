@@ -248,6 +248,29 @@ def _refresh_support_list(click, screencap, sleep, ocr=None) -> bool:
     return True
 
 
+def _support_hint_from_pick(
+    entry, cand, slot, servant_index
+) -> tuple[str | None, tuple[str, ...]]:
+    """整理写入编队识别的助战提示：(职阶, 精确从者 ID 候选)。
+
+    优先用命中候选的精确 ID 查职阶；OCR 名称解析出的同名多职阶
+    （如「阿尔托莉雅·卡斯特」→ Caster/Berserker 两个 ID）不能决定职阶，
+    此时退回候选/条目的唯一职阶，最后用编队页「+助战」格读到的职阶。
+    """
+    from agent.flow.support_select import _class_of, candidate_class  # noqa: PLC0415
+
+    cand_ids = tuple(str(x) for x in (getattr(cand, "servant_ids", ()) or ()) if str(x).strip())
+    hint_ids = cand_ids or tuple(str(x) for x in (getattr(entry, "servant_ids", ()) or ()))
+    hint_class = (
+        _class_of(cand_ids, servant_index)
+        or candidate_class(cand, servant_index)
+        or _class_of(tuple(entry.servant_ids), servant_index)
+        or getattr(entry, "class_name", None)
+        or getattr(slot, "class_name", None)
+    )
+    return hint_class, hint_ids
+
+
 class SelectSupportAction(CustomAction):
     def run(self, context_: Context, argv: CustomAction.RunArg):
         import time  # noqa: PLC0415
@@ -545,8 +568,14 @@ class SelectSupportAction(CustomAction):
                     )
                 log.info("助战选择完成，已回到队伍确认页")
                 try:
-                    context.set_support_hint(
-                        slot.slot_index + 1, entry.class_name, entry.servant_ids
+                    hint_class, hint_ids = _support_hint_from_pick(entry, cand, slot, index)
+                    context.set_support_hint(slot.slot_index + 1, hint_class, hint_ids)
+                    log.info(
+                        "助战格位提示：slot%d 职阶=%s 候选ID=%s（依据「+助战」标记 slot_index=%d）",
+                        slot.slot_index + 1,
+                        hint_class or "?",
+                        "/".join(hint_ids) or "-",
+                        slot.slot_index,
                     )
                 except Exception as exc:  # noqa: BLE001 - hint 只用于纠偏，不能影响主流程
                     log.warning("记录助战格位提示失败：%s", exc)

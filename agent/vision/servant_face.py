@@ -44,6 +44,16 @@ MIN_GOOD = 3
 #: 查询卡面裁剪内缩，避开卡片边框/顶部标签。
 CARD_INSET = 5
 
+#: ORB 低置信时将同一候选集交给 SIFT 二次匹配。
+#: 实测陈宫（504400）卡面线条平、被职阶徽章/星标遮挡，ORB 只有 ~0.017 分，
+#: 容易漏识别；SIFT 对同一裁剪可得到 ~0.22 分、94 个 good match，余量充足。
+ORB_FALLBACK_SCORE = 0.03
+ORB_FALLBACK_MARGIN = 0.01
+SIFT_FEATURES = 500
+SIFT_MIN_SCORE = 0.08
+SIFT_MIN_MARGIN = 0.03
+SIFT_MIN_GOOD = 10
+
 
 @dataclass(frozen=True)
 class FaceHit:
@@ -103,6 +113,11 @@ class ServantFaceLibrary:
         self._bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=False)
         #: servant_id → [(ascension, keypoints, descriptors)]
         self._db: dict[str, list[tuple[str, Any, Any]]] = {}
+        #: servant_id → [(ascension, 模板路径)]，供 SIFT 按需懒构建
+        self._paths: dict[str, list[tuple[str, Path]]] = {}
+        self._sift_engine: Any = None
+        self._sift_matcher: Any = None
+        self._sift_db: dict[str, list[tuple[str, Any, Any]]] = {}
         started = time.perf_counter()
         for path in sorted(root.glob("*.png")):
             stem = path.stem
@@ -113,6 +128,7 @@ class ServantFaceLibrary:
                 continue
             sid = str(int(body[:-1]))
             asc = str(int(body[-1]))
+            self._paths.setdefault(sid, []).append((asc, path))
             image = _read_bgr(path)
             if image is None:
                 continue
@@ -158,12 +174,9 @@ class ServantFaceLibrary:
     ) -> FaceHit | None:
         """识别一张编队卡片。
 
-        candidate_ids 为空或 None 时不做候选约束（很慢，诊断用）。
+        candidate_ids 为空或 None 时不做候选约束（很慢，诊断用）；
+        给了候选且 ORB 低置信时，会用 SIFT 在同一候选集上二次匹配。
         """
-        kp_q, des_q = self._query(frame, box)
-        if des_q is None or kp_q is None or len(kp_q) < 8:
-            return None
-
         allowed: set[str] | None = None
         if candidate_ids is not None:
             allowed = set()
@@ -177,6 +190,33 @@ class ServantFaceLibrary:
                     continue
             if not allowed:
                 return None
+
+        orb_hit = self._identify_orb(frame, box, allowed)
+        low_orb = orb_hit is None or not orb_hit.accepted or (
+            orb_hit.score < ORB_FALLBACK_SCORE
+            or orb_hit.margin < ORB_FALLBACK_MARGIN
+        )
+        if allowed is not None and low_orb:
+            try:
+                sift_hit = self._identify_sift(frame, box, allowed)
+            except Exception:  # noqa: BLE001 - 二次匹配异常时退回 ORB 结果
+                sift_hit = None
+            if sift_hit is not None and sift_hit.accepted:
+                return sift_hit
+            if orb_hit is None or not orb_hit.accepted:
+                return sift_hit
+        return orb_hit
+
+    def _identify_orb(
+        self,
+        frame: Any,
+        box: tuple[int, int, int, int],
+        allowed: set[str] | None,
+    ) -> FaceHit | None:
+        """ORB 匹配（主识别器）。"""
+        kp_q, des_q = self._query(frame, box)
+        if des_q is None or kp_q is None or len(kp_q) < 8:
+            return None
 
         per_servant: dict[str, tuple[float, str, int]] = {}
         for sid, items in self._db.items():
@@ -206,30 +246,111 @@ class ServantFaceLibrary:
         else:
             second_id, second_score = "", 0.0
 
-        hit = FaceHit(
+        margin = score - second_score
+        accepted = (
+            score >= self.min_score
+            and good >= self.min_good
+            and (len(ranked) == 1 or margin >= self.min_margin)
+        )
+        return FaceHit(
             servant_id=sid,
             variant=variant,
             score=score,
-            margin=score - second_score,
+            margin=margin,
             second_id=second_id,
             second_score=second_score,
             good=good,
             card_box=box,
+            accepted=accepted,
         )
-        # 单候选时 margin=score；只要 good/score 过线即可。多候选额外要求领先。
+
+    def _sift_items(self, sid: str) -> list[tuple[str, Any, Any]]:
+        """按从者懒构建 SIFT 模板（只在实际回退时计算，避免拖慢启动）。"""
+        if sid in self._sift_db:
+            return self._sift_db[sid]
+        import cv2  # noqa: PLC0415
+
+        if self._sift_engine is None:
+            self._sift_engine = cv2.SIFT_create(nfeatures=SIFT_FEATURES)
+            self._sift_matcher = cv2.BFMatcher(cv2.NORM_L2)
+        items: list[tuple[str, Any, Any]] = []
+        for asc, path in self._paths.get(sid, []):
+            image = _read_bgr(path)
+            if image is None:
+                continue
+            kp, des = self._sift_engine.detectAndCompute(
+                cv2.cvtColor(image, cv2.COLOR_BGR2GRAY), None
+            )
+            if des is not None and kp:
+                items.append((asc, kp, des))
+        self._sift_db[sid] = items
+        return items
+
+    def _identify_sift(
+        self,
+        frame: Any,
+        box: tuple[int, int, int, int],
+        allowed: set[str],
+    ) -> FaceHit | None:
+        """SIFT 二次匹配：挽救低纹理/被遮挡卡面的漏识别与误识别。"""
+        import cv2  # noqa: PLC0415
+
+        if self._sift_engine is None:
+            self._sift_engine = cv2.SIFT_create(nfeatures=SIFT_FEATURES)
+            self._sift_matcher = cv2.BFMatcher(cv2.NORM_L2)
+        x, y, w, h = box
+        x += CARD_INSET
+        y += CARD_INSET
+        w = max(1, w - CARD_INSET * 2)
+        h = max(1, h - CARD_INSET * 2)
+        crop = frame[y : y + h, x : x + w]
+        if crop.size == 0:
+            return None
+        kp_q, des_q = self._sift_engine.detectAndCompute(
+            cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY), None
+        )
+        if des_q is None or kp_q is None or len(kp_q) < 8:
+            return None
+
+        per_servant: dict[str, tuple[float, str, int]] = {}
+        for sid in sorted(allowed):
+            best_score = 0.0
+            best_variant = ""
+            best_good = 0
+            for asc, kp_t, des_t in self._sift_items(sid):
+                matches = self._sift_matcher.knnMatch(des_q, des_t, k=2)
+                good = [m for m, n in matches if m.distance < MATCH_RATIO * n.distance]
+                denom = max(min(len(kp_q), len(kp_t)), 1)
+                score = len(good) / denom
+                if score > best_score or (score == best_score and len(good) > best_good):
+                    best_score = float(score)
+                    best_variant = asc
+                    best_good = len(good)
+            if best_score > 0:
+                per_servant[sid] = (best_score, best_variant, best_good)
+        if not per_servant:
+            return None
+
+        ranked = sorted(per_servant.items(), key=lambda item: -item[1][0])
+        sid, (score, variant, good) = ranked[0]
+        if len(ranked) > 1:
+            second_id, (second_score, _, _) = ranked[1]
+        else:
+            second_id, second_score = "", 0.0
+        margin = score - second_score
         accepted = (
-            hit.score >= self.min_score
-            and hit.good >= self.min_good
-            and (len(ranked) == 1 or hit.margin >= self.min_margin)
+            score >= SIFT_MIN_SCORE
+            and good >= SIFT_MIN_GOOD
+            and (len(ranked) == 1 or margin >= SIFT_MIN_MARGIN)
         )
         return FaceHit(
-            servant_id=hit.servant_id,
-            variant=hit.variant,
-            score=hit.score,
-            margin=hit.margin,
-            second_id=hit.second_id,
-            second_score=hit.second_score,
-            good=hit.good,
+            servant_id=sid,
+            variant=variant,
+            score=score,
+            margin=margin,
+            second_id=second_id,
+            second_score=second_score,
+            good=good,
             card_box=box,
             accepted=accepted,
         )
@@ -243,7 +364,13 @@ __all__ = [
     "MIN_MARGIN",
     "MIN_SCORE",
     "NARROW_DIR",
+    "ORB_FALLBACK_MARGIN",
+    "ORB_FALLBACK_SCORE",
     "ORB_FEATURES",
     "ORB_FAST_THRESHOLD",
+    "SIFT_FEATURES",
+    "SIFT_MIN_GOOD",
+    "SIFT_MIN_MARGIN",
+    "SIFT_MIN_SCORE",
     "ServantFaceLibrary",
 ]

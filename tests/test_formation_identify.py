@@ -14,6 +14,7 @@ FIXTURES = ROOT / "tests" / "fixtures" / "captures" / "formation"
 USER_TEAM = FIXTURES / "06_user_team.png"
 SUPPORT_SLOT5 = FIXTURES / "07_support_slot5.png"
 EMPTY_SUPPORT = FIXTURES / "08_empty_support.png"
+FULL_TEAM_SLOT3 = FIXTURES / "09_support_slot3_full_team.png"
 IMAGE_ROOT = ROOT / "assets" / "resource" / "base" / "image"
 CHALDEA = Path("G:/FGO_Auto/chaldea/userdata/game")
 CE_INDEX = ROOT / "data" / "index" / "ce_face_index.npz"
@@ -137,6 +138,79 @@ class TestFormationIdentify(unittest.TestCase):
             self.assertTrue(hit.accepted)
             self.assertGreater(hit.score, 0.90, f"槽 {slot_no} 礼装相似度偏低: {hit.describe()}")
             self.assertGreater(hit.margin, 0.30, f"槽 {slot_no} 礼装 margin 过低: {hit.describe()}")
+
+    def test_support_marker_slot3_and_sift_fallback(self):
+        """真实队伍：+助战在 slot3；低纹理的陈宫(slot5) 走 SIFT 回退也能识别。"""
+        from agent.vision.formation import read_slots
+
+        frame = _frame(FULL_TEAM_SLOT3)
+        slots = read_slots(frame, IMAGE_ROOT)
+        self.assertEqual([s.is_support for s in slots], [False, False, True, False, False, False])
+        self.assertEqual(
+            [s.class_name for s in slots],
+            ["Berserker", "Rider", "Berserker", "Beast", "Caster", "Archer"],
+        )
+        hit = self.faces.identify_card(
+            frame, slots[4].card_box, candidate_ids=self.index.candidates("Caster")
+        )
+        self.assertIsNotNone(hit)
+        self.assertEqual(hit.servant_id, "504400")
+        self.assertTrue(hit.accepted)
+        self.assertGreater(hit.score, 0.10, hit.describe())
+
+    def test_support_hint_ids_override_ambiguous_class(self):
+        """助战提示有精确 ID 时，即使职阶提示错成 Caster 也只认 704700。"""
+        from agent.battle.formation_identify import identify_formation
+
+        frame = _frame(FULL_TEAM_SLOT3)
+        result = identify_formation(
+            lambda: frame,
+            None,
+            None,
+            self.index,
+            IMAGE_ROOT,
+            face_library=self.faces,
+            ce_library=self.ces,
+            class_overrides={3: "Caster"},
+            servant_overrides={3: ("704700",)},
+        )
+        self.assertEqual(
+            result.servants,
+            {
+                1: "704300",
+                2: "404300",
+                3: "704700",
+                4: "4000100",
+                5: "504400",
+                6: "204100",
+            },
+        )
+
+    def test_ambiguous_name_class_and_support_hint_builder(self) -> None:
+        from types import SimpleNamespace
+
+        from agent.custom.select_support import _support_hint_from_pick
+        from agent.flow.support_select import (
+            SupportCandidate,
+            SupportEntry,
+            _class_of,
+            entry_matches,
+        )
+
+        self.assertIsNone(_class_of(("504500", "704700"), self.index))
+        self.assertEqual(_class_of(("704700",), self.index), "Berserker")
+        entry = SupportEntry(
+            row_y=300,
+            servant_ids=("504500", "704700"),
+            servant_name="阿尔托莉雅·卡斯特",
+            class_name=None,
+        )
+        cand = SupportCandidate(servant_ids=("704700",))
+        self.assertTrue(entry_matches(entry, cand))
+        slot = SimpleNamespace(slot_index=2, class_name="Berserker")
+        hint_class, hint_ids = _support_hint_from_pick(entry, cand, slot, self.index)
+        self.assertEqual(hint_class, "Berserker")
+        self.assertEqual(hint_ids, ("704700",))
 
     def test_empty_support_slot_keeps_placeholder(self):
         from agent.vision.formation import read_slots

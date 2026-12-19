@@ -184,9 +184,18 @@ class IdentifyFormationAction(CustomAction):
                 from agent.battle.formation_identify import identify_formation  # noqa: PLC0415
                 from agent.data.atlas_index import load_atlas  # noqa: PLC0415
 
+                support_hint = context.get_support_hint()
                 class_overrides = {
                     int(slot): class_name
-                    for slot, (class_name, _ids) in context.get_support_hint().items()
+                    for slot, (class_name, _ids) in support_hint.items()
+                    if class_name
+                }
+                # 精确从者 ID 候选同样传给编队识别：助战位立绘常被「+助战」
+                # 标记/技能栏遮挡，仅靠职阶 ORB 容易在同名或同职阶里认错。
+                servant_overrides = {
+                    int(slot): ids
+                    for slot, (_class_name, ids) in support_hint.items()
+                    if ids
                 }
                 result = identify_formation(
                     screencap,
@@ -199,6 +208,7 @@ class IdentifyFormationAction(CustomAction):
                     face_library=context.get_face_library(),
                     ce_library=context.get_ce_library(),
                     class_overrides=class_overrides,
+                    servant_overrides=servant_overrides,
                 )
                 servants = result.servants
                 describe = _describe_with_names(result, index, load_atlas())
