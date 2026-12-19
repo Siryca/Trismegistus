@@ -126,6 +126,15 @@ def main(argv: list[str] | None = None) -> int:
     app = get_paths()
     setup(log_dir=app.logs if app.userdata.exists() or app.userdata.parent.exists() else None)
 
+    # 旧客户端留下的热更包版本可能低于当前 exe 内置资源基线；启动时先清掉，
+    # 避免旧 pipeline 覆盖新版流程（例如 12-12 热更覆盖 12-13 内置 05_main.json）。
+    try:
+        from agent.update.resource_update import cleanup_stale_hot_overlay  # noqa: PLC0415
+
+        cleanup_stale_hot_overlay(app.hot, app.root / "update" / "manifest.json", data_root=app.data)
+    except Exception:  # noqa: BLE001 - 清理失败不阻塞启动
+        pass
+
     if args.diag_dll:
         return _diag_dll()
 

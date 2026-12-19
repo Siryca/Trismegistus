@@ -11,11 +11,11 @@
 
 <p align="center">基于 <a href="https://github.com/MaaXYZ/MaaFramework">MaaFramework</a> 的 <strong>Fate/Grand Order（FGO）自动化助手</strong>（实验性）· 简称 <strong>Tris</strong></p>
 
-- **当前版本**：`0.15.1`
+- **当前版本**：`0.15.2`
 - **代码仓库**：`https://github.com/Siryca/Trismegistus`
 - **项目图标**：`assets/icon/trismegistus_icon_256.png`（特里斯墨吉斯忒斯方形图标，1024 PNG + 16~256 多尺寸 ICO）
 - **运行环境**：Windows · 横屏 16:9（推荐 1280×720）· 已实机验证 MuMu 12
-- **质量状态**：全量单元测试 **712 条通过（1 跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
+- **质量状态**：全量单元测试 **714 条通过（1 跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
 - **分发产物**：`dist/Trismegistus/Trismegistus.exe`（PyInstaller onedir，约 642.4 MB）
 
 项目通过**截图识别 + 模拟点击**操作游戏，不修改游戏文件、不注入进程、不读写内存；不自动消耗圣晶石、令咒等付费资源。
@@ -267,6 +267,7 @@ Trismegistus/
 
 | 版本 | 主要变更 |
 |---|---|
+| **0.15.2** | 启动时自动清理版本低于内置资源基线的过期热更 overlay（旧 `hot/` 的 pipeline 曾覆盖新版 `05_main.json`，导致每日任务走回旧 `日常-点击每日任务` 模板链并卡死）；仅删除状态中登记且 sha256 一致的派生缓存，不碰配置/日志；补 2 条清理回归测试 |
 | **0.15.1** | 修复编队礼装识别误判：`CE_BOX_REL` 由 `(0,295,170,77)` 修正为 `(-14,284,188,84)`（完整对齐游戏内礼装卡面与 EquipFaces），正确礼装相似度从 ~0.5 提升到 0.86~0.99；`CraftEssenceLibrary` 阈值收紧为 `MIN_SCORE=0.80 / MIN_MARGIN=0.10`；补对齐回归测试 |
 | **0.15.0** | 项目更名为 **Trismegistus**（全称 *Spiritron Calculation Engine: Trismegistus*，简称 Tris）：GitHub 仓库迁至 `Siryca/Trismegistus`，程序改名 `Trismegistus.exe`（产物目录 `dist/Trismegistus`）；窗口/侧栏/关于页/CLI 品牌同步更新，README/关于页加入「致敬紫苑与特里斯墨吉斯忒斯Ⅱ」；新增内部 CLI 别名 `sion.py`；热更与 User-Agent 同步新仓库名；保留用户数据目录 `%LOCALAPPDATA%\MAA_AUTO_FGO` 兼容 |
 | **0.14.5** | 侧边栏左上角加入项目图标（84px 特里斯墨吉斯忒斯徽标）；README 顶部改为居中项目图标 + 标题（参照 MaaFramework）；刷新资源管理器 exe 图标缓存 |

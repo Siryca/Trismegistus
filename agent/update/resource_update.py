@@ -247,8 +247,105 @@ def parse_manifest(
     )
 
 
+def _read_resource_version(path: Path) -> int | None:
+    """读取 update_state.json / manifest.json 里的 resource_version；失败返回 None。"""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        value = payload.get("resource_version") if isinstance(payload, dict) else None
+        return int(value) if value is not None else None
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def hot_overlay_stale(hot_root: Path | str, bundled_manifest: Path | str) -> bool:
+    """热更 overlay 版本低于内置基线时视为过期，不能再覆盖新内置资源。
+
+    典型场景：旧版本客户端曾装过热更包（如 pipeline 旧节点），升级到自带更新
+    pipeline 的新 exe 后，旧 hot/ 仍被加载会把新流程整体覆盖回旧流程。
+    """
+    hot = Path(hot_root)
+    hot_version = _read_resource_version(hot / "update_state.json")
+    bundled_version = _read_resource_version(Path(bundled_manifest))
+    if hot_version is None or bundled_version is None:
+        return False
+    return hot_version < bundled_version
+
+
+def cleanup_stale_hot_overlay(
+    hot_root: Path | str,
+    bundled_manifest: Path | str,
+    data_root: Path | str | None = None,
+) -> bool:
+    """清理低于内置基线版本的过期热更文件；返回是否执行了清理。
+
+    只删除 update_state 里登记且 sha256 仍然一致的派生缓存文件，
+    不碰用户配置/日志；数据文件只清理 data_root 下的热更副本。
+    """
+    hot = Path(hot_root)
+    if not hot_overlay_stale(hot, bundled_manifest):
+        return False
+    state_path = hot / "update_state.json"
+    state = ResourceUpdater._read_state_file(state_path)
+    files = state.get("files") if isinstance(state, dict) else {}
+    if isinstance(files, dict):
+        for raw_key, meta in files.items():
+            try:
+                key = _normalize_key(str(raw_key))
+            except (ManifestError, ValueError):
+                continue
+            rel = PurePosixPath(key)
+            if rel.parts and rel.parts[0] == "resource":
+                target = hot.joinpath("resource", *rel.parts[1:])
+            elif rel.parts and rel.parts[0] == "data" and data_root is not None:
+                target = Path(data_root).joinpath(*rel.parts[1:])
+            else:
+                continue
+            expected = str(meta.get("sha256") or "").lower() if isinstance(meta, dict) else ""
+            if not target.is_file() or not expected:
+                continue
+            digest = hashlib.sha256()
+            try:
+                with target.open("rb") as fh:
+                    for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                if digest.hexdigest().lower() == expected:
+                    target.unlink()
+            except OSError:
+                continue
+    try:
+        state_path.unlink()
+    except OSError:
+        pass
+    # 清理可能留下的空目录（resource/ 下面）但不删除 hot 根目录本身。
+    resource_root = hot / "resource"
+    if resource_root.is_dir():
+        for directory in sorted(
+            (p for p in resource_root.rglob("*") if p.is_dir()),
+            key=lambda p: len(p.parts),
+            reverse=True,
+        ):
+            try:
+                directory.rmdir()
+            except OSError:
+                pass
+        try:
+            resource_root.rmdir()
+        except OSError:
+            pass
+    return True
+
+
 class ResourceUpdater:
     """资源/数据热更客户端。"""
+
+    @staticmethod
+    def _read_state_file(path: Path) -> dict[str, Any]:
+        """静态读取 state 文件，供清理过期热更缓存复用。"""
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else {}
+        except (OSError, ValueError):
+            return {}
 
     def __init__(
         self,
@@ -500,6 +597,8 @@ __all__ = [
     "UpdatePlan",
     "UpdateResult",
     "channel_manifest_urls",
+    "cleanup_stale_hot_overlay",
+    "hot_overlay_stale",
     "manifest_sources",
     "parse_manifest",
 ]
