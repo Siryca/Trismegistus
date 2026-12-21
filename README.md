@@ -11,11 +11,11 @@
 
 <p align="center">基于 <a href="https://github.com/MaaXYZ/MaaFramework">MaaFramework</a> 的 <strong>Fate/Grand Order（FGO）自动化助手</strong>（实验性）· 简称 <strong>Tris</strong></p>
 
-- **当前版本**：`0.15.4`
+- **当前版本**：`0.15.5`
 - **代码仓库**：`https://github.com/Siryca/Trismegistus`
 - **项目图标**：`assets/icon/trismegistus_icon_256.png`（特里斯墨吉斯忒斯方形图标，1024 PNG + 16~256 多尺寸 ICO）
 - **运行环境**：Windows · 横屏 16:9（推荐 1280×720）· 已实机验证 MuMu 12
-- **质量状态**：全量单元测试 **719 条通过（1 跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
+- **质量状态**：全量单元测试 **720 条通过（1 跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
 - **分发产物**：`dist/Trismegistus/Trismegistus.exe`（PyInstaller onedir，约 642.4 MB）
 
 项目通过**截图识别 + 模拟点击**操作游戏，不修改游戏文件、不注入进程、不读写内存；不自动消耗圣晶石、令咒等付费资源。
@@ -267,6 +267,7 @@ Trismegistus/
 
 | 版本 | 主要变更 |
 |---|---|
+| **0.15.5** | 修复启动游戏停在终章 2.0 标题页：`ensure_home` 归位状态机同步识别 `login/点击屏幕_2.0.png` 并点击屏幕中央；守卫识别为 `login_title` 但归位动作未命中时也补兜底点击，解决「守卫识别为 login_title，但没有对应导航」空转到失败；新增真实 2.0 标题页归位回归测试 |
 | **0.15.4** | 适配 FGO 终章 2.0 白底标题页：旧版白字模板（点击屏幕 0.22 / 清除缓存 0.79）失效会卡启动游戏；标题页识别改为以固定文案「点击屏幕」为准——新增 `login/点击屏幕_2.0.png` 紧裁模板接入统一页面识别库（噪声 ≤0.42），并在 `10_login.json` 增加 `登录-标题页-点击屏幕2OCR`（OCR 只读「点击屏幕」文字，不依赖章节背景）+ 2.0 模板兜底节点；旧版标题页模板继续保留兼容；新增 2.0 标题页夹具与 2 条回归测试 |
 | **0.15.3** | 修复编队从者识别：① 同名多职阶从者的 OCR 解析不再取第一个 ID 的职阶（`_class_of` 仅在唯一职阶时返回，避免助战位被 Caster 提示覆盖）；② 助战选择完成后按「+助战」实际位置写入精确从者 ID 提示，编队识别优先用该 ID 约束助战位候选，指定从者 ID 时不再被职阶名否决；③ ORB 低置信/失败时对当前候选集懒加载 SIFT 二次匹配（陈宫 504400 从 ORB ~0.017 提升到 SIFT ~0.22、good 94）；新增真实队伍夹具 `09_support_slot3_full_team.png` 与 3 条回归测试 |
 | **0.15.2** | 启动时自动清理版本低于内置资源基线的过期热更 overlay（旧 `hot/` 的 pipeline 曾覆盖新版 `05_main.json`，导致每日任务走回旧 `日常-点击每日任务` 模板链并卡死）；仅删除状态中登记且 sha256 一致的派生缓存，不碰配置/日志；补 2 条清理回归测试 |

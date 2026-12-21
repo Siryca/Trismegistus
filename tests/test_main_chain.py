@@ -392,6 +392,27 @@ class TestEnsureHome(unittest.TestCase):
         self.assertTrue(any("close_popup" in line for line in result.trace), result.trace)
         self.assertEqual(result.trace[-1], "[4] 已在主界面")
 
+    def test_title_2_0_real_frame_is_tapped_then_home(self):
+        """终章 2.0 白底小字号标题页：归位必须点中央推进，不能因导航缺口空转。"""
+        from agent.flow.ensure_home import EnsureHome, TAP_CENTER
+        from agent.infra.imaging import load_image
+
+        title = load_image(str(ROOT / "tests/fixtures/captures/login/08_title_2_0.png"))
+        home = load_image(str(ROOT / "tests/fixtures/captures/enter-quest/04_home.png"))
+        frames = [title, home]
+        clicked: list[tuple[int, int]] = []
+        nav = EnsureHome(
+            lambda: frames[0] if len(frames) == 1 else frames.pop(0),
+            lambda x, y: clicked.append((x, y)) or True,
+            _real_library(),
+            sleep=lambda _s: None,
+            max_steps=6,
+        )
+        result = nav.run()
+        self.assertTrue(result.ok, result.reason + " " + " | ".join(result.trace))
+        self.assertEqual(clicked, [TAP_CENTER], result.trace)
+        self.assertTrue(any("title_center" in line for line in result.trace), result.trace)
+
     def test_unknown_frame_does_not_click(self):
         """认不出的画面**不点**（fail-closed）。"""
         nav, clicked, sleeps = self._nav([_FakeFrame(), _FakeFrame(main_ui=True)])

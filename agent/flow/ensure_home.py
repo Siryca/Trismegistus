@@ -39,9 +39,13 @@ ROI_MAIN_UI = (40, 0, 140, 90)
 TPL_SPLASH = "login/请点击游戏界面.png"
 ROI_SPLASH = (300, 520, 680, 190)
 
-#: FGO 标题页底部的「点击屏幕」
+#: FGO 标题页底部的「点击屏幕」（旧版白字主题）
 TPL_TITLE = "login/点击屏幕.png"
 ROI_TITLE = (480, 555, 320, 100)
+
+#: 终章 2.0 白底标题页的「点击屏幕」（小字号灰字；只裁文字，不含背景）
+TPL_TITLE_2_0 = "login/点击屏幕_2.0.png"
+ROI_TITLE_2_0 = (560, 510, 160, 70)
 
 #: 标题页备用锚点：左下「清除缓存」按钮（永久 UI，不随剧情/背景变化）
 TPL_CLEAR_CACHE = "login/清除缓存.png"
@@ -233,10 +237,14 @@ class EnsureHome:
         if splash.matched:
             return "splash", splash.center
 
-        # 4) FGO 标题页
+        # 4) FGO 标题页（旧版白字模板 / 终章 2.0 白底小字号模板）
         title = self._hit(frame, TPL_TITLE, ROI_TITLE)
         if title.matched:
             return "title", title.center
+        title_2_0 = self._hit(frame, TPL_TITLE_2_0, ROI_TITLE_2_0)
+        if title_2_0.matched:
+            # 点屏幕中央而不是模板命中文字本身，避免任何误触；标题页整屏可点。
+            return "title_center", TAP_CENTER
 
         # 5) 标题页备用锚点：命中说明在标题页，但要点画面中央（避开按钮本身）
         if self._hit(frame, TPL_CLEAR_CACHE, ROI_CLEAR_CACHE).matched:
@@ -300,6 +308,16 @@ class EnsureHome:
                     last_page = decision.page
 
             action, point = self._decide(frame)
+            # 统一页面识别库已经知道这是「标题页」，但归位自身没有对应模板动作时，
+            # 用固定文案锚点（点击屏幕文字/2.0 模板）补上推进动作，避免守卫识别成功、
+            # 归位却空转 45 步（2026-12-21 终章 2.0 实机日志）。
+            if (
+                action == "unknown"
+                and decision is not None
+                and decision.ok
+                and decision.page == "login_title"
+            ):
+                action, point = "title_center", TAP_CENTER
             if action == "done":
                 done_streak += 1
                 if done_streak >= self._confirm_main_frames:
