@@ -3,10 +3,10 @@
   "meta": {
     "schema_version": 1,
     "source": "chaldea",
-    "data_version": "2026-12-20T09:07:28",
+    "data_version": "2026-12-21T10:16:04",
     "game": {
-      "timestamp": 1797757648,
-      "utc": "2026-12-20T09:07:28",
+      "timestamp": 1797848164,
+      "utc": "2026-12-21T10:16:04",
       "minimal_app": "2.5.22"
     },
     "source_files": {
@@ -20,7 +20,7 @@
       "wiki.craftEssences.5.json": "e58fb886313e5df88ee31405d53b4f5e",
       "wiki.craftEssences.6.json": "6058f6d5933854f7cab636bc2088aa90",
       "wars.1.json": "b5bbedc3e8ed981a2b8b099e8cece267",
-      "wars.2.json": "d8adcf236dff9b4758dd623433c6fbe8",
+      "wars.2.json": "fa1a9734de82a667a8f17a7b826bb1bd",
       "wars.3.json": "e51a95df2cf03d8ce7dd879d5a6d7375",
       "wars.4.json": "ad8add2143008f08d811ab8676e47ce3",
       "wars.5.json": "96efbfe02577120775004fabd3e88367",
@@ -42,7 +42,7 @@
       "questPhases.2.json": "8d92f4cc2de8f43ff5fec1d000256da9",
       "questPhases.3.json": "b31ae794abb3b5f1da4a7c70f1692691",
       "questPhases.4.json": "419e323ad4fe3d9a95b44f009e2d2d69",
-      "version.json": "3107182a4987cc0a7ac7e56a2f3e8264"
+      "version.json": "ef4ea78594558dd755bbc35a55c0197c"
     },
     "counts": {
       "servant": 477,
@@ -53,8 +53,8 @@
       "quest": 343
     },
     "entry_count": 5850,
-    "built_at": "2026-12-20T10:06:09+00:00",
-    "checksum": "526001090e2dfeb3c0f61ccd6ecfc4dbf06680764e40beacfc4d7f2a412e0529"
+    "built_at": "2026-12-21T11:46:18+00:00",
+    "checksum": "6fd7b4a3a8f510ff491bbb3abfde5e9c7b5f5b04e1cc0b951929ff938d42a1a2"
   },
   "entries": {
     "servant": [
