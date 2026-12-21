@@ -84,6 +84,7 @@ class TestPageRecognizer(unittest.TestCase):
             "login/01_announcement.png": "announcement",
             "login/07_announcement_20261219.png": "announcement",
             "login/02_title.png": "login_title",
+            "login/08_title_2_0.png": "login_title",
             "login/03_splash.png": "login_splash",
             "login/04_web_popup.png": "web_popup",
             "login/05_login_bonus.png": "center_popup",
@@ -103,6 +104,25 @@ class TestPageRecognizer(unittest.TestCase):
         for rel, expected in cases.items():
             result = self.rec.recognize(self._frame(rel))
             self.assertEqual(result.page, expected, f"{rel}: {result.describe()}")
+
+    def test_login_pipeline_title_2_0_uses_click_screen_ocr(self):
+        """终章 2.0 标题页：调度链必须包含按「点击屏幕」文字的 OCR 与 2.0 模板兜底。"""
+        import json
+
+        data = json.loads(
+            (ROOT / "assets" / "resource" / "base" / "pipeline" / "10_login.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertIn("登录-标题页-点击屏幕2OCR", data["登录调度"]["next"])
+        self.assertIn("登录-标题页-点击屏幕2模板", data["登录调度"]["next"])
+        ocr = data["登录-标题页-点击屏幕2OCR"]["recognition"]
+        self.assertEqual(ocr["type"], "OCR")
+        self.assertEqual(ocr["param"]["expected"], ["点击屏幕"])
+        self.assertTrue(ocr["param"]["only_rec"])
+        tpl = data["登录-标题页-点击屏幕2模板"]["recognition"]
+        self.assertEqual(tpl["type"], "TemplateMatch")
+        self.assertEqual(tpl["param"]["template"], "login/点击屏幕_2.0.png")
 
     def test_result_title_is_not_login_splash(self):
         """回归：结算页也有「请点击游戏界面」提示（0.93），不能认成 login_splash。

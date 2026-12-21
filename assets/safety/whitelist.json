@@ -35,8 +35,8 @@
     },
     {
       "page": "login_title",
-      "templates": ["login/点击屏幕.png", "login/清除缓存.png"],
-      "note": "FGO 标题页：底部「点击屏幕」或左下「清除缓存」。"
+      "templates": ["login/点击屏幕.png", "login/点击屏幕_2.0.png", "login/清除缓存.png"],
+      "note": "FGO 标题页：旧版用「点击屏幕」/「清除缓存」，终章 2.0 白底改版后用「点击屏幕_2.0」；背景随主线章节变化，锚点只认固定文字/按钮。"
     },
     {
       "page": "login_announcement",

@@ -119,6 +119,28 @@ class TestWhiteMask(unittest.TestCase):
         self.assertEqual(int(mask[2, 2]), 0, "背景像素应忽略")
         self.assertGreater(ratio, 0.1)
 
+    def test_title_2_0_template_only_matches_new_theme(self):
+        """终章 2.0 白底小字号「点击屏幕」：只认文字框，不误伤旧主题/其它页。"""
+        from agent.infra.imaging import load_image
+        from agent.vision.matcher import TemplateLibrary
+
+        lib = TemplateLibrary(MANIFEST, IMAGE_ROOT)
+        new_frame = load_image(str(FIXTURES / "login" / "08_title_2_0.png"))
+        hit = lib.match(new_frame, "login/点击屏幕_2.0.png")
+        self.assertTrue(hit.matched, f"2.0 标题页应命中，实际 {hit.score:.3f}")
+        self.assertGreaterEqual(hit.score, 0.99)
+        cx, cy = hit.center
+        self.assertTrue(600 <= cx <= 681 and 536 <= cy <= 553, f"点击落点应在文字内: {hit.box}")
+        for rel in (
+            "tests/fixtures/captures/20261108-195814/title.png",
+            "tests/fixtures/captures/20261108-223440/title.png",
+            "tests/fixtures/captures/login/02_title.png",
+            "tests/fixtures/captures/return-home/05_home.png",
+        ):
+            old_frame = load_image(str(ROOT / rel))
+            miss = lib.match(old_frame, "login/点击屏幕_2.0.png")
+            self.assertFalse(miss.matched, f"{rel}: 2.0 模板不应误命中，实际 {miss.score:.3f}")
+
     def test_title_templates_match_both_states(self):
         """标题页换肤（LB6 前/后），白字掩码跨页匹配。
 

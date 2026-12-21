@@ -709,6 +709,39 @@
       "white_mask": true,
       "method": "ccoeff"
     },
+    "login/点击屏幕_2.0.png": {
+      "layer": "cn",
+      "content": "「点击屏幕」提示（FGO 终章 2.0 白底标题页）",
+      "role": "click_target",
+      "host": [
+        "title"
+      ],
+      "anchor": [
+        594,
+        529,
+        94,
+        32
+      ],
+      "roi": [
+        560,
+        510,
+        160,
+        70
+      ],
+      "measured": {
+        "hit": 1.0,
+        "hit_page": "终章 2.0 白底标题页（2026-12-21 用户实拍，1280×720 归一；命中框中心 641,545）",
+        "noise_floor": 0.4156,
+        "noise_page": "其余夹具在 ROI [560,510,160,70] 内的最高值（公告页）；旧版标题页 ≤0.22"
+      },
+      "threshold": 0.9,
+      "status": "verified",
+      "note": "终章 2.0 起标题页改为白底、灰字、字号更小且位置上移到 y≈536，旧版「点击屏幕 / 清除缓存」模板（白字掩码、大字号）在 2.0 标题页只有 0.22/0.79，会卡在标题页。本模板只紧裁「点击屏幕」四个字（94×32，含少量纯色底），不包含会随主线章节变化的 FGO 背景/logo；背景换肤时由 10_login.json 的 OCR 节点按固定文案「点击屏幕」兜底。旧模板保留用于旧主题兼容。",
+      "green_ratio": 0.0,
+      "green_mask": false,
+      "white_mask": false,
+      "method": "ccoeff"
+    },
     "login/公告关闭.png": {
       "layer": "cn",
       "content": "公告/弹窗右上角「×」关闭按钮",
