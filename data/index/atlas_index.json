@@ -3,10 +3,10 @@
   "meta": {
     "schema_version": 1,
     "source": "chaldea",
-    "data_version": "2026-12-21T10:16:04",
+    "data_version": "2026-12-22T10:45:25",
     "game": {
-      "timestamp": 1797848164,
-      "utc": "2026-12-21T10:16:04",
+      "timestamp": 1797936325,
+      "utc": "2026-12-22T10:45:25",
       "minimal_app": "2.5.22"
     },
     "source_files": {
@@ -18,9 +18,9 @@
       "wiki.craftEssences.3.json": "7d9f5643fb1ec4c0b67542f682c3a9ba",
       "wiki.craftEssences.4.json": "6f2307a463f0f057de530e6e0d41c636",
       "wiki.craftEssences.5.json": "e58fb886313e5df88ee31405d53b4f5e",
-      "wiki.craftEssences.6.json": "6058f6d5933854f7cab636bc2088aa90",
+      "wiki.craftEssences.6.json": "2a0b935843780ff65ba99666acf450e3",
       "wars.1.json": "b5bbedc3e8ed981a2b8b099e8cece267",
-      "wars.2.json": "fa1a9734de82a667a8f17a7b826bb1bd",
+      "wars.2.json": "c9469939b39afc3756b421ee06ca3649",
       "wars.3.json": "e51a95df2cf03d8ce7dd879d5a6d7375",
       "wars.4.json": "ad8add2143008f08d811ab8676e47ce3",
       "wars.5.json": "96efbfe02577120775004fabd3e88367",
@@ -42,7 +42,7 @@
       "questPhases.2.json": "8d92f4cc2de8f43ff5fec1d000256da9",
       "questPhases.3.json": "b31ae794abb3b5f1da4a7c70f1692691",
       "questPhases.4.json": "419e323ad4fe3d9a95b44f009e2d2d69",
-      "version.json": "ef4ea78594558dd755bbc35a55c0197c"
+      "version.json": "4186891c84ea6728da3b5b3abc6238be"
     },
     "counts": {
       "servant": 477,
@@ -53,8 +53,8 @@
       "quest": 343
     },
     "entry_count": 5850,
-    "built_at": "2026-12-21T11:46:18+00:00",
-    "checksum": "6fd7b4a3a8f510ff491bbb3abfde5e9c7b5f5b04e1cc0b951929ff938d42a1a2"
+    "built_at": "2026-12-22T11:30:35+00:00",
+    "checksum": "6297e96e33201c8ff30ec6620101f9ac1a3f3845d7e7494cacaae723dc410686"
   },
   "entries": {
     "servant": [
@@ -141284,7 +141284,7 @@
         "id": 9311900,
         "no": 2697,
         "name": "リリン＆リリスｓグッズセット",
-        "name_cn": "莉莉姆＆莉莉丝ｓ周边套装",
+        "name_cn": "莉莉姆＆莉莉丝s周边套装",
         "subtitle": "概念礼装 · ★4",
         "description": "来来，您好，欢迎光临！\n没错，有那个莉莉姆和莉莉丝的周边套装卖哦。\n\n啊，我就是个刚好路过的谜之女子，\n和莉莉姆呀莉莉丝什么的都没有关系的，请您多关照啦。\n\n如您所见，常规款式的周边我们这里全都有货，\n感觉不错吧？\n\n这个挂件，还有这顶帽子，都很棒吧。\n要不要试试我的同款呢？\n怕不是还能传成绯闻哦。\n不对，我又不是相关人士啦……\n\n当然，亚克力立牌也是经典嘛。\n家里摆一个，出门带一个。\n啊，还可以把亚克力和重要的对象一人一半，\n当成剖符对牌用也不错哦！\n\n不，把自己切成两半还是有点那啥啊。\n刚才那个就当无事发生吧。\n\n不过果然嘛，毛绒玩偶才是潮流吧。\n瞧，是可爱的莉莉丝亲哦～\n来亲亲、啾啾♡\n\n\n\n……怎么，基列莱特？你那是什么眼神。",
         "rarity": 4,
