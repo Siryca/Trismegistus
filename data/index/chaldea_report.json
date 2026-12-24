@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T11:27:09+00:00",
+  "generated_at": "2026-12-24T11:26:54+00:00",
   "chaldea_dir": "chaldea/userdata/game",
-  "data_version": "2026-12-23T09:08:12",
+  "data_version": "2026-12-24T09:07:55",
   "servant_count": 477,
   "class_counts": {
     "Saber": 59,

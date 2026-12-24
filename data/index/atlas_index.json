@@ -3,24 +3,24 @@
   "meta": {
     "schema_version": 1,
     "source": "chaldea",
-    "data_version": "2026-12-23T09:08:12",
+    "data_version": "2026-12-24T09:07:55",
     "game": {
-      "timestamp": 1798016892,
-      "utc": "2026-12-23T09:08:12",
+      "timestamp": 1798103275,
+      "utc": "2026-12-24T09:07:55",
       "minimal_app": "2.5.22"
     },
     "source_files": {
       "baseSkills.json": "cda4af7281bda204d17a16778fc5fe2e",
       "baseTds.json": "b66e3c3ce75e69347dab73b84e082a77",
       "items.json": "3a60884e736c01fd4346d86947c1a39a",
-      "wiki.craftEssences.1.json": "52294be461e2dfdadb0d12bfdc39b713",
-      "wiki.craftEssences.2.json": "bbeb158151a2b4de78a4a421c2009408",
-      "wiki.craftEssences.3.json": "7d9f5643fb1ec4c0b67542f682c3a9ba",
-      "wiki.craftEssences.4.json": "6f2307a463f0f057de530e6e0d41c636",
-      "wiki.craftEssences.5.json": "e58fb886313e5df88ee31405d53b4f5e",
-      "wiki.craftEssences.6.json": "d0357d061d5ba50d55e8a036bb16872a",
+      "wiki.craftEssences.1.json": "83932e854325bd4ca735bf2d76c20e4b",
+      "wiki.craftEssences.2.json": "1626241b864d48a900a704e1d3ad5cf7",
+      "wiki.craftEssences.3.json": "89444b618d995ab8ef14e55c81af7015",
+      "wiki.craftEssences.4.json": "d7ba639ee0a4a82915feaa4c7b41b099",
+      "wiki.craftEssences.5.json": "e14b5e8c4171ed3eb51dc7f1f8f0069d",
+      "wiki.craftEssences.6.json": "fc716ec46daa7d153ddba44e90c086ab",
       "wars.1.json": "b5bbedc3e8ed981a2b8b099e8cece267",
-      "wars.2.json": "0c364cc62e5aac06bedd4c820345cfd9",
+      "wars.2.json": "8ca97dbc82ab07258e77962273dc4264",
       "wars.3.json": "e51a95df2cf03d8ce7dd879d5a6d7375",
       "wars.4.json": "ad8add2143008f08d811ab8676e47ce3",
       "wars.5.json": "96efbfe02577120775004fabd3e88367",
@@ -42,7 +42,7 @@
       "questPhases.2.json": "8d92f4cc2de8f43ff5fec1d000256da9",
       "questPhases.3.json": "b31ae794abb3b5f1da4a7c70f1692691",
       "questPhases.4.json": "419e323ad4fe3d9a95b44f009e2d2d69",
-      "version.json": "a5fed6f91aa4a43c7cc9d292b958561a"
+      "version.json": "76ee09b5d26e189b3cf27bcdbbda4347"
     },
     "counts": {
       "servant": 477,
@@ -53,8 +53,8 @@
       "quest": 343
     },
     "entry_count": 5850,
-    "built_at": "2026-12-23T11:27:11+00:00",
-    "checksum": "c68bb8b1e939a16624c11114879c34950f33a2a60d31f4f587a5b2738c35c5cc"
+    "built_at": "2026-12-24T11:26:55+00:00",
+    "checksum": "e443e7f4773ae0027f66a20348d14dc50466b29cccfeb689ee3dadb410ffaa99"
   },
   "entries": {
     "servant": [
@@ -142666,7 +142666,7 @@
         "name": "背を押してくれたもの",
         "name_cn": "身后推我前行之物",
         "subtitle": "概念礼装 · ★4",
-        "description": "通关某个关卡时将会揭晓",
+        "description": "『不要因伤痛而恐惧\n　不要为失去而懊悔』\n\n『如果是你的话，一定没问题的。』\n\n我曾收到过这样的赠言。\n为那无比恐惧伤痛和失去，恐惧到一步也不敢动的我，\n送上了这样的话语。\n\n“只是动动嘴皮子的话，想怎么说都可以。”\n“受伤忍痛的人又不是你。”\n诸如此类的反驳只要想说，都简单得很。\n\n可是，纸条上有着无法掩饰的真心。\n有着认真而恳切的鼓励。\n\n所以，那时的我才能鼓起勇气。\n不去恐惧伤痛——虽然还是有那么一点害怕。\n不再懊悔失去——尽管还是有那么一点不甘。\n\n但，我的的确确是没有问题地做到了。\n所以，这是我一生的宝物。\n\n在我身后推我前行的，无可替代的珍贵之物。\n是她留给我的，只属于我一个人的作品。",
         "rarity": 4,
         "tags": [
           "★4"
