@@ -88,6 +88,7 @@
       "type": "Click"
     },
     "post_wait_freezes": 1200,
+    "timeout": 60000,
     "next": [
       "战斗-进入战斗"
     ]
@@ -111,6 +112,7 @@
       "type": "Click"
     },
     "post_wait_freezes": 1200,
+    "timeout": 60000,
     "next": [
       "战斗-进入战斗"
     ]

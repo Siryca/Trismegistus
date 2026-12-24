@@ -11,12 +11,12 @@
 
 <p align="center">基于 <a href="https://github.com/MaaXYZ/MaaFramework">MaaFramework</a> 的 <strong>Fate/Grand Order（FGO）自动化助手</strong>（实验性）· 简称 <strong>Tris</strong></p>
 
-- **当前版本**：`0.15.5`
+- **当前版本**：`0.16.0`
 - **代码仓库**：`https://github.com/Siryca/Trismegistus`
 - **项目图标**：`assets/icon/trismegistus_icon_256.png`（特里斯墨吉斯忒斯方形图标，1024 PNG + 16~256 多尺寸 ICO）
 - **运行环境**：Windows · 横屏 16:9（推荐 1280×720）· 已实机验证 MuMu 12
-- **质量状态**：全量单元测试 **720 条通过（1 跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
-- **分发产物**：`dist/Trismegistus/Trismegistus.exe`（PyInstaller onedir，约 642.4 MB）
+- **质量状态**：全量单元测试 **743 条通过（1 跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
+- **分发产物**：`dist/Trismegistus/Trismegistus.exe`（PyInstaller onedir，约 642.5 MB）
 
 项目通过**截图识别 + 模拟点击**操作游戏，不修改游戏文件、不注入进程、不读写内存；不自动消耗圣晶石、令咒等付费资源。
 
@@ -69,7 +69,7 @@
 | **控制层直接复用 MaaFramework** | 使用 MaaFW 的 AdbController + OCR + TemplateMatch；MuMu 12 已启用 `EmulatorExtras` 截图加速（约 10 ms/帧）。 |
 | **两套编排引擎分工** | 页面级跳转用 Pipeline JSON（可读、可热更、可单步调试）；战斗内循环、选关/助战状态机等复杂逻辑用 Python Custom Action，两者通过 `assets/resource/base/pipeline/*.json` 的 `custom_action` 交界。 |
 | **统一页面识别 + 自动回退** | `agent/vision/pages.py` 每帧判定「当前是哪一页」；选关、助战等入口先过 `page_gate`，页面不符合预期（被手动点走/弹窗/卡顿）就经 `page_recover` 回主界面从任务起点重来（每任务最多 2 次），认不出页面时 fail-closed 不乱点。 |
-| **不写死关卡/助战点位** | 选关和找助战都通过模板 + 定点 OCR 遍历列表内容识别：关卡按名称/难度关键词匹配；助战先按从者 ID 推导职阶并点顶部职阶筛选，再整列扫描，必要时刷新列表重试。 |
+| **不写死关卡/助战点位** | 选关和找助战都通过模板 + 定点 OCR 遍历列表内容识别：关卡按名称/难度关键词匹配；助战先按从者 ID 推导职阶并点顶部职阶筛选，再整列扫描，必要时刷新列表重试。终章 2.0 魔神柱战同样不记晶簇点位：OCR 识别 `Lostbelt-No.3` 标签后点击标签上方晶簇，当前屏看不到就按实测序列平移地图并每次重新识别。 |
 | **数据与代码分离** | 模板清单、从者/礼装/宝具词表、chaldea 索引、图鉴与礼装卡面向量独立存放，可随资源热更更新，不重打 exe。 |
 | **安全停止两档** | 危险画面模板 → 硬停；白名单页面 → 软停（未知画面超时落截图并停止）；归位状态机与任务开跑前都经过安全门。 |
 
@@ -91,7 +91,7 @@
 
 ```text
 Trismegistus/
-├── interface.json           任务清单（ProjectInterface V2：5 个任务、描述与功能要点）
+├── interface.json           任务清单（ProjectInterface V2：6 个任务、描述与功能要点）
 ├── run.py                   CLI / GUI 统一入口
 ├── sion.py                  内部 CLI 别名（等价 run.py，致敬紫苑；不参与打包）
 ├── agent/                   核心业务代码
@@ -125,6 +125,8 @@ Trismegistus/
 │   ├── flow/                纯业务逻辑（无 MaaFW 依赖，可离线单测）
 │   │   ├── ensure_home.py   任意画面 → 主界面归位状态机
 │   │   ├── goto_daily.py    主界面 → 迦勒底之门 → 每日任务（按页面识别路由）
+│   │   ├── demon_pillar.py  终章 2.0 魔神柱战：终章入口 → Lostbelt-No.3 晶簇 OCR/平移 → 选 δ 行
+│   │   ├── demon_pillar_config.py 魔神柱战配置模型（运行次数 1~99，存 config/demon_pillar.json）
 │   │   ├── select_fixed_quest.py  「刷量子本」固定选关
 │   │   ├── support_select.py 候选链、OCR 条目读取、助战匹配、职阶筛选坐标、刷新按钮坐标
 │   │   ├── daily_config.py  每日任务配置模型（副本类别/副本名/难度/次数/果实/指定助战）
@@ -138,12 +140,13 @@ Trismegistus/
 │   ├── custom/              MaaFW Custom Action 胶水（Context → flow 适配）
 │   │   ├── __init__.py      注册全部 custom action
 │   │   ├── context.py       跨动作上下文（索引缓存、任务级助战、提示等）
-│   │   ├── ensure_home.py / goto_daily.py / select_daily.py
+│   │   ├── ensure_home.py / goto_daily.py / goto_demon_pillar.py / select_demon_quest.py / select_daily.py
 │   │   ├── select_fixed_quest.py / select_support.py / identify_formation.py
 │   │   ├── auto_battle.py / launch_game.py
 │   │   ├── page_gate.py / page_recover.py / params.py
 │   ├── battle/              战斗系统
 │   │   ├── perception.py / hud.py   战斗阶段、血量、NP、技能 CD 感知
+│   │   ├── end_screens.py          终章 2.0 新结算画面 OCR 识别（战斗结束 / 牵绊 / 获得经验值）
 │   │   ├── np.py / np_types.py      NP 判定与宝具范围表
 │   │   ├── hand.py / coords.py      手牌识别与坐标
 │   │   ├── plan.py / decider.py     战斗方案与启发式决策
@@ -188,7 +191,7 @@ Trismegistus/
 
 ## 三、功能清单
 
-### 1. 内置任务（`interface.json`，共 5 个）
+### 1. 内置任务（`interface.json`，共 6 个）
 
 | 任务名 | Pipeline 入口 | 功能说明 | 状态 |
 |---|---|---|---|
@@ -196,9 +199,10 @@ Trismegistus/
 | **回主界面** | `回主界面` | 从任意页面退回主界面（M0 连通性自检任务） | ✅ 可用 |
 | **每日任务** | `主线调度` | 从主界面进每日任务列表；按任务页右侧栏设置选择副本类别（经验本 / 材料本 / 量子本）、副本名（按类别联动）、难度（初级 / 中级 / 上级 / 超级 / 极级）、运行次数 1~99、AP 不足自动吃指定果实（黄金 / 白银 / 青铜 / 赤铜）；遍历整个每日任务列表逐屏 OCR 识别关卡名（不记固定点位）；选助战、识别编队、3T 战斗、结算回主界面 | ✅ 量子本·极级实机跑通 |
 | **刷量子本** | `量子本-调度` | 固定流程：进入每日任务 → 读行动力（不足 40 先吃黄金果实）→ 遍历列表 OCR 找到「打开宝物库之门 极级」→ 按「刷量子本 · 指定助战」或全局助战选择 → 编队识别 → 自动战斗 → 回主界面 | ✅ 可用 |
+| **魔神柱战** | `魔神柱-调度` | 终章 2.0 专属：主界面 / Ordeal Call 地图点「终章」入口 → Lostbelt 地图 OCR 找 `Lostbelt-No.3` 晶簇（不硬记坐标，当前屏看不到就按实测序列平移并每次重新 OCR）→ 右侧「马亚尔·永恒 追忆战」面板按 y 坐标取最上方 δ 行（不依赖 OCR 识别希腊字母后缀）→ 沿用全局助战 → 编队识别 → 自动战斗 → 适配 2.0 新结算画面（OCR 识别「战斗结束 / 与从者的牵绊 / 获得经验值」，战利品点下一步）→ 关卡列表与两张终章地图逐层返回主界面；任务页右侧栏可设运行次数 1~99；AP < 40 直接失败，不自动吃果实 | 🟡 逻辑完成，待实机跑通一轮 |
 | **体力合成** | `体力合成` | 主界面点行动力「+」→ 行动力回复页 → 兑换青铜树苗 → 数量滑条拖到最大 → 交换 → 关闭弹窗回主界面；AP < 40 或树苗不足时明确失败 | ✅ 实机跑通 |
 
-### 2. 每日任务设置（任务页右侧栏）
+### 2. 每日任务与魔神柱战设置（任务页右侧栏）
 
 - **副本类别**：经验本 / 材料本 / 量子本；**副本选择**按类别联动（经验本分篇种火、材料本各职阶修炼场与自动项、量子本「打开宝物库之门」）。
 - **难度**：初级 / 中级 / 上级 / 超级 / 极级。
@@ -206,6 +210,7 @@ Trismegistus/
 - **AP 不足吃果实**：黄金果实 / 白银果实 / 青铜果实 / 赤铜果实；回复页按果实名称 OCR 定位并滚动查找，一次没补满会继续吃到 AP 足够（最多 10 次）。
 - **每日任务 · 指定助战**：从者 / 礼装 / 好友三项均可留空；任务级指定优先，留空时使用「设置 → 助战选择」的全局助战。
 - **材料本轮换表**：每日轮换职阶的「周几 → 职阶」对照暂未标定（留空），自动项按「修炼场 + 难度」匹配当天开放项。
+- **魔神柱战 · 运行次数**：1~99（自动保存 `config/demon_pillar.json`）；`expand_task_queue()` 按次数展开每轮完整流程。无任务级指定助战（沿用「设置 → 助战选择」全局助战）；不自动吃果实，AP < 40 时选关动作直接报错失败，不点进 AP 回复弹窗。
 
 ### 3. 助战选择
 
@@ -235,13 +240,14 @@ Trismegistus/
 - **资源热更**：stable / canary 双通道 + rollout 灰度、manifest 多源、sha256、staging、回滚；设置页可检查并安装。
 - **无界面模式**：`--headless --selftest`（无设备自检）、`--headless`（设备诊断）、`--headless --task <入口>` 执行任务。
 - **页面校验与自动回退**：选关/助战/进本导航入口先过页面识别；失败经「页面回退」回任务起点重来（每任务最多 2 次）。
-- **打包分发**：PyInstaller onedir，`console=False`，产物约 642.4 MB，构建后自动运行冻结态自检。
+- **打包分发**：PyInstaller onedir，`console=False`，产物约 642.5 MB，构建后自动运行冻结态自检。
 
 ### 6. 当前限制
 
 - 未实现主线章节推进（章节 NEXT、剧情跳过、灵脉石续关、关卡计数）。
 - 日常子任务（每日一抽、友情十连、种树、礼物盒整理）仅有历史骨架，导航未标定，未挂任务入口。
 - 材料本每日轮换职阶表暂未标定。
+- 魔神柱战当前只固化了 Lostbelt No.3「马亚尔·永恒 追忆战 δ」（列表最上方一行）；若游戏改动区域入口、晶簇排列或列表顺序，需要同步更新 OCR/平移规则；暂不自动吃果实，AP 不足直接失败；尚未实机完整跑消耗 AP 的一轮（已用录制帧回放验证导航、选关、2.0 结算与地图返回）。
 - 敌方感知未完成；御主技能尚未完成；战斗仍为启发式 + 方案混合。
 - 仅 MuMu 12 实机验证；雷电 / 夜神 / 真机未实测。
 - 游戏自动化可能违反游戏服务条款，存在账号处罚风险，使用后果自负。
@@ -255,7 +261,7 @@ Trismegistus/
 | 里程碑 | 状态 | 说明 |
 |---|---|---|
 | M0 连通骨架 | ✅ | 探测 / 连接 / 截图 / 打包链路验证；2026-12-19 0.14.5 重打产物并通过冻结态自检 |
-| M1 登录与日常 | 🟡 | 冷启动归位可用；已固化为任务「启动游戏」，公告延迟弹出已处理；日常子任务导航未标定 |
+| M1 登录与日常 | 🟡 | 冷启动归位可用；已固化为任务「启动游戏」，公告延迟弹出已处理；终章 2.0 魔神柱战刷关已固化为任务（0.16.0）；日常子任务导航未标定 |
 | M2 战斗引擎 | 🟡 | 3T 编队校验、感知/决策/执行闭环、战败 OCR 早停、换人动作已实现；敌方感知、御主技能待补 |
 | M2.5 资源热更 | ✅ | 客户端 + stable/canary + rollout 灰度；GitHub Actions 自动发布已跑通 |
 | M3 主线推进 | 🔴 | 无章节 NEXT / 剧情 / 关卡计数 / 灵脉石 |
@@ -267,6 +273,7 @@ Trismegistus/
 
 | 版本 | 主要变更 |
 |---|---|
+| **0.16.0** | 新增终章 2.0「魔神柱战」任务（入口 `魔神柱-调度`，目标「马亚尔·永恒 追忆战 δ」）：① 新增 `goto_demon_pillar` / `select_demon_quest` 动作与 `80_demon_pillar.json`：主界面 / Ordeal Call 地图点「终章」入口 → Lostbelt 地图 OCR 识别 `Lostbelt-No.3` 晶簇（不硬记坐标，当前屏看不到就按实测 4 段滑动序列平移并每次重新 OCR）→ 右侧「马亚尔·永恒 追忆战」行按 y 坐标取最上方 δ（不依赖 OCR 识别希腊字母后缀）→ 沿用全局助战 → 编队识别 → 自动战斗；② 适配 2.0 新结算画面：新增 `agent/battle/end_screens.py`，OCR 识别「战斗结束 / 与从者的牵绊 / 获得经验值」并点中央推进，`perceive_phase` 判定 RESULT，`ReturnHome` 注入 OCR 并新增中文 `back_zh.png` 逐层退出关卡列表与两张终章地图，`战斗-点开始任务/点决定` 增加 60s `timeout` 覆盖约 33s 加载；③ 任务页右侧栏新增「魔神柱战设置」运行次数 1~99（`config/demon_pillar.json`），`expand_task_queue` 支持魔神柱次数展开，CLI `runs_for_entry` 同步；④ AP < 40 时选关动作直接失败不点进回复弹窗、不自动吃果实；⑤ 新增终章入口模板 `demon_pillar/终章入口.png`（主界面 / Ordeal Call 地图均命中 1.0）、10 张魔神柱录制帧夹具与 23 条回归测试；版本号 0.16.0 |
 | **0.15.5** | 修复启动游戏停在终章 2.0 标题页：`ensure_home` 归位状态机同步识别 `login/点击屏幕_2.0.png` 并点击屏幕中央；守卫识别为 `login_title` 但归位动作未命中时也补兜底点击，解决「守卫识别为 login_title，但没有对应导航」空转到失败；新增真实 2.0 标题页归位回归测试 |
 | **0.15.4** | 适配 FGO 终章 2.0 白底标题页：旧版白字模板（点击屏幕 0.22 / 清除缓存 0.79）失效会卡启动游戏；标题页识别改为以固定文案「点击屏幕」为准——新增 `login/点击屏幕_2.0.png` 紧裁模板接入统一页面识别库（噪声 ≤0.42），并在 `10_login.json` 增加 `登录-标题页-点击屏幕2OCR`（OCR 只读「点击屏幕」文字，不依赖章节背景）+ 2.0 模板兜底节点；旧版标题页模板继续保留兼容；新增 2.0 标题页夹具与 2 条回归测试 |
 | **0.15.3** | 修复编队从者识别：① 同名多职阶从者的 OCR 解析不再取第一个 ID 的职阶（`_class_of` 仅在唯一职阶时返回，避免助战位被 Caster 提示覆盖）；② 助战选择完成后按「+助战」实际位置写入精确从者 ID 提示，编队识别优先用该 ID 约束助战位候选，指定从者 ID 时不再被职阶名否决；③ ORB 低置信/失败时对当前候选集懒加载 SIFT 二次匹配（陈宫 504400 从 ORB ~0.017 提升到 SIFT ~0.22、good 94）；新增真实队伍夹具 `09_support_slot3_full_team.png` 与 3 条回归测试 |
@@ -315,6 +322,7 @@ python run.py --headless --task 启动游戏
 python run.py --headless --task 回主界面
 python run.py --headless --task 主线调度      # 界面上的「每日任务」
 python run.py --headless --task 量子本-调度    # 界面上的「刷量子本」
+python run.py --headless --task 魔神柱-调度    # 界面上的「魔神柱战」
 python run.py --headless --task 体力合成
 
 # 单元测试（嵌入式 Python 的 sys.path 不含 cwd，必须带 -t .）

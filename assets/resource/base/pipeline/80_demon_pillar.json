@@ -1,0 +1,83 @@
+{
+  "魔神柱-调度": {
+    "doc": "「魔神柱战」任务入口（任务页运行次数 1~99 由客户端/CLI 在外层重复整条流程）。\n\n目标关卡：终章 2.0「人理许称天球 马里斯·迦勒底亚斯」→ Lostbelt No.3 →「马亚尔·永恒 追忆战 δ」（列表第一行，AP40）。\n\n链路：魔神柱-归位（ensure_home 任意界面回主界面）→ 魔神柱-确认主界面（main_ui 锚点）→ 魔神柱-进入副本（Custom goto_demon_pillar：主界面/Ordeal Call 地图点「终章」横幅 → Lostbelt 地图 OCR 找 Lostbelt-No.3 晶簇，不硬记坐标，当前屏没有就按实测滑动序列平移并每次重新 OCR → 右侧出现目标关卡面板）→ 魔神柱-选关卡（Custom select_demon_quest：OCR 右侧列表取最上方「马亚尔·永恒 追忆战」行点击 δ，兼容 OCR 漏读 δ/γ/β 后缀）→ 助战-选择（全局助战设置）→ 战斗-识别出战从者 → 战斗-点开始任务 → 战斗-进入战斗（auto_battle，含终章 2.0 新结算画面 OCR 识别与回主界面收尾）→ 收尾-调度 → 收尾-已在主界面。\n\n任务不做任务级指定助战，沿用「设置 → 助战选择」的全局助战；不自动吃果实补体力（体力不足时选关动作直接失败，不点进 AP 回复弹窗）。",
+    "next": [
+      "魔神柱-归位"
+    ],
+    "max_hit": 1
+  },
+  "魔神柱-归位": {
+    "doc": "把界面归位到主界面（Custom Action ensure_home）：支持从 Lostbelt 地图 / Ordeal Call 地图的「返回」逐层退回，从关卡列表「关闭」退回，以及弹窗/登录页等归位；认不出画面只等待不乱点。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "ensure_home"
+      }
+    },
+    "post_delay": 800,
+    "focus": {
+      "Node.Action.Succeeded": "已归位到主界面"
+    },
+    "next": [
+      "魔神柱-确认主界面"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱-确认主界面": {
+    "doc": "显式确认主界面锚点（左上「通知」标签）。识别不到说明没归位成功，直接失败而不是在状态不明时往下点。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "main_ui.png",
+        "roi": [
+          40,
+          0,
+          140,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "魔神柱-进入副本"
+    ]
+  },
+  "魔神柱-进入副本": {
+    "doc": "终章 2.0 魔神柱战进本导航（Custom Action goto_demon_pillar）：主界面/Ordeal Call 地图点「终章」入口 → Lostbelt 地图 OCR 找 Lostbelt-No.3 晶簇（不硬记坐标，当前屏看不到就按实测序列平移，每次滑动后重新 OCR）→ 右侧面板出现「马亚尔·永恒 追忆战」行即成功。失败交给 on_error 页面回退。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "goto_demon_pillar"
+      }
+    },
+    "post_delay": 800,
+    "next": [
+      "魔神柱-选关卡"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱-选关卡": {
+    "doc": "在已打开的「马亚尔·永恒 追忆战」面板选目标关卡（Custom Action select_demon_quest）：OCR 右侧面板所有含「马亚尔」+「追忆战」的标题行，按 y 坐标取最上方一行（列表顺序固定 δ→γ→β；OCR 对末尾希腊字母识别不稳定，不依赖后缀）；点击行内右侧空白区。先 OCR 左下行动力，<40 时直接报错失败，不点进 AP 回复弹窗。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "select_demon_quest"
+      }
+    },
+    "post_delay": 1500,
+    "next": [
+      "助战-选择",
+      "战斗-识别出战从者"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  }
+}

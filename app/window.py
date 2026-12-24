@@ -81,6 +81,11 @@ from agent.flow.daily_config import (
     quest_options,
     today_weekday,
 )
+from agent.flow.demon_pillar_config import (
+    TASK_ENTRY as DEMON_TASK_ENTRY,
+    DemonPillarConfig,
+    DemonPillarConfigStore,
+)
 from agent.flow.task_support import (
     TASK_QP_ENTRY,
     TaskSupportConfig,
@@ -1099,6 +1104,7 @@ class TaskPage(QWidget):
         self._connected = False
         self._support_store = TaskSupportStore()
         self._daily_store = DailyQuestConfigStore()
+        self._demon_store = DemonPillarConfigStore()
         self._support_index = _build_index()
         self._support_entries = (
             self._support_index.all_entries() if self._support_index is not None else []
@@ -1210,6 +1216,10 @@ class TaskPage(QWidget):
 
         self._support_box = self._build_support_box()
         right_layout.addWidget(self._support_box)
+
+        # 魔神柱战 · 运行次数（1~99）；任务级无指定助战（沿用全局助战）
+        self._demon_box = self._build_demon_box()
+        right_layout.addWidget(self._demon_box)
 
         right_layout.addStretch(1)
         self.start_btn = QPushButton("开始任务")
@@ -1355,6 +1365,69 @@ class TaskPage(QWidget):
         self._support_status.setText(
             f"已保存（仅刷量子本）：{cfg.describe() if cfg.has_support() else '未指定，使用全局助战选择'}"
         )
+
+    def _build_demon_box(self) -> QWidget:
+        """魔神柱战的任务级设置框：运行次数 1~99（修改即自动保存 config/demon_pillar.json）。"""
+        box = Card()
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(14, 12, 14, 12)
+        layout.setSpacing(8)
+
+        title = QLabel("魔神柱战设置")
+        title.setStyleSheet("font-size:13px;font-weight:600;")
+        layout.addWidget(title)
+
+        hint = QLabel(
+            "仅用于「魔神柱战」任务；修改后自动保存。每轮打一次终章 2.0"
+            "「马亚尔·永恒 追忆战 δ」，助战沿用「设置 → 助战选择」的全局助战，"
+            "不自动吃果实。"
+        )
+        hint.setWordWrap(True)
+        hint.setObjectName("muted")
+        layout.addWidget(hint)
+
+        form = QFormLayout()
+        form.setSpacing(8)
+        self._demon_runs = QSpinBox()
+        self._demon_runs.setRange(RUNS_MIN, RUNS_MAX)
+        self._demon_runs.setValue(DEFAULT_RUNS)
+        self._demon_runs.setSuffix(" 次")
+        self._demon_runs.valueChanged.connect(self._on_demon_changed)
+        form.addRow("运行次数", self._demon_runs)
+        layout.addLayout(form)
+
+        self._demon_status = QLabel("")
+        self._demon_status.setObjectName("muted")
+        self._demon_status.setWordWrap(True)
+        layout.addWidget(self._demon_status)
+        box.setVisible(False)
+        return box
+
+    # ---- 魔神柱战设置 ----
+
+    def _load_demon(self) -> None:
+        """从 config/demon_pillar.json 回填魔神柱战右侧栏控件（屏蔽信号）。"""
+        cfg = self._demon_store.load()
+        self._demon_runs.blockSignals(True)
+        try:
+            self._demon_runs.setValue(cfg.runs)
+        finally:
+            self._demon_runs.blockSignals(False)
+        self._demon_status.setText(f"当前：{cfg.describe()}")
+
+    def _on_demon_changed(self, *_args) -> None:
+        """运行次数变化：自动保存 config/demon_pillar.json 并刷新预览行。"""
+        if not hasattr(self, "_demon_box") or self._demon_box.isHidden():
+            return
+        cfg = self._demon_store.set(DemonPillarConfig(runs=int(self._demon_runs.value())))
+        self._demon_status.setText(f"已保存（仅魔神柱战）：{cfg.describe()}")
+
+    def demon_runs(self) -> int:
+        """魔神柱战当前设置的运行次数（开始任务时按它展开队列）。"""
+        try:
+            return self._demon_store.load().runs
+        except Exception:  # noqa: BLE001
+            return DEFAULT_RUNS
 
     # ---- 每日任务设置 ----
 
@@ -1518,6 +1591,7 @@ class TaskPage(QWidget):
         self._support_box.setVisible(False)
         self._daily_box.setVisible(False)
         self._daily_support_box.setVisible(False)
+        self._demon_box.setVisible(False)
 
     def _on_selection_changed(self) -> None:
         tasks = self.selected_tasks()
@@ -1540,13 +1614,17 @@ class TaskPage(QWidget):
             self.group_label.setText(task.group or "—")
             is_qp = task.entry == TASK_QP_ENTRY
             is_daily = task.entry == DAILY_TASK_ENTRY
+            is_demon = task.entry == DEMON_TASK_ENTRY
             if is_qp:
                 self._load_task_support()
             if is_daily:
                 self._load_daily()
+            if is_demon:
+                self._load_demon()
             self._support_box.setVisible(is_qp)
             self._daily_box.setVisible(is_daily)
             self._daily_support_box.setVisible(is_daily)
+            self._demon_box.setVisible(is_demon)
         else:
             self.detail_title.setText(f"已选 {len(tasks)} 个任务")
             lines = [
@@ -1578,6 +1656,8 @@ class TaskPage(QWidget):
             self._on_task_support_changed()
         if not self._daily_box.isHidden():
             self._on_daily_changed()
+        if not self._demon_box.isHidden():
+            self._on_demon_changed()
         self.start_requested.emit(tasks)
 
     def set_running(self, running: bool) -> None:
@@ -1588,6 +1668,7 @@ class TaskPage(QWidget):
         self._support_box.setEnabled(not running)
         self._daily_box.setEnabled(not running)
         self._daily_support_box.setEnabled(not running)
+        self._demon_box.setEnabled(not running)
 
 
 # ---------------------------------------------------------------------------
@@ -3333,10 +3414,16 @@ class MainWindow(QMainWindow):
             return
 
         queue = [(task.label, task.entry) for task in selected]
-        # 每日任务按右侧栏设置的「运行次数」（1~99）展开成 N 个顺序队列项；
+        # 每日任务 / 魔神柱战按右侧栏设置的「运行次数」（1~99）展开成 N 个顺序队列项；
         # 其它任务不受影响。每项仍跑同一个 pipeline entry（一轮完整流程）。
-        if any(task.entry == DAILY_TASK_ENTRY for task in selected):
-            queue = expand_task_queue(queue, daily_runs=self._task_page.daily_runs())
+        has_daily = any(task.entry == DAILY_TASK_ENTRY for task in selected)
+        has_demon = any(task.entry == DEMON_TASK_ENTRY for task in selected)
+        if has_daily or has_demon:
+            queue = expand_task_queue(
+                queue,
+                daily_runs=self._task_page.daily_runs() if has_daily else 1,
+                demon_runs=self._task_page.demon_runs() if has_demon else 1,
+            )
         # 区服资源统一在「设置 → 常规」里管理（不再挂在任务页右侧栏）
         region = self._settings_page.current_region()
         self._resume_queue = None

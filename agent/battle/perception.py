@@ -81,11 +81,14 @@ class BattleState:
 def perceive_phase(
     frame: Any,
     library: TemplateLibrary,
+    ocr: Any = None,
 ) -> BattleState:
     """读一帧，判定当前战斗阶段。
 
-    只用两个互补指示灯。命中优先级：CARD 之前先看 SKILL 不会冲突——
-    两个模板阈值都 0.98，实测互斥（一方命中另一方必 <0.88）。
+    模板判定使用互补指示灯，命中优先级：RESULT 最先（残留 UI 淡出时也算结束）。
+    终章 2.0 新版「战斗结束 / 与从者的牵绊 / 获得经验值」画面没有可复用的固定
+    模板（标题背后是从者立绘），当模板都没命中时用 OCR 兜底判定为 RESULT，
+    避免结算页被当成 ``other`` 等到卡死超时。``ocr`` 可为 None（离线单测）。
     """
     scores: dict[str, float] = {}
     hits: list[BattlePhase] = []
@@ -98,6 +101,11 @@ def perceive_phase(
         if hit.matched:
             hits.append(p)
     phase = hits[0] if hits else BattlePhase.OTHER
+    if phase == BattlePhase.OTHER and ocr is not None:
+        from agent.battle.end_screens import is_new_result_stage  # noqa: PLC0415
+
+        if is_new_result_stage(ocr, frame):
+            phase = BattlePhase.RESULT
     # 战败待标定（还没有 DEFEAT 截图），先不猜。
     return BattleState(phase=phase, scores=scores)
 
@@ -112,7 +120,7 @@ def perceive(
     出卡阶段读手牌（hand.read_hand），技能阶段读技能 CD（skills.read_skills）。
     这是 decider 的输入。
     """
-    state = perceive_phase(frame, library)
+    state = perceive_phase(frame, library, ocr)
     if state.phase in (BattlePhase.SKILL, BattlePhase.CARD):
         from agent.battle.np import read_np_charged  # noqa: PLC0415
 

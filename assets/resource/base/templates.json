@@ -1786,6 +1786,41 @@
       "green_mask": false,
       "method": "ccoeff",
       "note": "从实机帧 return-home/08_ordeal_call_map.png 右上角裁出（2026-12-13）。终章 Ordeal Call 地图没有「管理室」按钮，btn_myroom_zh.png 只有 0.46，安全守卫会判未识别；地球地图（09_earth_map）也命中 0.959，同属主线地图。"
+    },
+    "demon_pillar/终章入口.png": {
+      "layer": "cn",
+      "content": "「终章」入口横幅（主界面与 Ordeal Call 地图共用；点击进入终章地图）",
+      "role": "click_target",
+      "host": [
+        "home",
+        "ordeal_call_map"
+      ],
+      "anchor": [
+        760,
+        140,
+        220,
+        100
+      ],
+      "roi": [
+        600,
+        100,
+        680,
+        360
+      ],
+      "measured": {
+        "hit": 1.0,
+        "hit_page": "Ordeal Call 地图（f00084，2026-12-24 录制）",
+        "hit_home": 1.0,
+        "hit_home_page": "主界面（f00076，2026-12-24 录制）",
+        "noise_floor": 0.401,
+        "noise_page": "Lostbelt No.3 关卡面板 f00212"
+      },
+      "threshold": 0.95,
+      "status": "verified",
+      "note": "主界面与 Ordeal Call 地图各有一处「终章」横幅，同一模板两页都命中 1.0；其他页面最高 0.401。点击用识别结果中心，不写死坐标。",
+      "green_ratio": 0.0,
+      "green_mask": false,
+      "method": "ccoeff"
     }
   },
   "battle_anchors_missing": {

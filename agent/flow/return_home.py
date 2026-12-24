@@ -44,8 +44,9 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Callable, Protocol
+from typing import Any, Callable, Protocol
 
+from agent.battle.end_screens import is_new_result_stage
 from agent.battle.perception import BattlePhase
 from agent.infra.runtime_settings import (
     DEFAULT_FRIEND_REQUEST,
@@ -75,6 +76,9 @@ ROI_DAILY_CLOSE = (0, 0, 220, 100)
 
 #: 左上角「戻る」按钮（FGO 中文版显示日文）。位置固定，非箭头形状。
 TPL_BACK = "back.png"
+#: 中文「◀ 返回」按钮：终章 Lostbelt 地图 / Ordeal Call 地图左上角用它，
+#: 这两页 back.png 只有 0.45 左右，不认它会卡在关卡列表退回后的地图上。
+TPL_BACK_ZH = "back_zh.png"
 ROI_BACK = (40, 0, 140, 80)
 
 #: 「战斗结果」大标题。只在结算的前两段命中，第三段（战利品面板）掉到 0.10。
@@ -143,6 +147,7 @@ class ReturnHome:
         max_steps: int = 20,
         step_wait_s: float = 1.6,
         friend_request: str = DEFAULT_FRIEND_REQUEST,
+        ocr: Any = None,
     ) -> None:
         self._screencap = screencap
         self._click = click
@@ -154,6 +159,9 @@ class ReturnHome:
             friend_request if friend_request in (FRIEND_REQUEST_REJECT, FRIEND_REQUEST_APPLY)
             else DEFAULT_FRIEND_REQUEST
         )
+        # 终章 2.0 新结算画面的 OCR 识别器（MaaFWOcr 或离线替身）。
+        # 可不传（旧单测 / 旧结算依赖模板即可）；生产由 auto_battle 注入。
+        self._ocr = ocr
 
     # ---- 判别 ----
 
@@ -170,11 +178,16 @@ class ReturnHome:
         return "friend_reject", FRIEND_REJECT_POINT
 
     def _back_button(self, frame) -> tuple[int, int] | None:
-        """左上角「戻る」按钮的位置。命中才返回，否则 None。"""
-        hit = self._library.match(frame, TPL_BACK, roi=ROI_BACK)
-        if not hit.matched:
-            return None
-        return hit.center
+        """左上角「戻る / 返回」按钮的位置。命中才返回，否则 None。
+
+        实机先认日文「戻る」；关卡列表关闭后回到 Lostbelt / Ordeal Call 地图，
+        左上角是中文「◀ 返回」，需要再认 back_zh.png 才能逐层退回主界面。
+        """
+        for tpl in (TPL_BACK, TPL_BACK_ZH):
+            hit = self._library.match(frame, tpl, roi=ROI_BACK)
+            if hit.matched:
+                return hit.center
+        return None
 
     def _daily_close_button(self, frame) -> tuple[int, int] | None:
         """每日任务列表左上角「关闭」的位置。命中才返回，否则 None。"""
@@ -231,7 +244,12 @@ class ReturnHome:
         if friend is not None:
             return friend
 
-        # 结算前两段：标题还在，点画面中央推进
+        # 终章 2.0 新结算前 3 段（战斗结束 / 与从者的牵绊 / 获得经验值）：
+        # 没有固定模板可复用，用 OCR 识别后点画面中央推进。
+        if self._ocr is not None and is_new_result_stage(self._ocr, frame):
+            return "tap_center", TAP_CENTER
+
+        # 旧版结算前两段：标题还在，点画面中央推进
         if self._in_result_screen(frame):
             return "tap_center", TAP_CENTER
 
@@ -295,10 +313,12 @@ def build_return_home(
     library: TemplateLibrary,
     sleep: Callable[[float], None] | None = None,
     friend_request: str | None = None,
+    ocr: Any = None,
 ) -> ReturnHome:
     """构造收尾器。生产与工具共用同一套逻辑。
 
     ``friend_request`` 不传时读用户设置（``config/runtime.json``，默认拒绝）。
+    ``ocr`` 传入 MaaFWOcr（或离线替身）后，可识别终章 2.0 新结算画面。
     """
     if friend_request is None:
         from agent.infra.runtime_settings import RuntimeSettingsStore  # noqa: PLC0415
@@ -310,6 +330,7 @@ def build_return_home(
         library,
         sleep=sleep,
         friend_request=friend_request,
+        ocr=ocr,
     )
 
 

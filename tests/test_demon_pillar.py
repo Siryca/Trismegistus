@@ -1,0 +1,500 @@
+"""终章 2.0「魔神柱战」回归测试。
+
+覆盖：
+- 进本导航状态机（主界面/Ordeal Call → Lostbelt 地图 OCR 找 No.3 晶簇，不硬记坐标）；
+- 选关（按列表 y 序取最上方 δ 行，兼容 OCR 漏读希腊字母后缀）；
+- 行动力不足保护（不点进 AP 回复弹窗）；
+- 2.0 新结算画面的 OCR 识别与收尾回主界面链路；
+- 运行次数配置、任务队列展开、interface / pipeline 接线。
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+MANIFEST = ROOT / "assets" / "resource" / "base" / "templates.json"
+IMAGE_ROOT = ROOT / "assets" / "resource"
+DEMON_FIXTURES = ROOT / "tests" / "fixtures" / "captures" / "demon-pillar"
+
+
+def _has_cv2() -> bool:
+    try:
+        import cv2  # noqa: F401
+        import numpy  # noqa: F401
+    except Exception:  # noqa: BLE001
+        return False
+    return True
+
+
+needs_cv2 = unittest.skipUnless(_has_cv2(), "需要 cv2/numpy")
+
+
+class _Hit:
+    """TemplateLibrary.match 的最小替身。"""
+
+    def __init__(self, center: tuple[int, int] | None) -> None:
+        self.center = center or (0, 0)
+        self.matched = center is not None
+        self.score = 1.0 if center is not None else 0.0
+
+
+class _FakeLibrary:
+    """frame → {template: center}；没登记的模板视为不命中。"""
+
+    def __init__(self, hits: dict[str, dict[str, tuple[int, int]]]) -> None:
+        self._hits = hits
+
+    def match(self, frame, tpl, roi=None):
+        return _Hit(self._hits.get(frame, {}).get(tpl))
+
+
+#: 模拟 2026-12-24 录制帧的 OCR 结果（与真实 MaaFW OCR 输出同坐标）。
+_MAP_TITLE = [("人理诈称天球马里斯·迦勒底亚斯", (674, 2, 598, 45))]
+_OCR_TABLE: dict[str, dict[tuple[int, int, int, int], list[tuple[str, tuple[int, int, int, int]]]]] = {
+    "map1": {
+        (480, 0, 800, 70): _MAP_TITLE,
+        (160, 80, 1120, 620): [("oelt-No.1", (620, 391, 120, 35))],
+    },
+    "map3": {
+        (480, 0, 800, 70): _MAP_TITLE,
+        (160, 80, 1120, 620): [("Lostbelt-No.3", (498, 379, 205, 32))],
+    },
+    "panel": {
+        (620, 80, 660, 600): [
+            ("编制需符合要求", (637, 220, 128, 20)),
+            ("马亚尔·永恒追忆战", (778, 131, 187, 22)),
+            ("AP40", (785, 204, 59, 25)),
+            ("马亚尔·永恒追忆战", (779, 318, 188, 23)),
+            ("AP40", (783, 389, 62, 29)),
+            ("马亚尔·永恒追忆战8", (780, 507, 189, 21)),
+            ("AP40", (784, 577, 60, 28)),
+        ],
+        (165, 645, 180, 48): [("行动力93/140", (179, 660, 130, 26))],
+    },
+    "panel_after": {
+        (620, 80, 660, 600): [
+            ("上次执行", (620, 164, 68, 29)),
+            ("马亚尔·永恒追忆战8", (779, 178, 190, 20)),
+            ("AP40", (785, 249, 59, 26)),
+            ("马亚尔·永恒追忆战", (779, 366, 187, 20)),
+            ("马亚尔·永恒追忆战β", (778, 551, 191, 26)),
+        ],
+        (165, 645, 180, 48): [("行动力54/140", (178, 660, 133, 26))],
+    },
+    "panel_low_ap": {
+        (620, 80, 660, 600): [
+            ("马亚尔·永恒追忆战", (778, 131, 187, 22)),
+        ],
+        (165, 645, 180, 48): [("行动力 39/140", (179, 660, 130, 26))],
+    },
+    "wrong_panel": {
+        (620, 80, 660, 600): [("编制需符合要求", (637, 220, 128, 20))],
+        (480, 0, 800, 70): _MAP_TITLE,
+    },
+}
+
+
+def _fake_ocr(frame: str, roi: tuple[int, int, int, int]):
+    return _OCR_TABLE.get(frame, {}).get(tuple(roi), [])
+
+
+class TestDemonPillarHelpers(unittest.TestCase):
+    def test_find_target_rows_sorts_by_y_and_ignores_greek_suffix(self):
+        import agent.flow.demon_pillar as dp
+
+        items = _OCR_TABLE["panel"][dp.ROI_QUEST_PANEL]
+        rows = dp.find_target_rows(items)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0], (778, 131, 187, 22), "最上方一行是 δ")
+        self.assertEqual(rows[-1], (780, 507, 189, 21), "β 被读成 8 也要能识别")
+        # 乱序输入也按 y 排序
+        shuffled = list(reversed(items))
+        self.assertEqual(dp.find_target_rows(shuffled)[0], (778, 131, 187, 22))
+
+    def test_find_lostbelt_no3_label_accepts_ocr_variants(self):
+        import agent.flow.demon_pillar as dp
+
+        self.assertEqual(
+            dp.find_lostbelt_no3_label([("Lostbelt-No.3", (498, 379, 205, 32))]),
+            (498, 379, 205, 32),
+        )
+        self.assertEqual(
+            dp.find_lostbelt_no3_label([("oelt-No.3", (620, 380, 110, 35))]),
+            (620, 380, 110, 35),
+        )
+        # No.1 / No.13 不能误匹配 No.3
+        self.assertIsNone(dp.find_lostbelt_no3_label([("Lostbelt-No.1", (490, 390, 200, 32))]))
+        self.assertIsNone(dp.find_lostbelt_no3_label([("Lostbelt-No.13", (490, 390, 200, 32))]))
+
+    def test_parse_ap(self):
+        import agent.flow.demon_pillar as dp
+
+        self.assertEqual(dp.parse_ap([("行动力93/140", (179, 660, 130, 26))]), 93)
+        self.assertEqual(dp.parse_ap([("行动力 54/140", (178, 660, 133, 26))]), 54)
+        self.assertEqual(dp.parse_ap([("57/140", (178, 660, 133, 26))]), 57)
+        self.assertIsNone(dp.parse_ap([("等级138/190", (212, 609, 163, 36))]))
+
+    def test_row_click_point_inside_row_blank_area(self):
+        import agent.flow.demon_pillar as dp
+
+        self.assertEqual(dp.row_click_point((778, 131, 187, 22)), (1040, 182))
+        self.assertEqual(dp.row_click_point((779, 178, 190, 20)), (1040, 228))
+
+
+class TestGotoDemonPillar(unittest.TestCase):
+    def _hits(self):
+        import agent.flow.demon_pillar as dp
+
+        return {
+            "home": {dp.TPL_TITLE_BANNER: (870, 350)},
+            "ordeal": {dp.TPL_TITLE_BANNER: (870, 190)},
+        }
+
+    def test_home_to_target_panel_full_path(self):
+        """主界面 → Ordeal Call → Lostbelt 地图 → 滑一次看到 No.3 → 点晶簇 → 目标面板。"""
+        import agent.flow.demon_pillar as dp
+
+        frames = ["home", "ordeal", "map1", "map1", "map1", "map3", "panel"]
+        state = {"i": 0}
+        clicks: list[tuple[int, int]] = []
+        swipes: list[tuple] = []
+
+        def grab():
+            return frames[min(state["i"], len(frames) - 1)]
+
+        def click(x, y):
+            clicks.append((x, y))
+            state["i"] += 1
+            return True
+
+        def swipe(*args):
+            swipes.append(args)
+            # 模拟第一次平移后地图露出 No.3（进入 frames[5] = map3）
+            if len(swipes) == 1:
+                state["i"] = 5
+            return True
+
+        nav = dp.GotoDemonPillar(
+            grab, click, _FakeLibrary(self._hits()), _fake_ocr,
+            swipe=swipe, sleep=lambda _s: None,
+        )
+        result = nav.run()
+        self.assertTrue(result.ok, f"{result.reason} / {result.trace}")
+        self.assertEqual(
+            clicks,
+            [(870, 350), (870, 190), (600, 309)],
+            "两次终章入口 + 一次 Lostbelt-No.3 晶簇（标签中心 x，上沿 -70）",
+        )
+        self.assertEqual(swipes, [(900, 450, 500, 350, 400)], "第一滑后已看到 No.3，不应继续滑")
+        self.assertTrue(any("Lostbelt-No.3" in line for line in result.trace))
+
+    def test_wrong_panel_closes_and_retries(self):
+        """误开其它面板：先点左上角关闭，再重新找 No.3 晶簇。"""
+        import agent.flow.demon_pillar as dp
+
+        frames = ["wrong_panel", "map3", "panel"]
+        state = {"i": 0}
+        clicks: list[tuple[int, int]] = []
+
+        def grab():
+            return frames[min(state["i"], len(frames) - 1)]
+
+        def click(x, y):
+            clicks.append((x, y))
+            state["i"] += 1
+            return True
+
+        nav = dp.GotoDemonPillar(
+            grab, click, _FakeLibrary(self._hits()), _fake_ocr,
+            swipe=lambda *_a: True, sleep=lambda _s: None,
+        )
+        result = nav.run()
+        self.assertTrue(result.ok, f"{result.reason} / {result.trace}")
+        self.assertEqual(clicks[0], dp.PANEL_CLOSE_FALLBACK)
+        self.assertEqual(clicks[1], (600, 309))
+        self.assertTrue(any("关闭" in line for line in result.trace))
+
+    def test_unknown_screens_wait_without_clicking(self):
+        """认不出画面只等待不点击，超过预算 fail-closed。"""
+        import agent.flow.demon_pillar as dp
+
+        clicks: list[tuple[int, int]] = []
+        nav = dp.GotoDemonPillar(
+            lambda: "blank", lambda x, y: clicks.append((x, y)) or True,
+            _FakeLibrary(self._hits()), _fake_ocr,
+            sleep=lambda _s: None, max_unknown=3,
+        )
+        result = nav.run()
+        self.assertFalse(result.ok)
+        self.assertEqual(clicks, [])
+        self.assertIn("未识别", result.reason)
+
+    def test_no_label_fails_after_all_swipes(self):
+        """整张地图滑完仍找不到 No.3：明确失败，不乱点。"""
+        import agent.flow.demon_pillar as dp
+
+        clicks: list[tuple[int, int]] = []
+        swipes: list[tuple] = []
+        nav = dp.GotoDemonPillar(
+            lambda: "map1", lambda x, y: clicks.append((x, y)) or True,
+            _FakeLibrary(self._hits()), _fake_ocr,
+            swipe=lambda *a: swipes.append(a) or True,
+            sleep=lambda _s: None,
+        )
+        result = nav.run()
+        self.assertFalse(result.ok)
+        self.assertEqual(clicks, [])
+        self.assertEqual(len(swipes), len(dp.PAN_SWIPES))
+        self.assertIn("Lostbelt-No.3", result.reason)
+
+
+class TestSelectDemonQuest(unittest.TestCase):
+    def test_selects_topmost_row_delta(self):
+        import agent.flow.demon_pillar as dp
+
+        clicks: list[tuple[int, int]] = []
+        sel = dp.SelectDemonQuest(
+            lambda: "panel_after", lambda x, y: clicks.append((x, y)) or True, _fake_ocr,
+            sleep=lambda _s: None,
+        )
+        result = sel.run()
+        self.assertTrue(result.ok, result.reason)
+        self.assertEqual(result.row_box, (779, 178, 190, 20))
+        self.assertEqual(clicks, [(1040, 228)])
+
+    def test_low_ap_fails_without_click(self):
+        import agent.flow.demon_pillar as dp
+
+        clicks: list[tuple[int, int]] = []
+        sel = dp.SelectDemonQuest(
+            lambda: "panel_low_ap", lambda x, y: clicks.append((x, y)) or True, _fake_ocr,
+            sleep=lambda _s: None,
+        )
+        result = sel.run()
+        self.assertFalse(result.ok)
+        self.assertEqual(clicks, [])
+        self.assertIn("行动力不足", result.reason)
+
+    def test_missing_rows_fails_closed(self):
+        import agent.flow.demon_pillar as dp
+
+        clicks: list[tuple[int, int]] = []
+        sel = dp.SelectDemonQuest(
+            lambda: "wrong_panel", lambda x, y: clicks.append((x, y)) or True, _fake_ocr,
+            sleep=lambda _s: None,
+        )
+        result = sel.run()
+        self.assertFalse(result.ok)
+        self.assertEqual(clicks, [])
+
+
+class TestDemonPillarConfig(unittest.TestCase):
+    def test_config_clamps_and_roundtrip(self):
+        from agent.flow.demon_pillar_config import DemonPillarConfig, DemonPillarConfigStore
+
+        self.assertEqual(DemonPillarConfig(runs=0).normalized().runs, 1)
+        self.assertEqual(DemonPillarConfig(runs=100).normalized().runs, 99)
+        self.assertEqual(DemonPillarConfig(runs="37").normalized().runs, 37)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "demon_pillar.json"
+            store = DemonPillarConfigStore(path)
+            self.assertEqual(store.load().runs, 1)
+            saved = store.set(DemonPillarConfig(runs=7))
+            self.assertEqual(saved.runs, 7)
+            self.assertEqual(store.load().runs, 7)
+            path.write_text("{broken", encoding="utf-8")
+            self.assertEqual(store.load().runs, 1, "损坏配置回落默认 1 次")
+
+    def test_runs_for_entry_dispatches_demon_task(self):
+        from agent.flow.daily_config import TASK_ENTRY as DAILY_ENTRY, runs_for_entry
+        from agent.flow.demon_pillar_config import (
+            DemonPillarConfig,
+            DemonPillarConfigStore,
+            TASK_ENTRY as DEMON_ENTRY,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DemonPillarConfigStore(Path(tmp) / "demon.json")
+            store.set(DemonPillarConfig(runs=6))
+            from agent.flow.daily_config import DailyQuestConfigStore
+
+            daily_store = DailyQuestConfigStore(Path(tmp) / "daily.json")
+            self.assertEqual(runs_for_entry(DEMON_ENTRY, daily_store, store), 6)
+            self.assertEqual(runs_for_entry(DAILY_ENTRY, daily_store, store), 1)
+            self.assertEqual(runs_for_entry("量子本-调度", daily_store, store), 1)
+
+    def test_expand_task_queue_supports_both_daily_and_demon(self):
+        from agent.flow.daily_config import TASK_ENTRY as DAILY_ENTRY
+        from agent.flow.demon_pillar_config import TASK_ENTRY as DEMON_ENTRY
+        from app.client import expand_task_queue
+
+        tasks = [("每日任务", DAILY_ENTRY), ("魔神柱战", DEMON_ENTRY), ("回主界面", "回主界面")]
+        out = expand_task_queue(tasks, daily_runs=2, demon_runs=3)
+        self.assertEqual(
+            out,
+            [
+                ("每日任务（第 1/2 次）", DAILY_ENTRY),
+                ("每日任务（第 2/2 次）", DAILY_ENTRY),
+                ("魔神柱战（第 1/3 次）", DEMON_ENTRY),
+                ("魔神柱战（第 2/3 次）", DEMON_ENTRY),
+                ("魔神柱战（第 3/3 次）", DEMON_ENTRY),
+                ("回主界面", "回主界面"),
+            ],
+        )
+        # 默认 demon_runs=1 不影响每日任务的旧行为
+        self.assertEqual(
+            [x for x in expand_task_queue(tasks, daily_runs=2) if x[1] == DEMON_ENTRY],
+            [("魔神柱战", DEMON_ENTRY)],
+        )
+
+
+class TestDemonPillarWiring(unittest.TestCase):
+    def test_pipeline_and_restart_node_registered(self):
+        from agent.flow.page_gate import TASK_RESTART_NODE
+
+        nodes = json.loads(
+            (IMAGE_ROOT / "base" / "pipeline" / "80_demon_pillar.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(nodes["魔神柱-调度"]["next"], ["魔神柱-归位"])
+        self.assertEqual(nodes["魔神柱-归位"]["action"]["param"]["custom_action"], "ensure_home")
+        self.assertEqual(nodes["魔神柱-进入副本"]["action"]["param"]["custom_action"], "goto_demon_pillar")
+        self.assertEqual(nodes["魔神柱-选关卡"]["action"]["param"]["custom_action"], "select_demon_quest")
+        self.assertEqual(TASK_RESTART_NODE["魔神柱-调度"], "魔神柱-归位")
+
+    def test_interface_has_demon_task_with_features(self):
+        data = json.loads((ROOT / "interface.json").read_text(encoding="utf-8"))
+        task = next(t for t in data["task"] if t.get("entry") == "魔神柱-调度")
+        self.assertEqual(task["name"], "魔神柱战")
+        self.assertGreaterEqual(len(task["features"]), 4)
+
+    def test_battle_start_node_waits_for_slow_2_0_loading(self):
+        nodes = json.loads(
+            (IMAGE_ROOT / "base" / "pipeline" / "20_battle.json").read_text(encoding="utf-8")
+        )
+        # 2.0 进入战斗加载实测约 33s，超时挂在前置节点上（控制 next 识别等待）
+        self.assertGreaterEqual(nodes["战斗-点开始任务"]["timeout"], 60000)
+        self.assertGreaterEqual(nodes["战斗-点决定"]["timeout"], 60000)
+
+
+@needs_cv2
+class TestDemonPillarFixtures(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from agent.vision.matcher import TemplateLibrary
+
+        cls.lib = TemplateLibrary(MANIFEST, IMAGE_ROOT)
+
+    def _frame(self, name: str):
+        from agent.infra.imaging import load_image
+
+        return load_image(str(DEMON_FIXTURES / name))
+
+    def test_banner_template_matches_home_and_ordeal_only(self):
+        import agent.flow.demon_pillar as dp
+
+        for name in ("01_home.jpg", "02_ordeal_map.jpg"):
+            hit = self.lib.match(self._frame(name), dp.TPL_TITLE_BANNER, roi=dp.ROI_TITLE_BANNER)
+            self.assertTrue(hit.matched, f"{name} 应命中终章入口")
+            self.assertGreaterEqual(hit.score, 0.99)
+        hit = self.lib.match(self._frame("05_quest_panel.jpg"), dp.TPL_TITLE_BANNER, roi=dp.ROI_TITLE_BANNER)
+        self.assertFalse(hit.matched)
+        self.assertLess(hit.score, 0.5)
+
+    def test_new_result_screens_detected_by_ocr_boxes(self):
+        from agent.battle import end_screens as es
+
+        end = self._frame("07_battle_end.jpg")
+        bond = self._frame("08_bond.jpg")
+        exp = self._frame("09_exp.jpg")
+        loot = self._frame("10_loot.jpg")
+        boxes = {
+            id(end): {es.RESULT_TITLE_ROI: [("战", (143, 292, 124, 132)), ("束", (982, 290, 124, 140))]},
+            id(bond): {es.BOND_ROI: [("与从者的牵绊", (73, 164, 229, 44))]},
+            id(exp): {es.EXP_ROI: [("获得经验值", (648, 184, 183, 39))]},
+        }
+
+        def ocr(frame, roi):
+            return boxes.get(id(frame), {}).get(tuple(roi), [])
+
+        self.assertTrue(es.has_battle_end_title(ocr, end))
+        self.assertFalse(es.has_battle_end_title(ocr, bond))
+        self.assertTrue(es.has_bond_panel(ocr, bond))
+        self.assertFalse(es.has_bond_panel(ocr, end))
+        self.assertTrue(es.has_exp_panel(ocr, exp))
+        self.assertFalse(es.has_exp_panel(ocr, bond))
+        for frame in (end, bond, exp):
+            self.assertTrue(es.is_new_result_stage(ocr, frame))
+        self.assertFalse(es.is_new_result_stage(ocr, loot))
+
+    def test_perceive_phase_uses_ocr_for_2_0_result(self):
+        from agent.battle import end_screens as es
+        from agent.battle.perception import BattlePhase, perceive_phase
+
+        end = self._frame("07_battle_end.jpg")
+        loot = self._frame("10_loot.jpg")
+
+        def ocr(frame, roi):
+            if frame is end and tuple(roi) == es.RESULT_TITLE_ROI:
+                return [("战", (143, 292, 124, 132)), ("束", (982, 290, 124, 140))]
+            return []
+
+        self.assertEqual(perceive_phase(end, self.lib, ocr).phase, BattlePhase.RESULT)
+        self.assertEqual(perceive_phase(end, self.lib, None).phase, BattlePhase.OTHER)
+        self.assertEqual(perceive_phase(loot, self.lib, ocr).phase, BattlePhase.OTHER)
+
+    def test_return_home_walks_2_0_result_and_maps_to_home(self):
+        from agent.battle import end_screens as es
+        from agent.flow.return_home import ReturnHome
+
+        names = [
+            "07_battle_end.jpg",
+            "08_bond.jpg",
+            "09_exp.jpg",
+            "10_loot.jpg",
+            "06_quest_panel_after.jpg",
+            "04_lostbelt_map_no3.jpg",
+            "02_ordeal_map.jpg",
+            "01_home.jpg",
+        ]
+        frames = [self._frame(n) for n in names]
+        boxes = {
+            id(frames[0]): {es.RESULT_TITLE_ROI: [("战", (143, 292, 124, 132)), ("束", (982, 290, 124, 140))]},
+            id(frames[1]): {es.BOND_ROI: [("与从者的牵绊", (73, 164, 229, 44))]},
+            id(frames[2]): {es.EXP_ROI: [("获得经验值", (648, 184, 183, 39))]},
+        }
+
+        def ocr(frame, roi):
+            return boxes.get(id(frame), {}).get(tuple(roi), [])
+
+        state = {"i": 0}
+        clicks: list[tuple[int, int]] = []
+
+        def grab():
+            return frames[min(state["i"], len(frames) - 1)]
+
+        def click(x, y):
+            clicks.append((x, y))
+            state["i"] += 1
+            return True
+
+        rh = ReturnHome(grab, click, self.lib, sleep=lambda _s: None, ocr=ocr)
+        result = rh.run()
+        self.assertTrue(result.ok, f"{result.reason} / {result.trace}")
+        self.assertEqual(len(clicks), 7, f"3 次中央 + 下一步 + 列表关闭 + 两张地图返回: {clicks}")
+        self.assertEqual(clicks[:3], [(640, 400)] * 3)
+        self.assertTrue(1000 <= clicks[3][0] <= 1200 and 595 <= clicks[3][1] <= 680)
+        for point in clicks[4:]:
+            self.assertLess(point[0], 200)
+            self.assertLess(point[1], 100)
+
+
+if __name__ == "__main__":
+    unittest.main()
