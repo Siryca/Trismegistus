@@ -144,6 +144,11 @@ def decide(
     释放技能。
     """
     if plan is not None:
+        # 专用战斗脚本（如魔神柱战固定打法）自带 decide 方法，直接委托；
+        # 普通 BattlePlan 仍走通用方案驱动 / 启发式。
+        custom_decide = getattr(plan, "decide", None)
+        if callable(custom_decide):
+            return custom_decide(state, turn, servant_map, skill_config, context)
         return _decide_by_plan(state, plan, turn, servant_map, skill_config, context)
     return _decide_heuristic(state, servant_map, skill_config, plan)
 

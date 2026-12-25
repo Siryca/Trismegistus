@@ -53,6 +53,14 @@ MIN_DOMINANT = 0.35
 # 每张卡最少需要的彩色像素，低于则判 unknown。
 MIN_COLOR_PX = 200
 
+#: 助战从者的指令卡右上角会显示「+ 助战」白色标签（2026-12-24 实机录制确认）。
+#: 场上存在两名同名 U-奥尔加玛丽时，靠头像无法区分 1 号位与助战位 3 号位，
+#: 但助战卡自带该标签，可直接判定归属；模板与阈值见 templates.json。
+SUPPORT_TAG_TPL = "battle/support_card_tag_zh.png"
+#: 每张指令卡搜索助战标签的窗口：相对卡片中心 x 偏移 -30~+135、y 385~460。
+SUPPORT_TAG_DX0, SUPPORT_TAG_DX1 = -30, 135
+SUPPORT_TAG_Y0, SUPPORT_TAG_Y1 = 385, 460
+
 
 @dataclass(frozen=True)
 class Card:
@@ -62,6 +70,9 @@ class Card:
     cx: int
     color: CardColor
     dominant_ratio: float = 0.0
+    #: 是否带「+ 助战」标签（属于助战从者的指令卡）。仅当 read_hand 收到
+    #: TemplateLibrary 时才识别；旧调用方/离线合成默认 False。
+    is_support: bool = False
 
     @property
     def is_buster(self) -> bool:
@@ -76,7 +87,8 @@ class Card:
         return self.color is CardColor.QUICK
 
     def describe(self) -> str:
-        return f"slot{self.slot}@{self.cx}={self.color.value}"
+        mark = "+助战" if self.is_support else ""
+        return f"slot{self.slot}@{self.cx}={self.color.value}{mark}"
 
 
 @dataclass(frozen=True)
@@ -120,8 +132,34 @@ def _dominant_hue(hue: np.ndarray) -> tuple[str, float] | None:
     return "B", ratio
 
 
-def read_hand(frame: Any) -> HandState:
-    """读取出卡阶段下排 5 张指令卡的卡色。
+def _support_tag_hits(frame: Any, library: Any) -> list[bool]:
+    """检测 5 张手牌各自是否带「+ 助战」标签；模板缺失/异常时全部 False。"""
+    flags = [False] * len(CARD_CX)
+    if library is None:
+        return flags
+    try:
+        if SUPPORT_TAG_TPL not in library:
+            return flags
+        height, width = frame.shape[:2]
+    except Exception:  # noqa: BLE001 - 离线假 frame / 缺库时静默退化
+        return flags
+    for slot, cx in enumerate(CARD_CX):
+        x0 = max(0, cx + SUPPORT_TAG_DX0)
+        x1 = min(width, cx + SUPPORT_TAG_DX1)
+        y0 = min(height, SUPPORT_TAG_Y0)
+        y1 = min(height, SUPPORT_TAG_Y1)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        try:
+            hit = library.match(frame, SUPPORT_TAG_TPL, roi=(x0, y0, x1 - x0, y1 - y0))
+            flags[slot] = bool(hit.matched)
+        except Exception:  # noqa: BLE001 - 单张卡模板异常不阻断读牌
+            continue
+    return flags
+
+
+def read_hand(frame: Any, library: Any = None) -> HandState:
+    """读取出卡阶段下排 5 张指令卡的卡色；传入 ``library`` 时同时识别助战卡标记。
 
     非出卡画面（技能面板 / 主界面等）会因彩色像素不足，逐张判为 UNKNOWN。
     """
@@ -133,6 +171,7 @@ def read_hand(frame: Any) -> HandState:
     s = hsv[:, :, 1].astype(int)
     v = hsv[:, :, 2].astype(int)
     sat = (s >= MIN_SAT) & (v >= MIN_VAL)
+    support_flags = _support_tag_hits(frame, library)
 
     cards: list[Card] = []
     for slot, cx in enumerate(CARD_CX):
@@ -146,5 +185,13 @@ def read_hand(frame: Any) -> HandState:
         else:
             label, ratio = got
             color = {"R": CardColor.BUSTER, "G": CardColor.QUICK, "B": CardColor.ARTS}[label]
-        cards.append(Card(slot=slot, cx=cx, color=color, dominant_ratio=ratio))
+        cards.append(
+            Card(
+                slot=slot,
+                cx=cx,
+                color=color,
+                dominant_ratio=ratio,
+                is_support=support_flags[slot],
+            )
+        )
     return HandState(cards=tuple(cards))

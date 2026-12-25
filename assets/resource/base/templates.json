@@ -1821,6 +1821,39 @@
       "green_ratio": 0.0,
       "green_mask": false,
       "method": "ccoeff"
+    },
+    "battle/support_card_tag_zh.png": {
+      "layer": "cn",
+      "content": "指令卡上的「+ 助战」白色标签（带此标记的指令卡属于助战从者）",
+      "role": "state_indicator",
+      "host": [
+        "battle_card"
+      ],
+      "anchor": [
+        394,
+        412,
+        98,
+        31
+      ],
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "measured": {
+        "hit": 1.0,
+        "hit_page": "f00380 助战卡（2026-12-24 录制）",
+        "hit_min": 0.72,
+        "miss": 0.345,
+        "miss_page": "f00380 非助战卡 / f00360 无标记手牌"
+      },
+      "threshold": 0.6,
+      "status": "verified",
+      "note": "魔神柱战固定打法需要优先选「助战奥尔加玛丽」的指令卡。FGO 会在此类指令卡右上角显示「+ 助战」白色标签；按每张卡固定槽位 ROI 匹配即可区分，不依赖从者头像识别（场上存在两名同名 U-奥尔加玛丽）。",
+      "green_ratio": 0.0,
+      "green_mask": false,
+      "method": "ccoeff"
     }
   },
   "battle_anchors_missing": {

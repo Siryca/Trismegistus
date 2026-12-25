@@ -45,6 +45,9 @@ _stop_info: dict[str, object] | None = None
 #: （如刷量子本在任务页右侧栏配的，select_fixed_quest）。
 #: 空列表 = 没配或已消费，按全局「助战选择」设置走。
 _task_support_candidates: list[dict] = []
+#: 本场战斗使用的专用打法脚本名（如魔神柱战 `demon_pillar`）。由对应任务的
+#: 选关动作在进入战斗前写入；其它任务选关时清空，auto_battle 消费后清空。
+_battle_script: str = ""
 
 
 def _chaldea_dir() -> Path | None:
@@ -245,6 +248,22 @@ def take_task_support_candidates() -> list[dict]:
 def clear_task_support_candidates() -> None:
     global _task_support_candidates
     _task_support_candidates = []
+
+
+def set_battle_script(name: str) -> None:
+    """记下本场战斗的专用打法脚本名（空串 = 走通用自动战斗）。"""
+    global _battle_script
+    _battle_script = str(name or "").strip()
+
+
+def get_battle_script() -> str:
+    """读取当前战斗脚本名（不消费；消费方按需 clear）。"""
+    return _battle_script
+
+
+def clear_battle_script() -> None:
+    global _battle_script
+    _battle_script = ""
 
 
 def set_stop_info(

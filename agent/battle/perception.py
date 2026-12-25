@@ -128,7 +128,7 @@ def perceive(
     if state.phase == BattlePhase.CARD:
         from agent.battle.hand import read_hand  # noqa: PLC0415
 
-        state.hand = read_hand(frame)
+        state.hand = read_hand(frame, library=library)
     elif state.phase == BattlePhase.SKILL:
         from agent.battle.skills import read_skills  # noqa: PLC0415
 

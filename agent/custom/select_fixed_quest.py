@@ -95,8 +95,9 @@ class SelectFixedQuestAction(CustomAction):
             )
             from agent.vision.ocr import MaaFWOcr  # noqa: PLC0415
 
-            # 清掉上一个任务/每日任务设置残留的「指定助战」提示，避免串用。
+            # 清掉上一个任务/每日任务设置残留的「指定助战」提示与专用战斗脚本，避免串用。
             context.clear_task_support_candidates()
+            context.clear_battle_script()
 
             # 页面校验：不在每日任务列表就不往下干（节点 on_error → 页面回退 接手）。
             from agent.custom.page_gate import enter_page  # noqa: PLC0415

@@ -1217,9 +1217,20 @@ class TaskPage(QWidget):
         self._support_box = self._build_support_box()
         right_layout.addWidget(self._support_box)
 
-        # 魔神柱战 · 运行次数（1~99）；任务级无指定助战（沿用全局助战）
+        # 魔神柱战 · 运行次数（1~99）+ 任务级指定助战（与刷量子本同一套控件）
         self._demon_box = self._build_demon_box()
         right_layout.addWidget(self._demon_box)
+        self._demon_support_box, self._demon_support_fields = self._make_support_card(
+            "魔神柱战 · 指定助战",
+            "仅用于「魔神柱战」任务；三项均可留空——留空时按「设置 → 助战选择」的全局助战执行。",
+            self._on_demon_support_changed,
+        )
+        self._demon_support_status = QLabel("")
+        self._demon_support_status.setObjectName("muted")
+        self._demon_support_status.setWordWrap(True)
+        self._demon_support_box.layout().addWidget(self._demon_support_status)
+        self._demon_support_box.setVisible(False)
+        right_layout.addWidget(self._demon_support_box)
 
         right_layout.addStretch(1)
         self.start_btn = QPushButton("开始任务")
@@ -1379,7 +1390,7 @@ class TaskPage(QWidget):
 
         hint = QLabel(
             "仅用于「魔神柱战」任务；修改后自动保存。每轮打一次终章 2.0"
-            "「马亚尔·永恒 追忆战 δ」，助战沿用「设置 → 助战选择」的全局助战，"
+            "「马亚尔·永恒 追忆战 δ」，使用固定两回合打法脚本，"
             "不自动吃果实。"
         )
         hint.setWordWrap(True)
@@ -1428,6 +1439,25 @@ class TaskPage(QWidget):
             return self._demon_store.load().runs
         except Exception:  # noqa: BLE001
             return DEFAULT_RUNS
+
+    # ---- 魔神柱战 · 指定助战 ----
+
+    def _load_demon_support(self) -> None:
+        """回填魔神柱战的任务级指定助战（存 config/task_support.json）。"""
+        cfg = self._support_store.load(DEMON_TASK_ENTRY)
+        self._demon_support_fields.load(cfg)
+        self._demon_support_status.setText(f"当前：{cfg.describe()}")
+
+    def _on_demon_support_changed(self, *_args) -> None:
+        """魔神柱战指定助战变化：按任务 entry 单独保存，不影响其他任务/全局设置。"""
+        if not hasattr(self, "_demon_support_box") or self._demon_support_box.isHidden():
+            return
+        cfg = self._support_store.set(
+            DEMON_TASK_ENTRY, self._demon_support_fields.current()
+        )
+        self._demon_support_status.setText(
+            f"已保存（仅魔神柱战）：{cfg.describe() if cfg.has_support() else '未指定，使用全局助战选择'}"
+        )
 
     # ---- 每日任务设置 ----
 
@@ -1592,6 +1622,7 @@ class TaskPage(QWidget):
         self._daily_box.setVisible(False)
         self._daily_support_box.setVisible(False)
         self._demon_box.setVisible(False)
+        self._demon_support_box.setVisible(False)
 
     def _on_selection_changed(self) -> None:
         tasks = self.selected_tasks()
@@ -1621,10 +1652,12 @@ class TaskPage(QWidget):
                 self._load_daily()
             if is_demon:
                 self._load_demon()
+                self._load_demon_support()
             self._support_box.setVisible(is_qp)
             self._daily_box.setVisible(is_daily)
             self._daily_support_box.setVisible(is_daily)
             self._demon_box.setVisible(is_demon)
+            self._demon_support_box.setVisible(is_demon)
         else:
             self.detail_title.setText(f"已选 {len(tasks)} 个任务")
             lines = [
@@ -1658,6 +1691,8 @@ class TaskPage(QWidget):
             self._on_daily_changed()
         if not self._demon_box.isHidden():
             self._on_demon_changed()
+        if not self._demon_support_box.isHidden():
+            self._on_demon_support_changed()
         self.start_requested.emit(tasks)
 
     def set_running(self, running: bool) -> None:
@@ -1669,6 +1704,7 @@ class TaskPage(QWidget):
         self._daily_box.setEnabled(not running)
         self._daily_support_box.setEnabled(not running)
         self._demon_box.setEnabled(not running)
+        self._demon_support_box.setEnabled(not running)
 
 
 # ---------------------------------------------------------------------------

@@ -56,6 +56,23 @@ class AutoBattleAction(CustomAction):
             skill_config = context.get_skill_config()
             servant_map = context.get_servant_map()
 
+            # 任务专用战斗脚本（如魔神柱战固定打法）：选关动作在进战斗前写入，
+            # 这里消费一次即清空，避免串用到其它任务。为空则走通用启发式/方案。
+            battle_script = context.get_battle_script()
+            context.clear_battle_script()
+            plan = None
+            if battle_script:
+                from agent.battle.demon_pillar_script import (  # noqa: PLC0415
+                    BATTLE_SCRIPT_DEMON_PILLAR,
+                    DemonPillarBattle,
+                )
+
+                if battle_script == BATTLE_SCRIPT_DEMON_PILLAR:
+                    plan = DemonPillarBattle()
+                    log.info("本场启用魔神柱战固定打法脚本（助战卡识别 + 两回合流程）")
+                else:
+                    log.warning("未知的专用战斗脚本 %r，回退通用自动战斗", battle_script)
+
             from agent.battle.defeat import looks_like_defeat  # noqa: PLC0415
             from agent.battle.hud import read_hud  # noqa: PLC0415
             from agent.battle.runtime import BattleResult, BattleRuntime  # noqa: PLC0415
@@ -71,6 +88,7 @@ class AutoBattleAction(CustomAction):
                 click,
                 library,
                 max_turns=max_turns,
+                plan=plan,
                 stop_probe=lambda: bool(getattr(context_.tasker, "stopping", False)),
                 sleep=time.sleep,
                 servant_map=servant_map,

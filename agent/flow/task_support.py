@@ -12,9 +12,9 @@
   `select_support` 取走后插到候选链最前（找不到仍逐级回退：去掉礼装 →
   全局助战设置 → 客将 → 任意）。
 
-目前「刷量子本」（entry `量子本-调度`）的任务页助战框存这里；
-「每日任务」的指定助战框复用同一套控件，但保存在 ``config/daily.json`` 的
-support_* 字段（与副本/难度/次数/果实放在一起）。
+目前「刷量子本」（entry `量子本-调度`）和「魔神柱战」（entry `魔神柱-调度`）
+的任务页助战框存这里；「每日任务」的指定助战框复用同一套控件，但保存在
+``config/daily.json`` 的 support_* 字段（与副本/难度/次数/果实放在一起）。
 存到用户数据目录 ``config/task_support.json``（按 entry 分键）。
 """
 
@@ -28,9 +28,12 @@ from agent.infra.fileio import atomic_write_json
 
 #: 「刷量子本」的 interface entry（任务页右侧栏的助战框绑到这个任务上）。
 TASK_QP_ENTRY = "量子本-调度"
+#: 「魔神柱战」的 interface entry（任务页右侧栏同样提供单独指定助战）。
+TASK_DEMON_ENTRY = "魔神柱-调度"
 #: 提供任务级助战设置框的任务（entry → 展示名）。
 TASK_SUPPORT_LABELS: dict[str, str] = {
     TASK_QP_ENTRY: "刷量子本（宝物库 极级 · 固定流程）",
+    TASK_DEMON_ENTRY: "魔神柱战（终章 2.0 · 马亚尔·永恒 追忆战 δ）",
 }
 SCHEMA_VERSION = 1
 
@@ -233,6 +236,7 @@ class TaskSupportStore:
 
 __all__ = [
     "SCHEMA_VERSION",
+    "TASK_DEMON_ENTRY",
     "TASK_QP_ENTRY",
     "TASK_SUPPORT_LABELS",
     "TaskSupportConfig",

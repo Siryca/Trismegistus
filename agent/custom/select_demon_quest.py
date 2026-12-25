@@ -4,6 +4,14 @@
 无法区分；列表顺序固定 δ→γ→β，因此按 OCR 行 y 坐标取最上方的一行点击。
 逻辑在 ``agent/flow/demon_pillar.py::SelectDemonQuest``。
 
+选关成功后还会写入两项进程级提示（紧随其后的助战/战斗节点消费）：
+
+1. **任务级指定助战**：读 ``config/task_support.json`` 里本任务（entry
+   ``魔神柱-调度``）的从者/礼装/好友（三项均可留空）→ 写入候选提示；留空时
+   走「设置 → 助战选择」的全局助战。
+2. **固定打法脚本名**（``demon_pillar``）：``auto_battle`` 取走后启用
+   ``agent/battle/demon_pillar_script.py`` 的两回合固定技能链与配卡规则。
+
 pipeline 用法::
 
     "action": {
@@ -23,6 +31,22 @@ from agent.infra.logging import get_logger
 log = get_logger("select_demon_quest")
 
 
+def _apply_task_support() -> None:
+    """把「魔神柱战 · 指定助战」写进进程级提示；留空则走全局助战设置。"""
+    from agent.flow.task_support import TASK_DEMON_ENTRY, TaskSupportStore  # noqa: PLC0415
+
+    try:
+        task_cfg = TaskSupportStore().load(TASK_DEMON_ENTRY)
+    except Exception as exc:  # noqa: BLE001 - 配置坏不能阻断任务
+        log.warning("读取魔神柱战指定助战失败，按全局助战继续：%s", exc)
+        return
+    if task_cfg.has_support():
+        context.set_task_support_candidates(task_cfg.candidates())
+        log.info("魔神柱战单独指定助战：%s", task_cfg.describe())
+    else:
+        log.info("魔神柱战未单独指定助战，使用全局助战选择")
+
+
 class SelectDemonQuestAction(CustomAction):
     """MaaFW 胶水：OCR 右侧面板 → 取最上方目标行 → 点击进入助战选择。"""
 
@@ -31,11 +55,14 @@ class SelectDemonQuestAction(CustomAction):
         import time  # noqa: PLC0415
 
         try:
+            from agent.battle.demon_pillar_script import BATTLE_SCRIPT_DEMON_PILLAR  # noqa: PLC0415
             from agent.flow.demon_pillar import build_select_demon_quest  # noqa: PLC0415
             from agent.vision.ocr import MaaFWOcr  # noqa: PLC0415
 
-            # 本任务不做任务级指定助战（沿用全局助战），清掉上一次任务残留的任务级提示。
+            # 清掉上一次任务残留的「指定助战」提示与战斗脚本（只有本次选关
+            # 成功后才重新写入，失败时不把状态带给下一个任务）。
             context.clear_task_support_candidates()
+            context.clear_battle_script()
 
             screencap, click = context.controller_adapters(context_)
             ocr = MaaFWOcr(context_)
@@ -48,7 +75,11 @@ class SelectDemonQuestAction(CustomAction):
             for line in result.trace:
                 log.info("魔神柱选关 %s", line)
             if result.ok:
-                log.info("已选择魔神柱目标关卡 δ @ %s", result.click_point)
+                # 任务级指定助战（留空 → 全局助战）与固定打法脚本都在选关成功
+                # 后才登记，保证紧接着的 select_support / auto_battle 能取到。
+                _apply_task_support()
+                context.set_battle_script(BATTLE_SCRIPT_DEMON_PILLAR)
+                log.info("已选择魔神柱目标关卡 δ @ %s；固定打法脚本已登记", result.click_point)
                 return True
             log.warning("魔神柱选关失败：%s", result.reason)
             return False
