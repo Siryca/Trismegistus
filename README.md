@@ -11,11 +11,11 @@
 
 <p align="center">基于 <a href="https://github.com/MaaXYZ/MaaFramework">MaaFramework</a> 的 <strong>Fate/Grand Order（FGO）自动化助手</strong>（实验性）· 简称 <strong>Tris</strong></p>
 
-- **当前版本**：`0.17.0`
+- **当前版本**：`0.17.1`
 - **代码仓库**：`https://github.com/Siryca/Trismegistus`
 - **项目图标**：`assets/icon/trismegistus_icon_256.png`（特里斯墨吉斯忒斯方形图标，1024 PNG + 16~256 多尺寸 ICO）
 - **运行环境**：Windows · 横屏 16:9（推荐 1280×720）· 已实机验证 MuMu 12
-- **质量状态**：全量单元测试 **758 条通过（1 跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
+- **质量状态**：全量单元测试 **766 条通过（1 跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
 - **分发产物**：`dist/Trismegistus/Trismegistus.exe`（PyInstaller onedir，约 642.5 MB）
 
 项目通过**截图识别 + 模拟点击**操作游戏，不修改游戏文件、不注入进程、不读写内存；不自动消耗圣晶石、令咒等付费资源。
@@ -265,7 +265,7 @@ Trismegistus/
 | 里程碑 | 状态 | 说明 |
 |---|---|---|
 | M0 连通骨架 | ✅ | 探测 / 连接 / 截图 / 打包链路验证；2026-12-19 0.14.5 重打产物并通过冻结态自检 |
-| M1 登录与日常 | 🟡 | 冷启动归位可用；已固化为任务「启动游戏」，公告延迟弹出已处理；终章 2.0 魔神柱战刷关已固化为任务（0.16.0），0.17.0 补任务级指定助战与固定两回合打法脚本；日常子任务导航未标定 |
+| M1 登录与日常 | 🟡 | 冷启动归位可用；已固化为任务「启动游戏」，公告延迟弹出已处理；终章 2.0 魔神柱战刷关已固化为任务（0.16.0），0.17.0 补任务级指定助战与固定两回合打法脚本，0.17.1 修复终章 2.0 助战页新布局读取与停止后继续操作；日常子任务导航未标定 |
 | M2 战斗引擎 | 🟡 | 3T 编队校验、感知/决策/执行闭环、战败 OCR 早停、换人动作已实现；敌方感知、御主技能待补 |
 | M2.5 资源热更 | ✅ | 客户端 + stable/canary + rollout 灰度；GitHub Actions 自动发布已跑通 |
 | M3 主线推进 | 🔴 | 无章节 NEXT / 剧情 / 关卡计数 / 灵脉石 |
@@ -277,6 +277,7 @@ Trismegistus/
 
 | 版本 | 主要变更 |
 |---|---|
+| **0.17.1** | 修复魔神柱战实机暴露的两个问题：① **助战页新布局识别**：终章 2.0 后「从者」标签右移至 x≈397、旧模板仅 0.315 分导致助战列表被判空并无限重试 `1/336`——`agent/flow/support_select.py` 在模板找不到行时改用 OCR 文本检测定位「从者」标签行（`ROI_LABEL_OCR`，过滤画面底部半截行，旧模板/旧夹具保持兼容）；好友名搜索带过滤「概念礼装」固定标签，避免首条好友被读成「概念礼装」；从者名文本与点击点改为取 OCR 文本框（不再用旧的亮度扫描，避免点到新布局左侧礼装图标；OCR 查过但定位不到时 fail-closed 不点），并以干净文本框文本覆盖整行 OCR 的「🙌从者U一奥尔加玛丽」噪声；名称归一改用 NFKC + 去连字符，修复词表 `Ｕ－奥尔加玛丽` 与 OCR `U一奥尔加玛丽` 失配导致 `servant_ids` 为空、任务级指定从者 4000100 匹配不上的问题；② **停止语义**：`agent/custom/context.py` 新增进程级停止旗标 `request_stop/clear_stop_request/stop_requested`，`AutomationRunner.stop()` 同步置位、新任务 `run()` 清零；`SelectSupportAction` 的主循环/滚动/刷新/点击前检查停止，等待改为 ≤0.1s 可中断（`_wait`），停止后立即返回 False 且不再截图/点击/滑动；控制器适配器 `click/swipe/long_press` 在停止后拒绝执行（双保险）；`page_gate` 停止后跳过校验、`page_recover` 停止后不再重定向回主界面、`auto_battle` 复用同一停止判据；③ 新增 `tests/test_support_new_layout_and_stop.py` 共 8 条回归测试；全量 766 条测试通过（1 跳过），`validate_pipeline --strict` 0 error；版本号 0.17.1 |
 | **0.17.0** | 为魔神柱战补齐任务级指定助战与固定打法：① 任务页右侧栏新增「魔神柱战 · 指定助战」（从者/礼装/好友均可留空，留空走全局；按 entry `魔神柱-调度` 存 `config/task_support.json`，`select_demon_quest` 选关成功后写入候选）；② 新增 `agent/battle/demon_pillar_script.py` 固定两回合打法脚本并通过 `select_demon_quest`→`context`→`auto_battle` 接线：第 1 回合光之高扬斯卡娅 1 技能→3 号位补 40NP、助战蓝>绿>红配卡攒 NP；第 2 回合 3 号位 NP≥100% 后 12 步固定技能链（含御主换人 2⇄4）→ 助战红>绿>蓝、红红绿优先其次三红配卡；③ `hand.py` 新增 `battle/support_card_tag_zh.png`「+ 助战」标签识别（阈值 0.6，实机两回合手牌夹具验证），解决同名双奥尔加玛丽手牌归属区分；④ 其它任务选关/失败时清空战斗脚本与助战提示防串用；⑤ 新增 15 条回归测试（固定技能链、配卡优先级、任务级助战接线、GUI 保存回填、真实手牌夹具）；版本号 0.17.0 |
 | **0.16.0** | 新增终章 2.0「魔神柱战」任务（入口 `魔神柱-调度`，目标「马亚尔·永恒 追忆战 δ」）：① 新增 `goto_demon_pillar` / `select_demon_quest` 动作与 `80_demon_pillar.json`：主界面 / Ordeal Call 地图点「终章」入口 → Lostbelt 地图 OCR 识别 `Lostbelt-No.3` 晶簇（不硬记坐标，当前屏看不到就按实测 4 段滑动序列平移并每次重新 OCR）→ 右侧「马亚尔·永恒 追忆战」行按 y 坐标取最上方 δ（不依赖 OCR 识别希腊字母后缀）→ 沿用全局助战 → 编队识别 → 自动战斗；② 适配 2.0 新结算画面：新增 `agent/battle/end_screens.py`，OCR 识别「战斗结束 / 与从者的牵绊 / 获得经验值」并点中央推进，`perceive_phase` 判定 RESULT，`ReturnHome` 注入 OCR 并新增中文 `back_zh.png` 逐层退出关卡列表与两张终章地图，`战斗-点开始任务/点决定` 增加 60s `timeout` 覆盖约 33s 加载；③ 任务页右侧栏新增「魔神柱战设置」运行次数 1~99（`config/demon_pillar.json`），`expand_task_queue` 支持魔神柱次数展开，CLI `runs_for_entry` 同步；④ AP < 40 时选关动作直接失败不点进回复弹窗、不自动吃果实；⑤ 新增终章入口模板 `demon_pillar/终章入口.png`（主界面 / Ordeal Call 地图均命中 1.0）、10 张魔神柱录制帧夹具与 23 条回归测试；版本号 0.16.0 |
 | **0.15.5** | 修复启动游戏停在终章 2.0 标题页：`ensure_home` 归位状态机同步识别 `login/点击屏幕_2.0.png` 并点击屏幕中央；守卫识别为 `login_title` 但归位动作未命中时也补兜底点击，解决「守卫识别为 login_title，但没有对应导航」空转到失败；新增真实 2.0 标题页归位回归测试 |

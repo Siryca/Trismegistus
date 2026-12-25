@@ -28,6 +28,9 @@ def enter_page(context_, argv, expect, *, logger=None):
     from agent.flow.page_gate import check_page  # noqa: PLC0415
 
     lg = logger or log
+    if context.stop_requested(context_):
+        lg.info("已收到停止请求，跳过页面校验")
+        return False
     try:
         screencap, _click = context.controller_adapters(context_)
         pages = context.get_pages()
@@ -39,6 +42,9 @@ def enter_page(context_, argv, expect, *, logger=None):
     decision = check_page(screencap, pages, expect, sleep=time.sleep)
     for line in decision.trace:
         lg.info("页面校验 %s", line)
+    if context.stop_requested(context_):
+        lg.info("页面校验期间收到停止请求，放弃后续动作")
+        return False
     if decision.outcome == "pass":
         context.clear_page_gate()
         lg.info("页面校验通过：%s", decision.describe())

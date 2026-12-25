@@ -87,6 +87,7 @@ L5  任意第一条                （绝不卡死）
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Callable, Iterable, Sequence
 
@@ -94,10 +95,14 @@ from agent.vision.matcher import TemplateLibrary
 
 # ---- 布局常量（全部实测，2026-11-10）----
 
-#: 「从者」标签模板（白字蓝底，每条助战都有）
+#: 「从者」标签模板（白字蓝底，每条助战都有；旧布局用）
 TPL_LABEL_SERVANT = "support/label_servant.png"
-#: 在列表区里找「从者」标签的 ROI（x, y, w, h）
+#: 旧布局在列表区里找「从者」标签的 ROI（x, y, w, h）
 ROI_LABEL_SERVANT = (230, 175, 140, 545)
+#: 新布局（2026-12-25 实机）的「从者」标签从 x≈250 右移到 x≈397，且字体/底板
+#: 变了，旧模板只有 0.315 分、匹配不到。模板找不到时退回用 OCR 在列表区域里
+#: 找文本「从者」的 y 作为行定位；ROI 同时覆盖旧/新布局的标签与名字区域。
+ROI_LABEL_OCR = (180, 150, 560, 566)
 #: 标签命中阈值（实测 1.000 vs ≤0.438）
 _LABEL_MIN_SCORE = 0.80
 
@@ -123,7 +128,8 @@ LEVEL_BAND = (600, -170, 280, 140)
 PLAYER_DIST_MIN, PLAYER_DIST_MAX = 30, 130
 #: 页面上这些是固定标签，不是玩家名。
 _PLAYER_STOPWORDS = (
-    "从者", "宝具", "等级", "最后登录", "持有技能", "友情点", "分值", "职阶", "推荐",
+    "从者", "宝具", "等级", "最后登录", "最后", "登录", "持有技能", "友情点",
+    "分值", "职阶", "推荐", "概念礼装",
 )
 # ⚠ 曾经用固定偏移 `OFFSET_PLAYER_LEVEL = (600, -90, 180, 30)` 读「等级 N」，
 # 但条目高度会浮动，偏移不准。现在改用 `has_friend_marks()` 在 LEVEL_BAND 里
@@ -194,7 +200,12 @@ SUPPORT_REFRESH_DIALOG_ROI = (540, 105, 220, 65)
 
 # ---------------------------------------------------------------- 文本处理
 
-_PUNCT = re.compile(r"[\s·、，,。:：;；!！?？()（）\[\]【】\"'`*+]+")
+#: 归一化时去掉的标点/连接符。**连字符也要去掉**：从者词表里 U-奥尔加玛丽
+#: 的全角写法 `Ｕ－奥尔加玛丽` 经 NFKC 后是 `U-奥尔加玛丽`，而实机 OCR 把
+#: `-` 读成汉字 `一`（`U一奥尔加玛丽`）；双方都去掉连字符后只差一个字，
+#: 再走编辑距离（≤1）就能纠正回词表条目，ID 才拿得到（2026-12-25 实机踩到：
+#: ID 为空导致任务级指定从者 `servant_ids=['4000100']` 匹配不上）。
+_PUNCT = re.compile(r"[\s·、，,。:：;；!！?？()（）\[\]【】\"'`*+_~\-－‐‑‒–—―]+")
 _LEVEL_TAIL = re.compile(r"等级\s*\d+\s*$")
 #: OCR 常把结尾的 ▲ / 装饰符读成这些字
 _TRAILING_NOISE = re.compile(r"[人八入儿力口日田中rR]+$")
@@ -213,13 +224,22 @@ def normalize_name(text: str) -> str:
     ⚠ **只对 OCR 文本用**，不要对词表名用——礼装名本身可能真的以「人」「日」结尾，
     剥掉就永远匹配不上。词表侧只去标点空白。
     """
-    s = _PUNCT.sub("", text or "")
+    s = _clean_key(text)
     # 顺序要紧：先剥尾部噪声，再剥「等级N」。反过来做的话，
     # 「山脉震撼明星之薪等级5▲」会停在「等级5」。
     for _ in range(2):
         s = _TRAILING_NOISE.sub("", s)
         s = _LEVEL_TAIL.sub("", s)
     return s.strip()
+
+
+def _clean_key(text: str) -> str:
+    """做 NFKC + 去标点/空白，得到用于对齐的紧凑字符串。
+
+    NFKC 统一全角/半角（`Ｕ－` → `U-`），再剥掉连字符等标点；词表键、
+    OCR 文本都必须先过这一步，否则全角符号会让精确/编辑距离匹配都失配。
+    """
+    return _PUNCT.sub("", unicodedata.normalize("NFKC", text or "")).strip()
 
 
 def edit_distance(a: str, b: str, *, cap: int = 3) -> int:
@@ -257,7 +277,7 @@ def clean_player_name(text: str) -> str:
     玩家名允许自由输入，所以只保留文字/数字，其余一律剥掉——
     但**不做同音/错字纠正**：好友名是开放词表，纠错反而会认错人。
     """
-    return _PLAYER_NOISE.sub("", text or "")
+    return _PLAYER_NOISE.sub("", unicodedata.normalize("NFKC", text or ""))
 
 
 def player_match(entry_name: str, wanted: str) -> bool:
@@ -308,7 +328,7 @@ class NameVocabulary:
         """``mapping`` 是 ``{id: 中文名}``。"""
         self._by_name: dict[str, tuple[str, ...]] = {}
         for ident, name in mapping.items():
-            key = _PUNCT.sub("", name or "").strip()
+            key = _clean_key(name)
             if not key:
                 continue
             self._by_name[key] = self._by_name.get(key, ()) + (str(ident),)
@@ -341,7 +361,7 @@ class NameVocabulary:
         前缀匹配要求词表名 **≥ 4 字**，否则两字名会误吃掉别的名字
         （「梅林」会吃掉「梅林塔尔」）。
         """
-        bare = _PUNCT.sub("", text or "")
+        bare = _clean_key(text)
         if not bare:
             return None
         if bare in self._by_name:
@@ -454,6 +474,11 @@ class SupportEntry:
     """助战列表里的一条。"""
 
     row_y: int
+    #: 从者名文本的中心偏左点击点（由 OCR 文本检测给出，避免点歪到礼装图标）。
+    name_point: tuple[int, int] | None = None
+    #: 是否已用 OCR 查过名字框。查过但没找到时不再走旧的亮度扫描——新布局
+    #: 左侧「概念礼装」亮字/缩略图会被旧启发式当成从者名（2026-12-25 实机）。
+    name_point_checked: bool = False
     servant_text: str = ""
     treasure_text: str = ""
     #: 名字对应的候选 ID 集合（同名多版本时不止一个）
@@ -484,30 +509,73 @@ class SupportEntry:
 # ---------------------------------------------------------------- 列表读取
 
 
-def find_label_rows(frame, library: TemplateLibrary) -> list[int]:
-    """找出列表里每个条目的「从者」标签行 y（升序、去重）。
-
-    用 `library.match_all` 拿全部命中（`match()` 只给最佳一个），
-    再把同一条目的一串相邻命中合并成一行。
-    """
-    hits = library.match_all(
-        frame,
-        TPL_LABEL_SERVANT,
-        roi=ROI_LABEL_SERVANT,
-        threshold=_LABEL_MIN_SCORE,
-        nms_ratio=0.35,
-    )
-    if not hits:
-        return []
-    ys = sorted(hit.box[1] for hit in hits)
+def _merge_label_rows(ys: Iterable[int]) -> list[int]:
+    """把同一条目里相邻几像素的 y 命中合并成一行（升序、去重）。"""
     rows: list[int] = []
-    for y in ys:
+    for y in sorted(int(v) for v in ys):
         # 同一行的多个命中点相差几像素，合并成一个
         if rows and y - rows[-1] <= 12:
             rows[-1] = (rows[-1] + y) // 2
         else:
             rows.append(y)
     return sorted(set(rows))
+
+
+def _label_text_matches(text: str, width: int) -> bool:
+    """OCR 文本是不是列表里的「从者」固定标签（容忍少量标点/尾噪）。"""
+    clean = _clean_key(text)
+    if clean == LABEL_SERVANT:
+        return True
+    # OCR 偶尔把标签和旁边名字并成一段，或粘一两个噪字；限制宽度防止把
+    # 「从者名正文」大框误当标签行。
+    return (
+        clean.startswith(LABEL_SERVANT)
+        and len(clean) <= 6
+        and 0 < width <= 95
+    )
+
+
+def find_label_rows(frame, library: TemplateLibrary, ocr=None) -> list[int]:
+    """找出列表里每个条目的「从者」标签行 y（升序、去重）。
+
+    先用旧模板（旧布局实测 1.000）；模板没有命中时（2026-12-25 新布局字体/
+    位置变了，模板仅 0.315）退回用 OCR 文本检测找独立的「从者」标签。
+    OCR 需要已绑定当前帧（`read_entries` 里做 `bind_ocr_frame` 后再传进来）。
+    只返回完整可见的行（宝具行也在画面内），避免底部半截条目触发越界 ROI。
+    """
+    hits = []
+    if library is not None:
+        hits = library.match_all(
+            frame,
+            TPL_LABEL_SERVANT,
+            roi=ROI_LABEL_SERVANT,
+            threshold=_LABEL_MIN_SCORE,
+            nms_ratio=0.35,
+        )
+    if hits:
+        return _merge_label_rows(int(hit.box[1]) for hit in hits)
+
+    items_fn = getattr(ocr, "items", None)
+    if not callable(items_fn):
+        return []
+    try:
+        items = items_fn(ROI_LABEL_OCR)
+    except Exception:  # noqa: BLE001 - OCR 失败按找不到行处理（fail-closed）
+        return []
+    frame_h = int(frame.shape[0]) if (frame is not None and hasattr(frame, "shape")) else 720
+    max_label_y = frame_h - (OFFSET_TREASURE_NAME[1] + OFFSET_TREASURE_NAME[3] + 2)
+    ys: list[int] = []
+    for text, box in items or ():
+        try:
+            _x, y, w, _h = (int(v) for v in box)
+        except (TypeError, ValueError):
+            continue
+        if not _label_text_matches(str(text), w):
+            continue
+        if y < 150 or y > max_label_y:
+            continue
+        ys.append(y)
+    return _merge_label_rows(ys)
 
 
 def _ocr_field(
@@ -565,6 +633,69 @@ def identify_support_ce(
     return hit
 
 
+def _servant_name_from_ocr(
+    ocr, label_y: int
+) -> tuple[tuple[int, int], str] | None:
+    """用 OCR 文本检测定位该条从者名的点击点与干净文本。
+
+    为什么不能再用旧的「行内最左亮像素簇」：2026-12-25 实机新布局把左侧
+    「概念礼装」亮字/缩略图也放进同一扫描带（x=305..700），旧启发式点到了
+    礼装图标上（x=313），根本点不到从者名；而从者名已右移到 x≈476。
+    这里直接取 OCR 检出的从者名文本框，点其中心偏左，天然不依赖布局 x。
+    顺带用该文本框里的干净文本当从者名——整行 `only_rec=True` OCR 在新布局
+    会把标签/图标粘进来（实测 `🙌从者U一奥尔加玛丽`），导致词表解析失败。
+    """
+    items_fn = getattr(ocr, "items", None)
+    if not callable(items_fn):
+        return None
+    band = (200, max(0, int(label_y) - 12), 560, 40)
+    try:
+        items = items_fn(band)
+    except Exception:  # noqa: BLE001 - OCR 失败按定位不到处理（fail-closed）
+        return None
+    if not items:
+        return None
+
+    parsed: list[tuple[str, tuple[int, int, int, int]]] = []
+    for text, box in items:
+        try:
+            x, y, w, h = (int(v) for v in box)
+        except (TypeError, ValueError):
+            continue
+        if w > 0 and h > 0:
+            parsed.append((str(text), (x, y, w, h)))
+
+    # 先找「从者」标签的右边界：名字一定在它右侧，避免把左侧礼装文字当名字。
+    label_right = 0
+    for text, (x, _y, w, _h) in parsed:
+        if _label_text_matches(text, w):
+            label_right = max(label_right, x + w)
+
+    candidates: list[tuple[str, tuple[int, int, int, int]]] = []
+    for text, box in parsed:
+        x, y, w, h = box
+        if _label_text_matches(text, w):
+            continue
+        clean = _clean_key(text)
+        if len(clean) < 2:
+            continue
+        if any(word in text for word in _PLAYER_STOPWORDS):
+            continue
+        center_y = y + h // 2
+        if not (int(label_y) - 15 <= center_y <= int(label_y) + 35):
+            continue
+        if label_right and x < label_right - 2:
+            continue
+        candidates.append((text, box))
+    if not candidates:
+        return None
+
+    # 同一行里取最靠左的候选（从者名在宝具/右侧信息之前）。
+    text, (x, y, w, h) = min(candidates, key=lambda item: item[1][0])
+    point = (x + min(12, max(4, w // 4)), y + h // 2)
+    return point, text.strip()
+
+
 def read_entries(
     frame,
     ocr: Callable[[tuple[int, int, int, int]], str],
@@ -588,10 +719,16 @@ def read_entries(
     OCR 不可靠，暂不读——职阶相性够用才是硬需求。
     """
     ocr = bind_ocr_frame(ocr, frame)
+    ocr_has_items = callable(getattr(ocr, "items", None))
     entries: list[SupportEntry] = []
-    for label_y in find_label_rows(frame, library):
-        servant_text = _ocr_field(ocr, label_y, OFFSET_SERVANT_NAME, LABEL_SERVANT)
+    for label_y in find_label_rows(frame, library, ocr=ocr):
+        servant_text_raw = _ocr_field(ocr, label_y, OFFSET_SERVANT_NAME, LABEL_SERVANT)
         treasure_text = _ocr_field(ocr, label_y, OFFSET_TREASURE_NAME, LABEL_TREASURE)
+        located = (
+            _servant_name_from_ocr(ocr, label_y) if ocr_has_items else None
+        )
+        name_point = located[0] if located else None
+        servant_text = (located[1] if located and located[1] else servant_text_raw)
         servant_name = (
             servant_vocab.resolve_name(servant_text) if servant_vocab else None
         ) or normalize_name(servant_text)
@@ -611,6 +748,8 @@ def read_entries(
         entries.append(
             SupportEntry(
                 row_y=label_y,
+                name_point=name_point,
+                name_point_checked=ocr_has_items,
                 servant_text=servant_text,
                 treasure_text=treasure_text,
                 servant_ids=servant_ids,
@@ -879,6 +1018,14 @@ def servant_name_point(frame, entry: SupportEntry) -> tuple[int, int] | None:
     import cv2  # noqa: PLC0415
     import numpy as np  # noqa: PLC0415
 
+    if getattr(entry, "name_point", None) is not None:
+        return entry.name_point
+    # OCR 已查过名字框但没定位到：fail-closed 不点，避免旧亮度启发式点到新布局
+    # 左侧的「概念礼装」图标/文字（2026-12-25 实机踩到）。
+    if getattr(entry, "name_point_checked", False):
+        return None
+    if frame is None:
+        return None
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
     y0 = max(0, entry.row_y - 12)
     y1 = entry.row_y + 18

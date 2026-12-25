@@ -19,6 +19,7 @@ MaaFW 的 Custom Action 每次触发都会 new 一个实例（run 里拿不到�
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 from agent.infra.paths import paths as _get_paths
@@ -48,6 +49,11 @@ _task_support_candidates: list[dict] = []
 #: 本场战斗使用的专用打法脚本名（如魔神柱战 `demon_pillar`）。由对应任务的
 #: 选关动作在进入战斗前写入；其它任务选关时清空，auto_battle 消费后清空。
 _battle_script: str = ""
+#: 用户停止旗标（进程级）。MaaFW 的 post_stop 只停调度器，不会打断已经在
+#: 同步执行的 Python CustomAction（例如 select_support 的长重试循环）；
+#: Runner.stop() 同时置位这里，长循环、可中断等待和控制器适配器都会检查它，
+#: 保证点「停止」后不再继续点击/滑动（2026-12-25 实机问题）。
+_stop_requested = threading.Event()
 
 
 def _chaldea_dir() -> Path | None:
@@ -289,6 +295,38 @@ def clear_stop_info() -> None:
     _stop_info = None
 
 
+def request_stop() -> None:
+    """记录用户已请求停止（由 AutomationRunner.stop 调用，跨线程安全）。"""
+    _stop_requested.set()
+
+
+def clear_stop_request() -> None:
+    """新任务开始前清掉上一轮的停止旗标。"""
+    _stop_requested.clear()
+
+
+def is_stop_requested() -> bool:
+    """是否已收到用户停止请求（不依赖 MaaFW Context）。"""
+    return _stop_requested.is_set()
+
+
+def stop_requested(context=None) -> bool:
+    """是否应该立刻停止：进程级停止旗标或 MaaFW Tasker 正在停止。
+
+    `context` 可以为 None / 测试里的假对象；任何属性缺失都当作「未停止」，
+    不影响离线单测。MaaFW `Tasker.stopping` 是补充判据（例如其它入口直接
+    调 post_stop()），进程级旗标则能覆盖「post_stop 已返回但 CustomAction
+    仍在同步循环」的场景。
+    """
+    if _stop_requested.is_set():
+        return True
+    tasker = getattr(context, "tasker", None) if context is not None else None
+    try:
+        return bool(getattr(tasker, "stopping", False))
+    except Exception:  # noqa: BLE001 - 取停止状态失败按未停止处理
+        return False
+
+
 # ---- 页面校验门（page_gate）的进程级状态 ----
 
 #: 任务入口 → 已自动「回主界面重来」的次数（每次任务开跑前清零）
@@ -348,6 +386,10 @@ def controller_adapters(context):
         return job.get()
 
     def click(x: int, y: int) -> bool:
+        # 停止后拒绝任何点击：即使某个同步循环慢了一拍才检查到停止旗标，
+        # 也不会再把操作落到游戏画面上（双保险）。
+        if stop_requested(context):
+            return False
         job = controller.post_click(int(x), int(y)).wait()
         return bool(getattr(job.status, "succeeded", False))
 
@@ -385,6 +427,8 @@ def long_press_adapter(context):
     def long_press(x: int, y: int, hold_s: float = 1.2) -> bool:
         import time  # noqa: PLC0415
 
+        if stop_requested(context):
+            return False
         controller = context.tasker.controller
         down = controller.post_touch_down(int(x), int(y), 0, 1).wait()
         if not getattr(down.status, "succeeded", False):
@@ -404,6 +448,8 @@ def swipe_adapter(context):
     """
 
     def swipe(x1: int, y1: int, x2: int, y2: int, duration: int = 400) -> bool:
+        if stop_requested(context):
+            return False
         job = context.tasker.controller.post_swipe(
             int(x1), int(y1), int(x2), int(y2), int(duration)
         ).wait()

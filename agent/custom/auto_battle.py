@@ -89,7 +89,7 @@ class AutoBattleAction(CustomAction):
                 library,
                 max_turns=max_turns,
                 plan=plan,
-                stop_probe=lambda: bool(getattr(context_.tasker, "stopping", False)),
+                stop_probe=lambda: context.stop_requested(context_),
                 sleep=time.sleep,
                 servant_map=servant_map,
                 skill_config=skill_config,

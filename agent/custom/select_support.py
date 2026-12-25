@@ -121,16 +121,45 @@ def _same_frame(a, b) -> bool:
     return mean_abs_diff(a, b) < FRAME_DIFF_THRESHOLD
 
 
-def _settle_frame(screencap, sleep, *, attempts: int = _SETTLE_ATTEMPTS):
+def _wait(seconds: float, sleep, stop_probe=None) -> bool:
+    """可中断等待：`stop_probe` 为空时保持原有一次性 sleep（兼容单测）。
+
+    传入 stop_probe 时把等待切成 ≤0.1s 的小段，每段前后检查停止；用户点
+    停止后最多 0.1s 就返回 False，不再继续扫描/点击。
+    """
+    if stop_probe is None:
+        sleep(seconds)
+        return True
+    if stop_probe():
+        return False
+    remaining = max(0.0, float(seconds))
+    while remaining > 0:
+        chunk = min(0.1, remaining)
+        sleep(chunk)
+        remaining -= chunk
+        if stop_probe():
+            return False
+    return True
+
+
+def _settle_frame(
+    screencap, sleep, *, attempts: int = _SETTLE_ATTEMPTS, stop_probe=None
+):
     """滑动后连续截图，直到画面不再变化（最多 attempts 次）。
 
-    返回最后一帧；截图失败返回 None。判据用整帧均值差，和滚动到底的判据同源。
+    返回最后一帧；截图失败或收到停止请求返回 None。判据用整帧均值差，和
+    滚动到底的判据同源。
     """
+    if stop_probe is not None and stop_probe():
+        return None
     prev = screencap()
     if prev is None:
         return None
     for _ in range(max(1, attempts)):
-        sleep(_SETTLE_INTERVAL_S)
+        if not _wait(_SETTLE_INTERVAL_S, sleep, stop_probe):
+            return None
+        if stop_probe is not None and stop_probe():
+            return None
         cur = screencap()
         if cur is None:
             return prev
@@ -176,7 +205,7 @@ def _target_class(candidates, servant_index) -> str | None:
 
 
 def _apply_class_filter(
-    class_name: str, click, screencap, sleep
+    class_name: str, click, screencap, sleep, *, stop_probe=None
 ) -> tuple[bool, tuple[int, int] | None]:
     """先点助战页顶部的「职阶筛选」按钮，把列表切到指定从者所在的职阶。
 
@@ -192,15 +221,21 @@ def _apply_class_filter(
     point = class_filter_point(class_name)
     if point is None:
         return False, None
+    if stop_probe is not None and stop_probe():
+        return False, point
     if not bool(click(*point)):
         return False, point
-    sleep(0.8)
-    _settle_frame(screencap, sleep)
-    sleep(0.4)
+    if not _wait(0.8, sleep, stop_probe):
+        return False, point
+    _settle_frame(screencap, sleep, stop_probe=stop_probe)
+    if not _wait(0.4, sleep, stop_probe):
+        return False, point
     return True, point
 
 
-def _refresh_support_list(click, screencap, sleep, ocr=None) -> bool:
+def _refresh_support_list(
+    click, screencap, sleep, ocr=None, *, stop_probe=None
+) -> bool:
     """点助战页右上角「列表更新」按钮 → 在确认框点「是」→ 等列表刷新稳定。
 
     实机（2026-12-19）点「列表更新」后会弹确认框：
@@ -218,14 +253,18 @@ def _refresh_support_list(click, screencap, sleep, ocr=None) -> bool:
         bind_ocr_frame,
     )
 
+    if stop_probe is not None and stop_probe():
+        return False
     if not bool(click(*SUPPORT_REFRESH_POINT)):
         return False
     if ocr is None:
-        sleep(0.9)
+        if not _wait(0.9, sleep, stop_probe):
+            return False
     else:
         dialog_seen = False
         for _ in range(3):
-            sleep(0.5)
+            if not _wait(0.5, sleep, stop_probe):
+                return False
             frame = screencap()
             if frame is None:
                 continue
@@ -239,12 +278,16 @@ def _refresh_support_list(click, screencap, sleep, ocr=None) -> bool:
         if not dialog_seen:
             log.warning("点了「列表更新」但没识别到确认弹窗（不盲点「是」），放弃刷新")
             return False
+    if stop_probe is not None and stop_probe():
+        return False
     if not bool(click(*SUPPORT_REFRESH_CONFIRM_POINT)):
         log.warning("点击「列表更新」确认框「是」失败")
         return False
-    sleep(0.9)
-    _settle_frame(screencap, sleep)
-    sleep(0.4)
+    if not _wait(0.9, sleep, stop_probe):
+        return False
+    _settle_frame(screencap, sleep, stop_probe=stop_probe)
+    if not _wait(0.4, sleep, stop_probe):
+        return False
     return True
 
 
@@ -279,10 +322,18 @@ class SelectSupportAction(CustomAction):
             from agent.custom.page_gate import enter_page  # noqa: PLC0415
             from agent.flow.page_gate import EXPECT_SUPPORT  # noqa: PLC0415
 
+            stop_probe = lambda: context.stop_requested(context_)
+            if stop_probe():
+                log.info("检测到停止请求，跳过助战选择")
+                return False
+
             # 页面校验：不是助战选择页就不往下干（回退由节点 on_error → 页面回退 接手）。
             gate = enter_page(context_, argv, EXPECT_SUPPORT, logger=log)
             if gate is not None:
                 return gate
+            if stop_probe():
+                log.info("检测到停止请求，中断助战选择")
+                return False
             context.clear_support_hint()
             screencap, click = context.controller_adapters(context_)
             library = context.get_templates()
@@ -386,8 +437,11 @@ class SelectSupportAction(CustomAction):
             target_class = _target_class(primary_group, index)
             if target_class:
                 switched, filter_point = _apply_class_filter(
-                    target_class, click, screencap, time.sleep
+                    target_class, click, screencap, time.sleep, stop_probe=stop_probe
                 )
+                if stop_probe():
+                    log.info("检测到停止请求，中断助战选择")
+                    return False
                 if switched:
                     log.info(
                         "已按指定从者职阶切换助战筛选列表：%s（点职阶按钮 %s）",
@@ -414,6 +468,8 @@ class SelectSupportAction(CustomAction):
                 全局助战 / 职阶 / 客将 / 任意兜底。没有主目标（primary 为空）时不刷新。
                 """
                 nonlocal refresh_attempts, scrolled, exhausted, back_scrolls, seen_keys
+                if stop_probe():
+                    return False
                 if primary is None or refresh_attempts >= _MAX_LIST_REFRESHES:
                     return False
                 refresh_attempts += 1
@@ -423,7 +479,12 @@ class SelectSupportAction(CustomAction):
                     refresh_attempts,
                     _MAX_LIST_REFRESHES,
                 )
-                if not _refresh_support_list(click, screencap, time.sleep, ocr=ocr):
+                if not _refresh_support_list(
+                    click, screencap, time.sleep, ocr=ocr, stop_probe=stop_probe
+                ):
+                    if stop_probe():
+                        log.info("检测到停止请求，中断助战列表刷新")
+                        return False
                     log.warning("刷新助战列表未生效，转用兜底候选")
                     return False
                 scrolled = 0
@@ -433,6 +494,9 @@ class SelectSupportAction(CustomAction):
                 return True
 
             for turn in range(_DEFAULT_MAX_TURNS):
+                if stop_probe():
+                    log.info("检测到停止请求，中断助战选择（第 %d 轮）", turn + 1)
+                    return False
                 frame = screencap()
                 if frame is None:
                     log.warning("截图失败")
@@ -458,19 +522,31 @@ class SelectSupportAction(CustomAction):
                         f"滚到列表底部后无条目（已滚 {scrolled} 屏）仍未找到「{primary.describe() if primary else '主目标'}」"
                     ):
                         continue
+                    if stop_probe():
+                        log.info("检测到停止请求，中断助战选择")
+                        return False
                     if exhausted and back_scrolls < _MAX_BACK_SCROLLS:
                         log.info(
                             "兜底阶段当前屏没有条目，反向滑回找候选（%d/%d）",
                             back_scrolls + 1,
                             _MAX_BACK_SCROLLS,
                         )
+                        if stop_probe():
+                            return False
                         swipe(*_SUPPORT_SWIPE_BACK, 400)
-                        time.sleep(_SCROLL_WAIT_S)
-                        _settle_frame(screencap, time.sleep)
+                        if not _wait(_SCROLL_WAIT_S, time.sleep, stop_probe):
+                            log.info("检测到停止请求，中断助战选择")
+                            return False
+                        _settle_frame(screencap, time.sleep, stop_probe=stop_probe)
+                        if stop_probe():
+                            log.info("检测到停止请求，中断助战选择")
+                            return False
                         back_scrolls += 1
                         continue
                     log.info("助战列表为空或未识别到条目，重试 %d/%d", turn + 1, _DEFAULT_MAX_TURNS)
-                    time.sleep(1.2)
+                    if not _wait(1.2, time.sleep, stop_probe):
+                        log.info("检测到停止请求，中断助战选择")
+                        return False
                     continue
 
                 keys = {(e.player_name, e.servant_name, e.treasure_name) for e in entries}
@@ -498,6 +574,9 @@ class SelectSupportAction(CustomAction):
                     if reason:
                         if _try_refresh(reason):
                             continue
+                        if stop_probe():
+                            log.info("检测到停止请求，中断助战选择")
+                            return False
                         if repeated:
                             log.info("助战列表已滚到底（%d 屏，条目开始重复），转用兜底候选", scrolled)
                         else:
@@ -505,11 +584,19 @@ class SelectSupportAction(CustomAction):
                         exhausted = True
                         continue
                     before = frame
+                    if stop_probe():
+                        log.info("检测到停止请求，中断助战选择")
+                        return False
                     swipe(*_SUPPORT_SWIPE, 400)
-                    time.sleep(_SCROLL_WAIT_S)
+                    if not _wait(_SCROLL_WAIT_S, time.sleep, stop_probe):
+                        log.info("检测到停止请求，中断助战选择")
+                        return False
                     # 等惯性停稳再让下一轮读行；否则行 y 是滑动中的旧值，
                     # 点击会落在上一屏的玩家名上（2026-12-12 实机踩到）。
-                    _settle_frame(screencap, time.sleep)
+                    _settle_frame(screencap, time.sleep, stop_probe=stop_probe)
+                    if stop_probe():
+                        log.info("检测到停止请求，中断助战选择")
+                        return False
                     after_scroll = screencap()
                     scrolled += 1
                     # 帧差只作为兜底：条目读不出来时（keys 为空）才用它
@@ -532,21 +619,33 @@ class SelectSupportAction(CustomAction):
                 point = servant_name_point(frame, entry)
                 if point is None:
                     log.info("定位不到「从者名」，重试")
-                    time.sleep(1.0)
+                    if not _wait(1.0, time.sleep, stop_probe):
+                        log.info("检测到停止请求，中断助战选择")
+                        return False
                     continue
 
+                if stop_probe():
+                    log.info("检测到停止请求，取消点击助战")
+                    return False
                 log.info("选定助战：%s（命中条件 %s）→ 点 %s", entry.describe(), cand.describe(), point)
                 click(*point)
-                time.sleep(1.8)
+                if not _wait(1.8, time.sleep, stop_probe):
+                    log.info("检测到停止请求，中断助战选择（已停止后续操作）")
+                    return False
                 # 点从者名即返回队伍确认页。⚠ 光判「离开助战页」不够——
                 # 落到别的页面也算「离开了助战页」。必须三重确认（ADR-017）。
                 after = screencap()
                 if after is None:
                     return True
+                if stop_probe():
+                    log.info("检测到停止请求，中断助战选择")
+                    return False
                 still_support = library.match(after, "助战选择界面标记.png", roi=(980, 0, 320, 75))
                 if still_support.matched:
                     log.info("仍在助战页，重试 %d/%d", turn + 1, _DEFAULT_MAX_TURNS)
-                    time.sleep(1.2)
+                    if not _wait(1.2, time.sleep, stop_probe):
+                        log.info("检测到停止请求，中断助战选择")
+                        return False
                     continue
                 if not is_formation_page(after, library):
                     log.warning("点完既不在助战页、也不在编队页，放弃（不盲点）")

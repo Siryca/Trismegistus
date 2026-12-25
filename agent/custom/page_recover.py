@@ -49,6 +49,9 @@ class PageRecoverAction(CustomAction):
         返回 False = 不回退（blocked 标记 / 未登记任务 / 超过回退上限 / override 失败），任务失败。
         """
         try:
+            if context.stop_requested(context_):
+                log.info("页面回退：已收到停止请求，不再重定向回主界面")
+                return False
             from agent.flow.page_gate import (  # noqa: PLC0415
                 restart_node_for,
                 task_entry_of,

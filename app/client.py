@@ -295,6 +295,14 @@ class AutomationRunner:
     def stop(self) -> None:
         """请求停止当前任务（可从任意线程调用；post_stop 异步生效，不阻塞 GUI 线程）。"""
         self._stop.set()
+        # post_stop 不会打断正在同步执行的 CustomAction；同步置位进程级停止旗标，
+        # 让 select_support 等长循环/可中断等待以及控制器 click/swipe 立刻停手。
+        try:
+            from agent.custom import context as battle_ctx  # noqa: PLC0415
+
+            battle_ctx.request_stop()
+        except Exception as exc:  # noqa: BLE001
+            log.warning("写入停止旗标失败: %s", exc)
         tasker = self._tasker
         if tasker is not None:
             try:
@@ -448,9 +456,15 @@ class AutomationRunner:
         # 页面回退（page_gate）计数与失败标记按任务清零。
         battle_ctx.clear_page_recover()
         battle_ctx.clear_page_gate()
+        # 清掉上一轮的停止旗标；若本 Runner 已在 stop() 后进入 run()，下面检查会拒绝启动。
+        battle_ctx.clear_stop_request()
         self._last_stop = None
+        if self._stop.is_set() or battle_ctx.stop_requested():
+            return False, "已停止"
 
         safe, reason = self.preflight()
+        if self._stop.is_set() or battle_ctx.stop_requested():
+            return False, "已停止"
         if not safe:
             log.error("任务未启动：%s", reason)
             self._emit(reason)
