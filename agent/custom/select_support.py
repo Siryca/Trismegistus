@@ -111,13 +111,19 @@ def _is_strict_candidate(cand) -> bool:
 
 
 def _is_battle_screen(library, frame) -> bool:
-    """连续作战选完助战后可能直接进入加载/战斗画面：用战斗主画面标记判定。"""
+    """连续作战选完助战后可能直接进入加载/战斗画面：用战斗主画面标记判定。
+
+    ⚠ `TemplateLibrary.match()` 的签名不接受 `threshold` 参数（阈值取自模板
+    清单 `scene_main_battle.png` 自带的 0.98）。之前多传了 `threshold=0.98`，
+    抛出的 TypeError 被这里 `except Exception` 吞掉 → 永远返回 False，
+    连续作战选完助战后即使已经进入战斗也会被判「既不在编队页也不在战斗页」，
+    最终触发页面回退、卡死在关卡首轮（2026-12-25 实机日志确认）。
+    """
     try:
         hit = library.match(
             frame,
             "battle/scene_main_battle.png",
             roi=(1000, 470, 260, 120),
-            threshold=0.98,
         )
     except Exception:  # noqa: BLE001 - 模板异常按未命中处理
         return False

@@ -25,7 +25,9 @@ Click = Callable[[int, int], bool]
 Sleeper = Callable[[float], None]
 
 # 御主技能面板展开动画（点菜单→面板可点）。
-MENU_SETTLE_S = 0.45
+# 实测面板图标约 0.6~1.0s 才可点（见 coords.MASTER_PANEL_SETTLE_S=0.9）；
+# 之前 0.45s 在卡顿时容易把技能点击吞掉，放宽到 0.8s。
+MENU_SETTLE_S = 0.8
 # 技能发动→「请选择对象」弹层可点。
 TARGET_SETTLE_S = 0.40
 # 点完一张指令卡后，游戏会播「行动N」落位动画，这段时间内的下一击会被吞掉。
@@ -36,8 +38,8 @@ CARD_SETTLE_S = 0.35
 # 下一次识别仍报「8 个可用」——和连点卡是同一类问题，必须逐个等动画。
 SKILL_SETTLE_S = 0.55
 # 换人服 3 号技能点下去→换人界面完全出现。界面切换比技能面板慢，
-# 参考 MaaFgo 的 1.0s 打开超时，这里留到 1.2s。
-ORDER_CHANGE_OPEN_S = 1.2
+# 参考 MaaFgo 的 1.0s 打开超时；这里留到 1.5s，避免首击被进场动画吞掉。
+ORDER_CHANGE_OPEN_S = 1.5
 # 换人界面点「首发成员」「候补成员」后的高亮/切换动画。
 ORDER_CHANGE_STEP_S = 0.45
 # 点「决定」→ 换人完成、界面退回战斗主界面。

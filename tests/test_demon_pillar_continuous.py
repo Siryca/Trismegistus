@@ -362,7 +362,9 @@ class TestSupportContinuousLanding(unittest.TestCase):
                 self.matched = matched
 
         class FakeLibrary:
-            def match(self, frame, tpl, roi=None, threshold=None):
+            # 与真实 TemplateLibrary.match 签名一致：不接受 threshold 关键字
+            # （之前多传 threshold 被 except 吞掉，导致战斗画面永远判不中）
+            def match(self, frame, tpl, *, roi=None, seq=0, ts=0.0):
                 if frame == "support" and tpl == "助战选择界面标记.png":
                     return FakeHit(True)
                 if frame == "battle" and tpl == "battle/scene_main_battle.png":
@@ -423,6 +425,23 @@ class TestSupportContinuousLanding(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(clicks, [(375, 300)])
         self.assertFalse(actx.take_continuous_support(), "连续作战助战标记应已被消费")
+
+    def test_is_battle_screen_matches_real_fixture(self):
+        """真实模板库必须能识别战斗画面（回归 2026-12-25 连续作战卡死）。"""
+        from agent.custom.select_support import _is_battle_screen
+        from agent.infra.imaging import load_image, resize_to_short_side
+        from agent.vision.matcher import TemplateLibrary
+
+        root = Path(__file__).resolve().parents[1]
+        lib = TemplateLibrary(
+            root / "assets/resource/base/templates.json",
+            root / "assets/resource",
+        )
+        frame = resize_to_short_side(
+            load_image(root / "tests/fixtures/captures/20261108-161000/battle_skill.png"),
+            720,
+        )
+        self.assertTrue(_is_battle_screen(lib, frame))
 
 
 if __name__ == "__main__":

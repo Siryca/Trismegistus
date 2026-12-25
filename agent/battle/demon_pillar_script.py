@@ -69,6 +69,10 @@ NP_FULL_THRESHOLD = 100
 #: 光之高扬斯卡娅 2 技能（给 3 号位）动画较长，目标点完后再等 3 秒，
 #: 避免紧接着的 3 技能点击被动画吞掉。
 KOYANSKAYA_SKILL2_ANIMATION_WAIT_S = 3.0
+#: 光之高扬斯卡娅 3 技能（给 3 号位）同样有目标选择动画：点完 3 号位后
+#: 等 3 秒再进入下一步御主换人；否则换人菜单/技能 3 的点击会被动画吞掉，
+#: 导致 2 号位与 4 号位没有互换（2026-12-25 实机日志确认）。
+KOYANSKAYA_SKILL3_ANIMATION_WAIT_S = 3.0
 
 
 #: 攒 NP 阶段的卡色优先级：蓝(Arts) > 绿(Quick) > 红(Buster)。
@@ -105,7 +109,10 @@ def _burst_steps() -> tuple[Action, ...]:
             kind="skill", slot=KOYANSKAYA_SLOT, index=2, target="slot3",
             delay_s=KOYANSKAYA_SKILL2_ANIMATION_WAIT_S,
         ),
-        Action(kind="skill", slot=KOYANSKAYA_SLOT, index=3, target="slot3"),
+        Action(
+            kind="skill", slot=KOYANSKAYA_SLOT, index=3, target="slot3",
+            delay_s=KOYANSKAYA_SKILL3_ANIMATION_WAIT_S,
+        ),
         # 御主技能 3（换人）：二号位 ⇄ 四号位（所罗门上场）
         Action(kind="order_change", from_=KOYANSKAYA_SLOT, to_=SOLOMON_BACK_SLOT),
         # 一号位奥尔加玛丽：2 → 3 → 1，全部对自己
