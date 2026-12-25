@@ -709,6 +709,39 @@
       "white_mask": true,
       "method": "ccoeff"
     },
+    "login/点击屏幕_2.0.png": {
+      "layer": "cn",
+      "content": "「点击屏幕」提示（FGO 终章 2.0 白底标题页）",
+      "role": "click_target",
+      "host": [
+        "title"
+      ],
+      "anchor": [
+        594,
+        529,
+        94,
+        32
+      ],
+      "roi": [
+        560,
+        510,
+        160,
+        70
+      ],
+      "measured": {
+        "hit": 1.0,
+        "hit_page": "终章 2.0 白底标题页（2026-12-21 用户实拍，1280×720 归一；命中框中心 641,545）",
+        "noise_floor": 0.4156,
+        "noise_page": "其余夹具在 ROI [560,510,160,70] 内的最高值（公告页）；旧版标题页 ≤0.22"
+      },
+      "threshold": 0.9,
+      "status": "verified",
+      "note": "终章 2.0 起标题页改为白底、灰字、字号更小且位置上移到 y≈536，旧版「点击屏幕 / 清除缓存」模板（白字掩码、大字号）在 2.0 标题页只有 0.22/0.79，会卡在标题页。本模板只紧裁「点击屏幕」四个字（94×32，含少量纯色底），不包含会随主线章节变化的 FGO 背景/logo；背景换肤时由 10_login.json 的 OCR 节点按固定文案「点击屏幕」兜底。旧模板保留用于旧主题兼容。",
+      "green_ratio": 0.0,
+      "green_mask": false,
+      "white_mask": false,
+      "method": "ccoeff"
+    },
     "login/公告关闭.png": {
       "layer": "cn",
       "content": "公告/弹窗右上角「×」关闭按钮",
@@ -737,6 +770,38 @@
       "threshold": 0.9,
       "status": "verified",
       "note": "⚠ **模板已重裁**（2026-11-10 实机冷启动抓到真实公告弹窗）。继承来的同名模板是**一块黑色斑块**，不是「×」按钮：它在公告页只命中**标题栏**（1.0000 但点的是空处），在别的页面最高 0.6439，永远认不出真正的「×」。现在用实拍公告弹窗右上角**整颗按钮**（74×64）——整颗按钮比只裁「×」字形稳得多（只裁字形时战斗画面的噪声能到 0.6494，整颗按钮只有 ≤0.4299）。",
+      "green_ratio": 0.0,
+      "green_mask": false,
+      "method": "ccoeff"
+    },
+    "login/公告标题.png": {
+      "layer": "cn",
+      "content": "公告页顶部标题「游戏公告」（固定 UI；轮播图/正文天天变，不参与匹配）",
+      "role": "page_anchor",
+      "host": [
+        "announcement"
+      ],
+      "anchor": [
+        548,
+        18,
+        184,
+        44
+      ],
+      "roi": [
+        480,
+        0,
+        320,
+        70
+      ],
+      "measured": {
+        "hit": 0.9992,
+        "hit_page": "游戏公告页（2026-12-19 实机抓帧「终章开幕」公告，内容与 2026-11-07 夹具完全不同仍 0.9992；2026-11-07 夹具 1.0000）",
+        "noise_floor": 0.171,
+        "noise_page": "其它 52 张夹具 ROI 内最高 0.1710（support/04_formation.png）；全帧搜最高 0.2858"
+      },
+      "threshold": 0.9,
+      "status": "verified",
+      "note": "公告内容/轮播图天天变（11-07「全世界1亿下载」→ 12-18「终章开幕」），但顶部「游戏公告」标题文字和右上角「×」是固定 UI。按用户 2026-12-19 要求：公告页只识别顶部标题 + 关闭按钮，不拿正文做匹配。标题模板取自 2026-11-07 夹具 login/01_announcement.png 的标题文字紧裁（184×44），2026-12-19 实机新公告上实测 0.9992（命中框与 anchor 完全一致）。",
       "green_ratio": 0.0,
       "green_mask": false,
       "method": "ccoeff"
@@ -1332,6 +1397,36 @@
       "method": "ccoeff",
       "note": "⚠ **「×」按钮有两个视觉变体，必须分开模板**（2026-11-10 实机踩到）。公告弹窗的 ×（`login/公告关闭.png`）在网页活动弹窗上只有 **0.8527**，低于阈值 → 归位卡在弹窗上 45 步、整条主线失败。这里补的是网页活动弹窗（游玩指引入口那种 web view）的 ×，实测 1.0000 / 噪声 ≤0.4376。两个模板各自 0.9 阈值，靠「任选其一命中」覆盖两种变体——**不要用调低阈值来兼容变体**（那是拿判别力换覆盖率）。"
     },
+    "login/弹窗关闭_底部.png": {
+      "layer": "cn",
+      "content": "终端居中弹窗（登录奖励 / 风暴罐上限提示……）底部中央的白色胶囊「关闭」按钮",
+      "role": "click_target",
+      "host": [
+        "center_popup"
+      ],
+      "anchor": [
+        505,
+        532,
+        268,
+        66
+      ],
+      "roi": [
+        470,
+        510,
+        340,
+        120
+      ],
+      "measured": {
+        "hit": 1.0,
+        "hit_page": "连续登录奖励 / 全世界1亿下载突破纪念SP 3日限定特别登录奖励 / 冠位戴冠战开幕纪念登录奖励 / 特别每日替换登录奖励 / 风暴罐上限提示弹窗（2026-12-17 实机冷启动抓帧 + 历史 tap-bonus 抓帧，实测 0.9999~1.0000）",
+        "noise_floor": 0.4607,
+        "noise_page": "公告 / 标题页 / 主界面 / 战斗 / 编队 / 助战列表等（fixtures 全量实测 ≤0.4607）；助战页「职阶相性」帮助弹窗的同款按钮 0.9348（低于阈值 0.95）"
+      },
+      "threshold": 0.95,
+      "status": "verified",
+      "method": "ccoeff",
+      "note": "⚠ **终端上的居中弹窗会盖住主界面，但左上「通知」仍露在外面**（2026-12-17 实机冷启动踩到）：main_ui.png 在弹窗后面仍有 0.993 → 旧版 EnsureHome 直接判「已在主界面」，弹窗留给了后续任务（实测关掉一层又弹一层：连续登录奖励 → 开幕纪念登录奖励 → 风暴罐上限提示 → 网页活动弹窗）。登录奖励 / 活动奖励 / 提示弹窗的标题与内容天天变，但底部中央这颗白色胶囊「关闭」按钮位置固定在 (639,565)（实测 5 个变体全部 0.9999~1.0，落点一致），所以识别按钮不识别内容。ROI 限定在底部中央，避开左上「返回」与其它页面；阈值 0.95：正样本 0.9999~1.0，fixtures 噪声 ≤0.4607，同款按钮的帮助弹窗 0.9348。"
+    },
     "stamina/plus_zh.png": {
       "layer": "cn",
       "content": "主界面行动力条上的「+」按钮",
@@ -1641,6 +1736,124 @@
       "green_mask": false,
       "method": "ccoeff",
       "note": "归位状态机用它从兑换弹窗退回行动力回复页；不与「关闭」按钮混用。"
+    },
+    "formation/title_team_zh.png": {
+      "layer": "base",
+      "content": "「队伍编制」页标题",
+      "role": "page_anchor",
+      "host": [
+        "formation_edit"
+      ],
+      "roi": [
+        1000,
+        0,
+        280,
+        90
+      ],
+      "measured": {
+        "hit": 1.0,
+        "noise_floor": 0.643,
+        "noise_page": "队伍确认页 formation/06_user_team.png（同布局、标题不同页）"
+      },
+      "threshold": 0.9,
+      "status": "verified",
+      "green_ratio": 0.0,
+      "green_mask": false,
+      "method": "ccoeff",
+      "note": "从实机帧 formation/08_empty_support.png 右上角裁出（1280x720，2026-12-13）。队伍编制页此前无任何锚点：安全守卫会把正常编队操作判成「未识别」而软停。实测正 1.000 / 反 0.643（队伍确认页），阈值 0.90。⚠ 只认 1280x720 原尺寸帧；1320x743 的缩放截图匹配不上。"
+    },
+    "map/title_ordeal_call.png": {
+      "layer": "base",
+      "content": "「Ordeal Call」地图页标题",
+      "role": "page_anchor",
+      "host": [
+        "main_story_map"
+      ],
+      "roi": [
+        1050,
+        0,
+        230,
+        90
+      ],
+      "measured": {
+        "hit": 1.0,
+        "noise_floor": 0.521,
+        "noise_page": "队伍确认/每日列表/主线地图（最大分）"
+      },
+      "threshold": 0.9,
+      "status": "verified",
+      "green_ratio": 0.0,
+      "green_mask": false,
+      "method": "ccoeff",
+      "note": "从实机帧 return-home/08_ordeal_call_map.png 右上角裁出（2026-12-13）。终章 Ordeal Call 地图没有「管理室」按钮，btn_myroom_zh.png 只有 0.46，安全守卫会判未识别；地球地图（09_earth_map）也命中 0.959，同属主线地图。"
+    },
+    "demon_pillar/终章入口.png": {
+      "layer": "cn",
+      "content": "「终章」入口横幅（主界面与 Ordeal Call 地图共用；点击进入终章地图）",
+      "role": "click_target",
+      "host": [
+        "home",
+        "ordeal_call_map"
+      ],
+      "anchor": [
+        760,
+        140,
+        220,
+        100
+      ],
+      "roi": [
+        600,
+        100,
+        680,
+        360
+      ],
+      "measured": {
+        "hit": 1.0,
+        "hit_page": "Ordeal Call 地图（f00084，2026-12-24 录制）",
+        "hit_home": 1.0,
+        "hit_home_page": "主界面（f00076，2026-12-24 录制）",
+        "noise_floor": 0.401,
+        "noise_page": "Lostbelt No.3 关卡面板 f00212"
+      },
+      "threshold": 0.95,
+      "status": "verified",
+      "note": "主界面与 Ordeal Call 地图各有一处「终章」横幅，同一模板两页都命中 1.0；其他页面最高 0.401。点击用识别结果中心，不写死坐标。",
+      "green_ratio": 0.0,
+      "green_mask": false,
+      "method": "ccoeff"
+    },
+    "battle/support_card_tag_zh.png": {
+      "layer": "cn",
+      "content": "指令卡上的「+ 助战」白色标签（带此标记的指令卡属于助战从者）",
+      "role": "state_indicator",
+      "host": [
+        "battle_card"
+      ],
+      "anchor": [
+        394,
+        412,
+        98,
+        31
+      ],
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "measured": {
+        "hit": 1.0,
+        "hit_page": "f00380 助战卡（2026-12-24 录制）",
+        "hit_min": 0.72,
+        "miss": 0.345,
+        "miss_page": "f00380 非助战卡 / f00360 无标记手牌"
+      },
+      "threshold": 0.6,
+      "status": "verified",
+      "note": "魔神柱战固定打法需要优先选「助战奥尔加玛丽」的指令卡。FGO 会在此类指令卡右上角显示「+ 助战」白色标签；按每张卡固定槽位 ROI 匹配即可区分，不依赖从者头像识别（场上存在两名同名 U-奥尔加玛丽）。",
+      "green_ratio": 0.0,
+      "green_mask": false,
+      "method": "ccoeff"
     }
   },
   "battle_anchors_missing": {

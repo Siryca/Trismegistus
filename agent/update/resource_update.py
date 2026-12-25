@@ -358,15 +358,24 @@ class ResourceUpdater:
         device_id: str | None = None,
         opener: Callable[..., Any] | None = None,
         timeout: float = _HTTP_TIMEOUT,
+        bundled_manifest: Path | str | None = None,
     ) -> None:
-        if hot_root is None or data_root is None:
+        default_paths = hot_root is None or data_root is None
+        if default_paths:
             from agent.infra.paths import paths as _get_paths  # noqa: PLC0415
 
             app = _get_paths()
             hot_root = hot_root or app.hot
             data_root = data_root or app.data
+            if bundled_manifest is None:
+                # 安装包自带的资源基线（打包进 update/manifest.json）。
+                # 显式传入 hot_root/data_root 的测试与离线工具不自动读真实安装目录。
+                candidate = app.root / "update" / "manifest.json"
+                if candidate.is_file():
+                    bundled_manifest = candidate
         self.hot_root = Path(hot_root)
         self.data_root = Path(data_root)
+        self.bundled_manifest = Path(bundled_manifest) if bundled_manifest else None
         self.resource_root = self.hot_root / "resource"
         self.state_path = Path(state_path) if state_path else self.hot_root / "update_state.json"
         self.app_version = app_version
@@ -462,6 +471,33 @@ class ResourceUpdater:
         eligible = manifest.rollout >= 100 or bucket < manifest.rollout
         state = self.read_state()
         state_files = state.get("files") if isinstance(state.get("files"), dict) else {}
+        # 版本防线：远端清单的 resource_version 不高于「本机已安装热更版本」或
+        # 「安装包内置资源基线」时一律不应用。否则一份旧清单（例如发布分支
+        # 没跟上最新 main 的旧 pipeline）会把内置的新流程整体覆盖回旧流程：
+        # 2026-12-26 连续作战卡在助战选择页就是旧 canary 清单把内置 0.19.1 的
+        # 40_return_home.json 覆盖成没有「收尾-连续待续」节点的旧版本。
+        installed_versions: list[int] = []
+        for value in (
+            state.get("resource_version"),
+            _read_resource_version(self.bundled_manifest) if self.bundled_manifest else None,
+        ):
+            try:
+                if value is not None:
+                    installed_versions.append(int(value))
+            except (TypeError, ValueError):
+                continue
+        floor = max(installed_versions, default=0)
+        try:
+            remote_version = int(manifest.resource_version)
+        except (TypeError, ValueError):
+            remote_version = 0
+        if floor and remote_version <= floor:
+            return UpdatePlan(
+                manifest=manifest,
+                changed=[],
+                eligible=eligible,
+                rollout_bucket=bucket,
+            )
         changed: list[RemoteFile] = []
         if not eligible:
             return UpdatePlan(

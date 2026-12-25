@@ -3,26 +3,26 @@
   "meta": {
     "schema_version": 2,
     "game": {
-      "timestamp": 1797134788,
-      "utc": "2026-12-13T04:06:28",
+      "timestamp": 1798189629,
+      "utc": "2026-12-25T09:07:09",
       "minimal_app": "2.5.22"
     },
     "source": "chaldea",
     "source_files": {
-      "servants.1.json": "d1611d622a204cf5f33dd808b355e622",
-      "servants.2.json": "4f739bd4912898ea2ea002a8d9ba66da",
-      "servants.3.json": "8afad29daf2d1de52fd16bae4f3729f4",
-      "servants.4.json": "41cb66e6ec7892d9650afbcb891d8ed7",
-      "servants.5.json": "3f646f60c93d61d258fde3d8b99af53e"
+      "servants.1.json": "6ab29e8ad9dc2ccb246ac3bee33ef596",
+      "servants.2.json": "d9013e4b74a4da8e9004f92fbe20802f",
+      "servants.3.json": "3c8235c4e82299df3b8fc0b08d79ba58",
+      "servants.4.json": "d52603ecc386ccf84373e7f0b6627f69",
+      "servants.5.json": "5dd928075e82aa5f4a379c3bd048b1b0"
     },
-    "cn_name_count": 474,
-    "servant_count": 475,
+    "cn_name_count": 477,
+    "servant_count": 477,
     "class_counts": {
       "Saber": 59,
       "Archer": 52,
-      "Lancer": 56,
+      "Lancer": 57,
       "Rider": 52,
-      "Caster": 53,
+      "Caster": 54,
       "Assassin": 48,
       "Berserker": 49,
       "Shielder": 1,
@@ -34,9 +34,9 @@
       "Pretender": 14,
       "Beast": 3
     },
-    "built_at": "2026-12-13T09:44:51+00:00",
-    "data_version": "2026-12-13T04:06:28",
-    "checksum": "b2394ebcb7f957bdaedc602c3d400f374d3a8e57d9599804218bc25958d6a2ff"
+    "built_at": "2026-12-25T11:29:57+00:00",
+    "data_version": "2026-12-25T09:07:09",
+    "checksum": "100bbeeaaf5ae73402ac6dcfb76f3f341a0779620fa86021e40035fff7c18de4"
   },
   "servants": [
     {
@@ -9174,7 +9174,7 @@
       "id": 705500,
       "no": 486,
       "name": "松永久秀",
-      "name_cn": "",
+      "name_cn": "松永久秀",
       "aliases": [
         "松永久秀"
       ],
@@ -9207,6 +9207,47 @@
         "busters"
       ],
       "atk_max": 12281
+    },
+    {
+      "id": 306500,
+      "no": 488,
+      "name": "ジャンヌ・ダルク・オルタ・サンタ",
+      "name_cn": "贞德·Alter·Santa",
+      "aliases": [
+        "贞德·Alter·Santa",
+        "Alter",
+        "Santa"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11545
+    },
+    {
+      "id": 506100,
+      "no": 489,
+      "name": "天草四郎〔サンタ〕",
+      "name_cn": "天草四郎〔圣诞〕",
+      "aliases": [
+        "天草四郎〔圣诞〕",
+        "天草四郎"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8544
     }
   ]
 }

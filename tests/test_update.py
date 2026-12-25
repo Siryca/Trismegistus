@@ -216,6 +216,45 @@ class TestApply(unittest.TestCase):
         state = json.loads(state_path.read_text(encoding="utf-8"))
         self.assertEqual(state["resource_version"], 3)
 
+    def test_old_remote_manifest_rejected_by_bundled_baseline_and_state(self) -> None:
+        """旧热更清单（如未跟上 main 的旧 canary）不得覆盖内置新资源。"""
+        bundled = self.root / "bundled" / "manifest.json"
+        bundled.parent.mkdir(parents=True)
+        bundled.write_text(
+            json.dumps({"schema_version": 1, "resource_version": 10, "files": {}}),
+            encoding="utf-8",
+        )
+        updater = ResourceUpdater(
+            hot_root=self.root / "hot",
+            data_root=self.root / "hot_data",
+            app_version="0.5.0",
+            bundled_manifest=bundled,
+        )
+        plan = updater.check(self.manifest)  # 远端 resource_version=3 < 内置基线 10
+        self.assertTrue(plan.eligible)
+        self.assertFalse(plan.has_update)
+        self.assertEqual(plan.changed, [])
+
+        # 即使没有内置基线，本机已安装过更高版本时也不允许被旧清单降级。
+        state_dir = self.root / "hot"
+        state_dir.mkdir(parents=True, exist_ok=True)
+        (state_dir / "update_state.json").write_text(
+            json.dumps({"resource_version": 9, "files": {}}), encoding="utf-8"
+        )
+        no_baseline = ResourceUpdater(
+            hot_root=self.root / "hot",
+            data_root=self.root / "hot_data",
+            app_version="0.5.0",
+        )
+        self.assertFalse(no_baseline.check(self.manifest).has_update)
+
+        # 只有严格更新版本的远端清单才会被应用。
+        newer_data = dict(self.manifest_data, resource_version=11)
+        newer = parse_manifest(
+            newer_data, source_url=self.manifest_path.as_uri(), app_version="0.5.0"
+        )
+        self.assertTrue(updater.check(newer).has_update)
+
     def test_rollout_zero_keeps_old_version(self) -> None:
         data = dict(self.manifest_data)
         data["rollout"] = 0
