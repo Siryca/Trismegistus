@@ -11,6 +11,8 @@
 2. 第二段是「与从者的牵绊」面板，PP-OCR 整段识别 1.0。
 3. 第三段是「获得经验值」面板（御主经验 / 魔术礼装经验），PP-OCR 整段识别 1.0。
 4. 第四段「获得的战利品」仍由原有 ``battle/btn_next_zh.png`` 定位「下一步」。
+5. 战后触发从者牵绊升级时会插入「牵绊等级提升」全屏页（大标题「牵绊等级提升」+
+   底部「请点击游戏界面」，背景是战斗场 HUD），不处理会卡在 unknown/other。
 
 这些画面若不识别，:class:`agent.battle.runtime.BattleRuntime` 会把结算页当成
 ``other`` 直到卡死保护超时；收尾器也会停在牵绊/经验面板不动。因此这里用 OCR
@@ -30,6 +32,13 @@ RESULT_TITLE_ROI = (100, 260, 1080, 220)
 BOND_ROI = (60, 150, 320, 80)
 #: 「获得经验值」面板标题 ROI（实测 OCR 框 [648,184,183,39]，置信度 1.0）。
 EXP_ROI = (620, 170, 300, 80)
+#: 「牵绊等级提升」全屏页（战后从者牵绊升级时出现，需点击游戏界面跳过）。
+#: 2026-12-26 实机截图（1280×720）实测 OCR：标题「牵绊等级提升」框
+#: [488,76,754,159]；底部提示「请点击游戏界面」被 OCR 读成「清点击游戏界面」
+#: [500,624,274,45]。标题横贯右上、正文「与从者的牵绊加深了」在中右，
+#: 与旧结算的「与从者的牵绊」左侧面板（BOND_ROI）位置不同，必须单独识别。
+BOND_LEVELUP_TITLE_ROI = (400, 60, 850, 220)
+BOND_LEVELUP_PROMPT_ROI = (420, 580, 440, 120)
 
 
 def _items(ocr: Any, frame: Any, roi: tuple[int, int, int, int]) -> list[tuple[str, tuple[int, int, int, int]]]:
@@ -118,20 +127,44 @@ def has_exp_panel(ocr: Any, frame: Any) -> bool:
     return False
 
 
+def has_bond_levelup(ocr: Any, frame: Any) -> bool:
+    """是否是战后「牵绊等级提升」全屏页（点击游戏界面任意处即可跳过）。
+
+    兼容两种识别信号：
+    - 右上方金色大标题「牵绊等级提升」（实机 OCR 稳定命中）；
+    - 底部提示语「请点击游戏界面」（OCR 有时把「请」误读为「清」，只匹配
+      「点击游戏界面」）。
+    """
+    for text, _box in _items(ocr, frame, BOND_LEVELUP_TITLE_ROI):
+        t = _norm(text)
+        if "牵绊等级提升" in t:
+            return True
+        if "牵绊等级" in t and ("提升" in t or "升级" in t):
+            return True
+    for text, _box in _items(ocr, frame, BOND_LEVELUP_PROMPT_ROI):
+        if "点击游戏界面" in _norm(text):
+            return True
+    return False
+
+
 def is_new_result_stage(ocr: Any, frame: Any) -> bool:
-    """是否处于 2.0 新结算前 3 段之一（战斗结束 / 牵绊 / 获得经验值），统一点中央推进。"""
+    """是否处于 2.0 新结算推进画面（战斗结束 / 牵绊 / 经验值 / 牵绊等级提升），都点中央推进。"""
     return (
         has_battle_end_title(ocr, frame)
         or has_bond_panel(ocr, frame)
         or has_exp_panel(ocr, frame)
+        or has_bond_levelup(ocr, frame)
     )
 
 
 __all__ = [
+    "BOND_LEVELUP_PROMPT_ROI",
+    "BOND_LEVELUP_TITLE_ROI",
     "BOND_ROI",
     "EXP_ROI",
     "RESULT_TITLE_ROI",
     "has_battle_end_title",
+    "has_bond_levelup",
     "has_bond_panel",
     "has_exp_panel",
     "is_new_result_stage",

@@ -71,6 +71,15 @@ CONFIRM_OK = (820, 570)
 #: 回复页底部「关闭」按钮中心（与体力合成收尾同一个点）
 RECOVER_CLOSE = (640, 616)
 
+#: 点「决定」后轮询确认弹窗消失（等待使用道具动画/网络返回）的轮数与间隔。
+#: 2026-12-26 实机：吃果实后 1.5s 直接点「关闭」偶尔落在确认弹窗/动画里被吞，
+#: 行动力回复页没关掉就回到选关，导致「补体力后找不到关卡行」。
+CLOSE_AFTER_CONFIRM_ATTEMPTS = 10
+CLOSE_AFTER_CONFIRM_WAIT_S = 0.35
+#: 点「关闭」后验证回复页确实退出；未退出就重试（最多几次）。
+RECOVER_CLOSE_ATTEMPTS = 3
+RECOVER_CLOSE_VERIFY_S = 0.5
+
 
 class Screencap(Protocol):
     """截图：返回一帧 ndarray，设备断开返回 None。"""
@@ -269,16 +278,53 @@ class RefillAp:
 
         if not self._click(*CONFIRM_OK):
             return False, "点击「决定」失败", None
-        self._sleep(1.5)
 
-        # 回复后回到行动力回复页；点底部关闭回原页面。
-        if not self._click(*RECOVER_CLOSE):
-            return False, "关闭行动力回复页失败", None
-        self._sleep(0.6)
-        frame = self._screencap()
-        if frame is None:
-            return False, "补体力后截图失败", None
-        ap_after = self.read_ap(frame)
+        # 等确认弹窗真正消失再点关闭：使用道具后 FGO 会播动画/短暂卡顿，
+        # 固定 1.5s 偶尔不够；关闭点击被吞会把行动力回复页留在屏幕上。
+        frame = None
+        confirm_closed = False
+        for _ in range(CLOSE_AFTER_CONFIRM_ATTEMPTS):
+            self._sleep(CLOSE_AFTER_CONFIRM_WAIT_S)
+            frame = self._screencap()
+            if frame is None:
+                return False, "补体力后截图失败", None
+            if not self._confirm_visible(frame):
+                confirm_closed = True
+                break
+        if not confirm_closed:
+            return False, "使用果实后确认弹窗未消失，无法关闭行动力回复页", None
+
+        # 回复后回到行动力回复页；点底部关闭回原页面，并验证回复页真的退出。
+        closed = False
+        for attempt in range(1, RECOVER_CLOSE_ATTEMPTS + 1):
+            if not self._click(*RECOVER_CLOSE):
+                return False, "关闭行动力回复页失败", None
+            self._sleep(RECOVER_CLOSE_VERIFY_S)
+            frame = self._screencap()
+            if frame is None:
+                return False, "补体力后截图失败", None
+            try:
+                still_open = self._recover_open(frame)
+            except Exception as exc:  # noqa: BLE001
+                return False, f"识别行动力回复页异常：{exc}", None
+            if not still_open:
+                closed = True
+                break
+            trace.append(
+                f"点击关闭后仍在行动力回复页（{attempt}/{RECOVER_CLOSE_ATTEMPTS}），重试关闭"
+            )
+        if not closed:
+            return False, "无法关闭行动力回复页（已重试点击关闭）", None
+
+        ap_after: int | None = None
+        for _ in range(3):
+            frame = self._screencap()
+            if frame is None:
+                return False, "补体力后截图失败", None
+            ap_after = self.read_ap(frame)
+            if ap_after is not None:
+                break
+            self._sleep(0.4)
         trace.append(f"使用{self._fruit}后 AP={ap_after}")
         if ap_after is None:
             return False, "补体力后读不到 AP，无法确认是否成功", None

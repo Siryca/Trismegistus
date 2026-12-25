@@ -31,12 +31,17 @@ class _Hit:
     matched = True
 
 
+class _Miss:
+    matched = False
+
+
 class _Library:
     def __contains__(self, name):
         return True
 
     def match(self, frame, name, roi=None):
-        return _Hit()
+        # 与真实行动力回复页模板一致：只在行动力回复页命中
+        return _Hit() if getattr(frame, "kind", "") == "recover" else _Miss()
 
 
 class _FakeDevice:
@@ -44,7 +49,7 @@ class _FakeDevice:
 
     RESTORE = {"黄金果实": 140, "白银果实": 70, "青铜果实": 30, "赤铜果实": 10}
 
-    def __init__(self, ap=36, screens=None, confirm=True, restore=None):
+    def __init__(self, ap=36, screens=None, confirm=True, restore=None, close_swallows=0):
         self.ap = ap
         # 每一屏的果实名称 OCR 结果（滚动会翻到下一页，最后一页重复）
         self.screens = screens or [
@@ -62,6 +67,8 @@ class _FakeDevice:
         self.dialog_open = False
         self.fruit_page = 0
         self.pending_fruit = ""
+        # 模拟「决定」动画未结束时点关闭被吞：前 N 次关闭点击不生效
+        self.close_swallows = int(close_swallows)
         self.clicks: list[tuple[int, int]] = []
         self.swipes: list[tuple[int, int, int, int, int]] = []
 
@@ -95,6 +102,9 @@ class _FakeDevice:
             self.ap += self.restore.get(self.pending_fruit, 0)
             return True
         if self.recovery_open and not self.dialog_open and (x, y) == RECOVER_CLOSE:
+            if self.close_swallows > 0:
+                self.close_swallows -= 1
+                return True  # 点击已发出，但界面仍停在回复页
             self.recovery_open = False
             return True
         if self.recovery_open and not self.dialog_open and x == FRUIT_CLICK_X:
@@ -175,6 +185,16 @@ class TestRefillAp(unittest.TestCase):
             device.clicks[:4], [AP_PLUS, GOLD_ROW, CONFIRM_OK, RECOVER_CLOSE]
         )
         self.assertIn("黄金果实", result.reason)
+
+    def test_retries_close_when_first_close_click_swallowed(self):
+        """点关闭时若回复页未退出必须重试，不能带着弹窗回选关。"""
+        device = _FakeDevice(ap=36, close_swallows=1)
+        result = _refill(device)
+        self.assertTrue(result.ok, result.reason)
+        self.assertEqual(result.ap_after, 176)
+        self.assertEqual(device.clicks.count(RECOVER_CLOSE), 2)
+        self.assertFalse(device.recovery_open)
+        self.assertTrue(any("重试关闭" in line for line in result.trace))
 
     def test_refill_is_skipped_when_ap_already_enough(self):
         device = _FakeDevice(ap=176)

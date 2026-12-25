@@ -1,8 +1,9 @@
-"""Custom Action：在魔神柱关卡面板里选择目标关卡（最上方的「马亚尔·永恒 追忆战 δ」）。
+"""Custom Action：在魔神柱关卡面板里选择目标关卡「马亚尔·永恒 追忆战 δ」。
 
-δ / γ / β 三行 OCR 文本几乎一致（δ 常漏读后缀、β 偶读成 8），视觉模板互相 >0.95
-无法区分；列表顺序固定 δ→γ→β，因此按 OCR 行 y 坐标取最上方的一行点击。
-逻辑在 ``agent/flow/demon_pillar.py::SelectDemonQuest``。
+列表顺序 / 难度符号可能变化（2026-12-26 顶部新增「追忆战 5 / ε」，δ 不再是最上方
+一行）：逻辑在 ``agent/flow/demon_pillar.py::SelectDemonQuest``，对每个可见行
+标题尾部做 OCR 判定难度（δ 直接命中，或按 5→ε→δ / γ 的上一行推断），无法确定
+时向上滚动列表查找，仍无法确定就 fail-closed 不点，避免误进其它难度。
 
 选关成功后还会写入两项进程级提示（紧随其后的助战/战斗节点消费）：
 
@@ -52,7 +53,7 @@ _apply_task_support = apply_demon_task_support
 
 
 class SelectDemonQuestAction(CustomAction):
-    """MaaFW 胶水：OCR 右侧面板 → 取最上方目标行 → 点击进入助战选择。"""
+    """MaaFW 胶水：OCR 右侧面板 → 定位 δ 难度行 → 点击进入助战选择。"""
 
     def run(self, context_: Context, argv: CustomAction.RunArg):
         """选关并点击；成功返回 True，由 pipeline 接到助战/编队/战斗流程。"""
@@ -104,7 +105,12 @@ class SelectDemonQuestAction(CustomAction):
                 return result.ok
 
             selector = build_select_demon_quest(
-                screencap, click, read_ocr, sleep=time.sleep, refill=refill_ap
+                screencap,
+                click,
+                read_ocr,
+                sleep=time.sleep,
+                refill=refill_ap,
+                swipe=context.swipe_adapter(context_),
             )
             result = selector.run()
             for line in result.trace:

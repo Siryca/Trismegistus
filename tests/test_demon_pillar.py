@@ -87,6 +87,10 @@ _OCR_TABLE: dict[str, dict[tuple[int, int, int, int], list[tuple[str, tuple[int,
             ("马亚尔·永恒追忆战", (779, 366, 187, 20)),
             ("马亚尔·永恒追忆战β", (778, 551, 191, 26)),
         ],
+        # 第一行（δ）的标题尾部难度 OCR：新区块必须显式识别出 δ，
+        # 不能再依赖「最上方一行就是 δ」。
+        (909, 172, 90, 34): [("追忆战δ", (0, 0, 12, 12))],
+        (924, 172, 80, 34): [("忆战δ", (0, 0, 12, 12))],
         (165, 645, 180, 48): [("行动力54/140", (178, 660, 133, 26))],
     },
     "panel_low_ap": {
@@ -269,6 +273,195 @@ class TestSelectDemonQuest(unittest.TestCase):
         self.assertTrue(result.ok, result.reason)
         self.assertEqual(result.row_box, (779, 178, 190, 20))
         self.assertEqual(clicks, [(1040, 228)])
+
+    def _new_list_ocr(self, items_by_frame, suffix_by_y):
+        """构造带「追忆战 5 / ε / δ」新列表的 OCR 替身（支持尾部难度 ROI）。"""
+        import agent.flow.demon_pillar as dp
+
+        def ocr(frame, roi):
+            if roi == dp.ROI_QUEST_PANEL:
+                return list(items_by_frame.get(frame, []))
+            if roi == dp.ROI_AP_READOUT:
+                return [("行动力168/140", (179, 660, 130, 26))]
+            # 难度后缀 ROI：y 约为行框 y - 6
+            ry = int(roi[1])
+            table = suffix_by_y.get(frame, {})
+            for row_y, text in table.items():
+                if abs(ry - (row_y - dp.SUFFIX_OCR_TOP_PAD)) <= 3:
+                    return [(text, (0, 0, 20, 12))] if text else []
+            return []
+
+        return ocr
+
+    def test_classify_difficulty_text_variants(self):
+        import agent.flow.demon_pillar as dp
+
+        self.assertEqual(dp.classify_difficulty_text("马亚尔·永恒追忆战δ"), "delta")
+        self.assertEqual(dp.classify_difficulty_text("忆战δ"), "delta")
+        self.assertEqual(dp.classify_difficulty_text("追忆战ε"), "epsilon")
+        self.assertEqual(dp.classify_difficulty_text("忆战E"), "epsilon")
+        self.assertEqual(dp.classify_difficulty_text("追忆战γ"), "gamma")
+        self.assertEqual(dp.classify_difficulty_text("追忆战β"), "beta")
+        self.assertEqual(dp.classify_difficulty_text("追忆战5"), "five")
+        # 8 既可能是 β 也可能是 δ/ε 的 OCR 误读，不能直接判 δ
+        self.assertEqual(dp.classify_difficulty_text("追忆战8"), "unknown")
+
+    def test_selects_delta_row_under_new_top_rows(self):
+        """顶部新增追忆战5/ε后，必须选第三行 δ，不能取最上方行。"""
+        import agent.flow.demon_pillar as dp
+
+        items = [
+            ("编制需符合要求", (634, 224, 130, 25)),
+            ("马亚尔·永恒追忆战", (778, 139, 185, 20)),  # 5（整行 OCR 漏后缀）
+            ("马亚尔·永恒追忆战", (779, 325, 188, 22)),  # ε（整行 OCR 漏后缀）
+            ("马亚尔·永恒追忆战δ", (779, 514, 190, 19)),  # δ
+        ]
+        suffix = {
+            "new_panel": {139: "追忆战V", 325: "忆战E", 514: "忆战δ"},
+        }
+        clicks: list[tuple[int, int]] = []
+        sel = dp.SelectDemonQuest(
+            lambda: "new_panel",
+            lambda x, y: clicks.append((x, y)) or True,
+            self._new_list_ocr({"new_panel": items}, suffix),
+            sleep=lambda _s: None,
+        )
+        result = sel.run()
+        self.assertTrue(result.ok, result.reason)
+        self.assertEqual(result.row_box, (779, 514, 190, 19))
+        self.assertEqual(clicks, [dp.row_click_point((779, 514, 190, 19))])
+        self.assertTrue(any("δ" in line for line in result.trace))
+
+    def test_selects_delta_after_epsilon_when_delta_suffix_missing(self):
+        """δ 后缀本身没读出来时，可用 ε 的下一行推断 δ。"""
+        import agent.flow.demon_pillar as dp
+
+        items = [
+            ("马亚尔·永恒追忆战", (778, 139, 185, 20)),
+            ("马亚尔·永恒追忆战", (779, 325, 188, 22)),
+            ("马亚尔·永恒追忆战", (779, 514, 190, 19)),
+        ]
+        suffix = {"new_panel": {139: "追忆战V", 325: "忆战E", 514: ""}}
+        clicks: list[tuple[int, int]] = []
+        sel = dp.SelectDemonQuest(
+            lambda: "new_panel",
+            lambda x, y: clicks.append((x, y)) or True,
+            self._new_list_ocr({"new_panel": items}, suffix),
+            sleep=lambda _s: None,
+        )
+        result = sel.run()
+        self.assertTrue(result.ok, result.reason)
+        self.assertEqual(result.row_box, (779, 514, 190, 19))
+        self.assertIn("ε 的下一行", " ".join(result.trace))
+
+    def test_scrolls_up_when_only_gamma_beta_visible(self):
+        """列表停在下方只看到 γ/β 时，向上滚动找到 δ 再点击。"""
+        import agent.flow.demon_pillar as dp
+
+        frames = {
+            "scrolled": [
+                ("马亚尔·永恒追忆战γ", (779, 139, 188, 20)),
+                ("马亚尔·永恒追忆战β", (779, 325, 188, 20)),
+            ],
+            "top": [
+                ("马亚尔·永恒追忆战", (778, 139, 185, 20)),
+                ("马亚尔·永恒追忆战", (779, 325, 188, 22)),
+                ("马亚尔·永恒追忆战δ", (779, 514, 190, 19)),
+            ],
+        }
+        suffix = {
+            "scrolled": {139: "追忆战Γ", 325: "追忆战Β"},
+            "top": {139: "追忆战V", 325: "忆战E", 514: "忆战δ"},
+        }
+        state = {"frame": "scrolled"}
+        swipes: list[tuple] = []
+        clicks: list[tuple[int, int]] = []
+
+        def swipe(x1, y1, x2, y2, duration=400):
+            swipes.append((x1, y1, x2, y2, duration))
+            state["frame"] = "top"
+            return True
+
+        sel = dp.SelectDemonQuest(
+            lambda: state["frame"],
+            lambda x, y: clicks.append((x, y)) or True,
+            self._new_list_ocr(frames, suffix),
+            sleep=lambda _s: None,
+            swipe=swipe,
+        )
+        result = sel.run()
+        self.assertTrue(result.ok, result.reason)
+        self.assertEqual(swipes, [dp.PANEL_SCROLL_UP])
+        self.assertEqual(result.row_box, (779, 514, 190, 19))
+
+    def test_ambiguous_visible_rows_fails_closed_without_click(self):
+        """只看得到非 δ 行且推不出 δ 时，拒绝点选其它难度。"""
+        import agent.flow.demon_pillar as dp
+
+        items = [("马亚尔·永恒追忆战β", (779, 139, 188, 20))]
+        suffix = {"only_beta": {139: "追忆战Β"}}
+        clicks: list[tuple[int, int]] = []
+        sel = dp.SelectDemonQuest(
+            lambda: "only_beta",
+            lambda x, y: clicks.append((x, y)) or True,
+            self._new_list_ocr({"only_beta": items}, suffix),
+            sleep=lambda _s: None,
+        )
+        result = sel.run()
+        self.assertFalse(result.ok)
+        self.assertEqual(clicks, [])
+        self.assertIn("无法确定 δ", result.reason)
+
+    def test_polls_rows_after_refill_to_wait_recover_dialog_close(self):
+        """补体力后前几帧仍停在行动力回复页（无行）时要等待，不能立刻判失败。"""
+        import agent.flow.demon_pillar as dp
+
+        items = [
+            ("马亚尔·永恒追忆战", (778, 139, 185, 20)),
+            ("马亚尔·永恒追忆战", (779, 325, 188, 22)),
+            ("马亚尔·永恒追忆战δ", (779, 514, 190, 19)),
+        ]
+        suffix = {"top": {139: "追忆战V", 325: "忆战E", 514: "忆战δ"}}
+        state = {"refilled": False, "empty_frames": 2}
+
+        def screencap():
+            if not state["refilled"]:
+                return "low_ap"
+            if state["empty_frames"] > 0:
+                state["empty_frames"] -= 1
+                return "recovering"
+            return "top"
+
+        def ocr(frame, roi):
+            if frame == "low_ap":
+                if roi == dp.ROI_QUEST_PANEL:
+                    return [("马亚尔·永恒追忆战", (778, 131, 187, 22))]
+                if roi == dp.ROI_AP_READOUT:
+                    return [("行动力 28/140", (179, 660, 130, 26))]
+                return []
+            if frame == "recovering":
+                return []
+            if roi == dp.ROI_AP_READOUT:
+                return [("行动力168/140", (179, 660, 130, 26))]
+            return self._new_list_ocr({"top": items}, suffix)("top", roi)
+
+        clicks: list[tuple[int, int]] = []
+
+        def refill(required):
+            state["refilled"] = True
+            return True
+
+        sel = dp.SelectDemonQuest(
+            screencap,
+            lambda x, y: clicks.append((x, y)) or True,
+            ocr,
+            sleep=lambda _s: None,
+            refill=refill,
+        )
+        result = sel.run()
+        self.assertTrue(result.ok, result.reason)
+        self.assertEqual(result.row_box, (779, 514, 190, 19))
+        self.assertEqual(clicks, [dp.row_click_point((779, 514, 190, 19))])
 
     def test_low_ap_fails_without_click(self):
         import agent.flow.demon_pillar as dp
@@ -533,6 +726,44 @@ class TestDemonPillarFixtures(unittest.TestCase):
         for frame in (end, bond, exp):
             self.assertTrue(es.is_new_result_stage(ocr, frame))
         self.assertFalse(es.is_new_result_stage(ocr, loot))
+
+    def test_bond_levelup_screen_is_clicked_through(self):
+        from agent.battle import end_screens as es
+        from agent.battle.perception import BattlePhase, perceive_phase
+        from agent.flow.return_home import ReturnHome
+
+        loot = self._frame("10_loot.jpg")
+        home = self._frame("01_home.jpg")
+        title_boxes = {
+            id(loot): {
+                es.BOND_LEVELUP_TITLE_ROI: [("牵绊等级提升", (488, 76, 754, 159))],
+                es.BOND_LEVELUP_PROMPT_ROI: [("清点击游戏界面", (500, 624, 274, 45))],
+            }
+        }
+
+        def ocr(frame, roi):
+            return title_boxes.get(id(frame), {}).get(tuple(roi), [])
+
+        self.assertTrue(es.has_bond_levelup(ocr, loot))
+        self.assertTrue(es.is_new_result_stage(ocr, loot))
+        self.assertTrue(hasattr(es, "BOND_LEVELUP_PROMPT_ROI"))
+        self.assertEqual(perceive_phase(loot, self.lib, ocr).phase, BattlePhase.RESULT)
+
+        state = {"i": 0}
+        clicks: list[tuple[int, int]] = []
+
+        def grab():
+            return loot if state["i"] == 0 else home
+
+        def click(x, y):
+            clicks.append((x, y))
+            state["i"] += 1
+            return True
+
+        rh = ReturnHome(grab, click, self.lib, sleep=lambda _s: None, ocr=ocr)
+        result = rh.run()
+        self.assertTrue(result.ok, f"{result.reason} / {result.trace}")
+        self.assertEqual(clicks, [(640, 400)])
 
     def test_perceive_phase_uses_ocr_for_2_0_result(self):
         from agent.battle import end_screens as es
