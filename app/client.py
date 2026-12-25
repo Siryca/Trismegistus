@@ -432,11 +432,13 @@ class AutomationRunner:
             )
         return True, ""
 
-    def run(self, task_entry: str) -> tuple[bool, str]:
+    def run(self, task_entry: str, *, continuous_next: bool = False) -> tuple[bool, str]:
         """执行一个 pipeline 任务；同一个 runner 可连续调用多次。
 
-        `prepare()` 失败或用户已停止时不会 post_task。任务失败不会销毁
-        Tasker，队列里的下一个任务仍可继续（是否继续由调用方决定）。
+        `continuous_next=True` 表示本轮之后还有同一魔神柱任务的下一轮：战斗胜利后
+        收尾器会在连续出击弹窗选「连续出击」并停在助战选择页，下一轮入口由
+        `demon_run_entry` 直接接管。`prepare()` 失败或用户已停止时不会 post_task；
+        任务失败不会销毁 Tasker，队列里的下一个任务仍可继续（是否继续由调用方决定）。
         """
         if self._stop.is_set():
             return False, "已停止"
@@ -449,8 +451,10 @@ class AutomationRunner:
 
         from agent.custom import context as battle_ctx  # noqa: PLC0415
 
-        # 每场任务清一次从者映射，避免上一场的编队状态串到下一场。
-        battle_ctx.clear_servant_map()
+        # 连续作战的下一轮要沿用上一场编队映射；普通新一轮才清空从者映射。
+        if not battle_ctx.has_continuous_ready():
+            battle_ctx.clear_servant_map()
+        battle_ctx.set_continuous_next(bool(continuous_next))
         # 上一次的停止信息不能留到下一场，否则「继续」按钮会误判。
         battle_ctx.clear_stop_info()
         # 页面回退（page_gate）计数与失败标记按任务清零。

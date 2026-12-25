@@ -194,23 +194,28 @@ class BattleRuntime:
 
         self._event_sink(BattleEvent(type=type_, value=value, turn=turn))
 
-    def _do_return_home(self, turn: int) -> None:
+    def _do_return_home(self, turn: int) -> bool:
         """战斗结束后把界面送回主界面（闭环）。
 
         没有传收尾器就什么都不做——保持旧行为（pipeline 侧接管收尾）。
         收尾失败也不影响战斗结果：战斗已经打完，收尾只是把界面还原。
+        返回 True 表示收尾器选择了「连续出击」并停在下一轮助战选择页。
         """
         if self._return_home is None:
-            return
+            return False
         try:
             result = self._return_home.run()  # type: ignore[attr-defined]
         except Exception as exc:  # noqa: BLE001 - 收尾失败不该影响战斗结果
             self._emit("return_home_error", str(exc), turn)
-            return
+            return False
         ok = bool(getattr(result, "ok", False))
+        continued = bool(getattr(result, "continued", False))
         self._emit("return_home", ok, turn)
+        if continued:
+            self._emit("return_home_continue", True, turn)
         for line in getattr(result, "trace", []) or []:
             self._emit("return_home_step", line, turn)
+        return continued
 
     def _finish(self, outcome: BattleOutcome, started: float) -> BattleOutcome:
         import time  # noqa: PLC0415
@@ -296,12 +301,18 @@ class BattleRuntime:
                 stall_steps = 0
 
             if state.phase == BattlePhase.RESULT:
-                self._do_return_home(turn)
+                continued = self._do_return_home(turn)
+                note = "进入结算页" + (
+                    ""
+                    if self._return_home is None
+                    else (
+                        "，已选择连续出击（等待下一轮助战选择）"
+                        if continued
+                        else "，已收尾回主界面"
+                    )
+                )
                 return self._finish(
-                    BattleOutcome(
-                        BattleResult.RESULT, turn,
-                        "进入结算页" + ("" if self._return_home is None else "，已收尾回主界面"),
-                    ),
+                    BattleOutcome(BattleResult.RESULT, turn, note),
                     started,
                 )
             if state.phase == BattlePhase.DEFEAT:

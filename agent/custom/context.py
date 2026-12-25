@@ -54,6 +54,15 @@ _battle_script: str = ""
 #: Runner.stop() 同时置位这里，长循环、可中断等待和控制器适配器都会检查它，
 #: 保证点「停止」后不再继续点击/滑动（2026-12-25 实机问题）。
 _stop_requested = threading.Event()
+#: 当前这一轮之后还有同一任务的下一轮（运行次数 > 1 的魔神柱战）：战斗胜利后
+#: ReturnHome 在「是否连续进行同一关卡？」弹窗里选择「连续出击」而不是关闭。
+_continuous_next = False
+#: 上一轮已经点了「连续出击」并停在助战选择页；下一轮入口动作消费它并直接走
+#: 助战选择（跳过归位 / 进本 / 选关），同时重新登记任务级助战与固定打法。
+_continuous_ready = False
+#: 当前这一轮的助战选择属于连续作战：点完从者名后可能不再回编队确认页而是直接
+#: 加载进战斗；select_support 据此兼容两种落地页（选完即消耗）。
+_continuous_support = False
 
 
 def _chaldea_dir() -> Path | None:
@@ -325,6 +334,58 @@ def stop_requested(context=None) -> bool:
         return bool(getattr(tasker, "stopping", False))
     except Exception:  # noqa: BLE001 - 取停止状态失败按未停止处理
         return False
+
+
+def set_continuous_next(value: bool) -> None:
+    """设置当前这轮之后是否还有同一任务的下一轮（供战斗收尾决定是否连续出击）。"""
+    global _continuous_next
+    _continuous_next = bool(value)
+
+
+def continuous_next_available() -> bool:
+    """当前这轮之后是否还有同一任务的下一次运行。"""
+    return _continuous_next
+
+
+def set_continuous_ready(value: bool = True) -> None:
+    """标记上一轮已选择「连续出击」并停在助战选择页。"""
+    global _continuous_ready
+    _continuous_ready = bool(value)
+
+
+def has_continuous_ready() -> bool:
+    """是否存在待续的连续作战状态（不消费）。"""
+    return _continuous_ready
+
+
+def take_continuous_ready() -> bool:
+    """消费连续作战待续标记；返回是否处于待续状态。"""
+    global _continuous_ready
+    out = _continuous_ready
+    _continuous_ready = False
+    return out
+
+
+def set_continuous_support(value: bool = True) -> None:
+    """标记本轮助战选择为连续作战场景（选完可能直接进入战斗加载）。"""
+    global _continuous_support
+    _continuous_support = bool(value)
+
+
+def take_continuous_support() -> bool:
+    """消费连续作战助战场景标记（select_support 入口调用一次）。"""
+    global _continuous_support
+    out = _continuous_support
+    _continuous_support = False
+    return out
+
+
+def clear_continuous_state() -> None:
+    """任务队列开始时清掉连续作战状态，避免上一队列/异常退出残留。"""
+    global _continuous_next, _continuous_ready, _continuous_support
+    _continuous_next = False
+    _continuous_ready = False
+    _continuous_support = False
 
 
 # ---- 页面校验门（page_gate）的进程级状态 ----

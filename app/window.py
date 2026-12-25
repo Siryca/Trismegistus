@@ -346,6 +346,12 @@ class TaskWorker(QThread):
             self.finished_ok.emit(False, "任务队列为空")
             return
         try:
+            from agent.custom import context as battle_ctx  # noqa: PLC0415
+
+            battle_ctx.clear_continuous_state()
+        except Exception:  # noqa: BLE001 - 状态清理失败不阻断任务
+            pass
+        try:
             runner = AutomationRunner(
                 self._device,
                 region=self._region,
@@ -378,7 +384,15 @@ class TaskWorker(QThread):
                     self.task_finished.emit(index, False, skip_msg)
                     failures.append(f"{label}：{skip_msg}")
                     continue
-                ok, message = runner.run(entry)
+                # 魔神柱战运行次数 > 1 时，若后面还有同一任务的轮次，非最终轮胜利后
+                # 自动选择连续出击；最后一轮与其它任务走普通收尾回主界面。
+                remaining_same = sum(
+                    1 for _label, next_entry in self._tasks[index:] if next_entry == entry
+                )
+                continuous_next = bool(
+                    entry == DEMON_TASK_ENTRY and remaining_same > 0
+                )
+                ok, message = runner.run(entry, continuous_next=continuous_next)
                 completed += 1
                 self.task_finished.emit(index, ok, message)
                 if not ok:
@@ -1390,8 +1404,8 @@ class TaskPage(QWidget):
 
         hint = QLabel(
             "仅用于「魔神柱战」任务；修改后自动保存。每轮打一次终章 2.0"
-            "「马亚尔·永恒 追忆战 δ」，使用固定两回合打法脚本，"
-            "不自动吃果实。"
+            "「马亚尔·永恒 追忆战 δ」，使用固定两回合打法脚本；AP 不足时"
+            "自动吃指定果实，运行次数 > 1 时胜利后自动选择连续作战。"
         )
         hint.setWordWrap(True)
         hint.setObjectName("muted")
@@ -1405,6 +1419,12 @@ class TaskPage(QWidget):
         self._demon_runs.setSuffix(" 次")
         self._demon_runs.valueChanged.connect(self._on_demon_changed)
         form.addRow("运行次数", self._demon_runs)
+
+        self._demon_fruit = QComboBox()
+        for fruit in FRUIT_CHOICES:
+            self._demon_fruit.addItem(fruit, fruit)
+        self._demon_fruit.currentIndexChanged.connect(self._on_demon_changed)
+        form.addRow("AP 不足吃", self._demon_fruit)
         layout.addLayout(form)
 
         self._demon_status = QLabel("")
@@ -1420,17 +1440,25 @@ class TaskPage(QWidget):
         """从 config/demon_pillar.json 回填魔神柱战右侧栏控件（屏蔽信号）。"""
         cfg = self._demon_store.load()
         self._demon_runs.blockSignals(True)
+        self._demon_fruit.blockSignals(True)
         try:
             self._demon_runs.setValue(cfg.runs)
+            idx = self._demon_fruit.findData(cfg.fruit)
+            if idx >= 0:
+                self._demon_fruit.setCurrentIndex(idx)
         finally:
             self._demon_runs.blockSignals(False)
+            self._demon_fruit.blockSignals(False)
         self._demon_status.setText(f"当前：{cfg.describe()}")
 
     def _on_demon_changed(self, *_args) -> None:
-        """运行次数变化：自动保存 config/demon_pillar.json 并刷新预览行。"""
+        """运行次数/果实变化：自动保存 config/demon_pillar.json 并刷新预览行。"""
         if not hasattr(self, "_demon_box") or self._demon_box.isHidden():
             return
-        cfg = self._demon_store.set(DemonPillarConfig(runs=int(self._demon_runs.value())))
+        fruit = self._demon_fruit.currentData() or self._demon_fruit.currentText()
+        cfg = self._demon_store.set(
+            DemonPillarConfig(runs=int(self._demon_runs.value()), fruit=str(fruit))
+        )
         self._demon_status.setText(f"已保存（仅魔神柱战）：{cfg.describe()}")
 
     def demon_runs(self) -> int:

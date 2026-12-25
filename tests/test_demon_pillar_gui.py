@@ -72,6 +72,7 @@ class TestDemonPillarPanel(unittest.TestCase):
             self.assertEqual(page._demon_runs.maximum(), 99)
             self.assertEqual(page._demon_runs.value(), 1)
             self.assertEqual(page.demon_runs(), 1)
+            self.assertEqual(page._demon_fruit.currentData(), "黄金果实")
             self.assertIsNone(page._demon_support_fields.servant.currentData())
             self.assertIsNone(page._demon_support_fields.ce.currentData())
             self.assertEqual(page._demon_support_fields.friend.text(), "")
@@ -92,16 +93,22 @@ class TestDemonPillarPanel(unittest.TestCase):
             page = self._page(tmp)
             self._select(page, 1)
             page._demon_runs.setValue(7)
+            idx = page._demon_fruit.findData("白银果实")
+            self.assertGreaterEqual(idx, 0)
+            page._demon_fruit.setCurrentIndex(idx)
             self.assertEqual(page.demon_runs(), 7)
             saved = DemonPillarConfigStore(Path(tmp) / "demon_pillar.json").load()
             self.assertEqual(saved.runs, 7)
+            self.assertEqual(saved.fruit, "白银果实")
             self.assertIn("7 次", page._demon_status.text())
+            self.assertIn("白银果实", page._demon_status.text())
 
-            # 重新打开任务页：回填 7
+            # 重新打开任务页：回填 7 与白银果实
             page2 = self._page(tmp)
             self._select(page2, 1)
             self.assertEqual(page2._demon_runs.value(), 7)
             self.assertEqual(page2.demon_runs(), 7)
+            self.assertEqual(page2._demon_fruit.currentData(), "白银果实")
 
             # 超出范围由 QSpinBox 夹到 1~99
             page2._demon_runs.setValue(100)

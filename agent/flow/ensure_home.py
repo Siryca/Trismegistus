@@ -47,6 +47,14 @@ ROI_TITLE = (480, 555, 320, 100)
 TPL_TITLE_2_0 = "login/点击屏幕_2.0.png"
 ROI_TITLE_2_0 = (560, 510, 160, 70)
 
+#: 章节 / Ordeal Call 地球地图左上角「⌂ 管理室」按钮（两个视觉变体）。
+#: 这两个地图没有「返回」按钮，旧归位在这里只会空转认不出；点管理室会经
+#: 加载页回终端主界面（2026-12-25 实机）。
+TPL_MYROOM = "btn_myroom_zh.png"
+TPL_MYROOM_OC = "btn_myroom_oc_zh.png"
+ROI_MYROOM = (0, 0, 280, 110)
+MYROOM_MIN_SCORE = 0.92
+
 #: 标题页备用锚点：左下「清除缓存」按钮（永久 UI，不随剧情/背景变化）
 TPL_CLEAR_CACHE = "login/清除缓存.png"
 ROI_CLEAR_CACHE = (0, 540, 240, 90)
@@ -256,6 +264,18 @@ class EnsureHome:
         daily_close = self._hit(frame, TPL_DAILY_CLOSE, ROI_DAILY_CLOSE)
         if daily_close.matched:
             return "daily_close", daily_close.center
+        # 章节 / Ordeal Call 地球地图：左上角是「管理室」而不是「返回」。
+        for tpl in (TPL_MYROOM, TPL_MYROOM_OC):
+            try:
+                myroom = self._hit(frame, tpl, ROI_MYROOM)
+            except Exception:  # noqa: BLE001 - 模板异常按未命中处理
+                myroom = None
+            if (
+                myroom is not None
+                and myroom.matched
+                and float(getattr(myroom, "score", 1.0)) >= MYROOM_MIN_SCORE
+            ):
+                return "myroom", myroom.center
         back_zh = self._hit(frame, TPL_BACK_ZH, ROI_BACK)
         if back_zh.matched:
             return "back_zh", back_zh.center

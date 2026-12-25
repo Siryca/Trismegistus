@@ -260,7 +260,7 @@ class TestTaskWorkerQueue(unittest.TestCase):
                 calls.append("prepare")
                 return True, "ok"
 
-            def run(self, entry):
+            def run(self, entry, **kwargs):
                 calls.append(entry)
                 return entry != "B", ("ok" if entry != "B" else "bad")
 
@@ -305,7 +305,7 @@ class TestTaskWorkerQueue(unittest.TestCase):
                 calls.append("prepare")
                 return True, "ok"
 
-            def run(self, entry):
+            def run(self, entry, **kwargs):
                 calls.append(entry)
                 if entry == "A":
                     self.last_stop = {
@@ -354,7 +354,7 @@ class TestTaskWorkerQueue(unittest.TestCase):
             def prepare(self):
                 raise AssertionError("停止后不应加载资源")
 
-            def run(self, entry):
+            def run(self, entry, **kwargs):
                 raise AssertionError("停止后不应执行任务")
 
             def stop(self):
@@ -385,7 +385,7 @@ class TestTaskWorkerQueue(unittest.TestCase):
             def prepare(self):
                 return True, "ok"
 
-            def run(self, entry):
+            def run(self, entry, **kwargs):
                 calls.append(entry)
                 return entry != "每日", ("成功" if entry != "每日" else "失败")
 
@@ -416,6 +416,46 @@ class TestTaskWorkerQueue(unittest.TestCase):
         self.assertTrue(finished[2][2].startswith("跳过"))
         self.assertFalse(final[0][0])
         self.assertIn("失败 3 个", final[0][1])
+
+    def test_demon_runs_pass_continuous_next_flag(self):
+        """魔神柱运行次数 > 1：只有非最终轮 continuous_next=True（胜利后选连续出击）。"""
+        from unittest.mock import patch
+
+        import app.window as window
+        from agent.flow.demon_pillar_config import TASK_ENTRY as DEMON
+
+        seen: list[tuple[str, bool | None]] = []
+
+        class FakeRunner:
+            def __init__(self, device, region="cn", on_node=None):
+                self.stopping = False
+
+            def prepare(self):
+                return True, "ok"
+
+            def run(self, entry, **kwargs):
+                seen.append((entry, kwargs.get("continuous_next")))
+                return True, "成功"
+
+            def stop(self):
+                pass
+
+        with patch.object(window, "AutomationRunner", FakeRunner):
+            worker = window.TaskWorker(
+                None,
+                [
+                    ("魔神柱战（第 1/3 次）", DEMON),
+                    ("魔神柱战（第 2/3 次）", DEMON),
+                    ("魔神柱战（第 3/3 次）", DEMON),
+                ],
+                "cn",
+            )
+            worker.run()
+
+        self.assertEqual(
+            seen,
+            [(DEMON, True), (DEMON, True), (DEMON, False)],
+        )
 
     def test_expand_task_queue_repeats_daily_runs_only(self):
         from agent.flow.daily_config import TASK_ENTRY

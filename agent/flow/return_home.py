@@ -42,6 +42,7 @@ FGO 战斗结束不是一屏，而是连续 4 段，每段要点的地方不一�
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Protocol
@@ -81,6 +82,28 @@ TPL_BACK = "back.png"
 TPL_BACK_ZH = "back_zh.png"
 ROI_BACK = (40, 0, 140, 80)
 
+#: 章节 / Ordeal Call 地球地图左上角的「⌂ 管理室」按钮（两个视觉变体）。
+#: 胜利后从 Lostbelt 地图退回 Ordeal Call 地球地图时左上角没有「返回」，
+#: back_zh 只有 0.557；点「管理室」会经加载页回到终端主界面（2026-12-25 实机）。
+TPL_MYROOM = "btn_myroom_zh.png"
+TPL_MYROOM_OC = "btn_myroom_oc_zh.png"
+ROI_MYROOM = (0, 0, 280, 110)
+MYROOM_MIN_SCORE = 0.92
+
+#: 助战选择页右上角固定标记（连续出击后游戏会先进入这一页）。
+TPL_SUPPORT_MARKER = "助战选择界面标记.png"
+ROI_SUPPORT_MARKER = (980, 0, 320, 75)
+
+#: 连续出击确认弹窗里「行动力 现在：X/Y」的 OCR 区域（1280×720）。
+#: 实测 OCR 能整段读出 `行动力现在：126/139`；用于判断下一轮 AP 是否够用，
+#: 不够就先关闭弹窗回主界面，再由下一轮正常选关流程自动吃果实。
+REPEAT_AP_ROI = (460, 270, 380, 120)
+
+#: 战斗内正在加载 / 已进入战斗的主画面标记：连续作战选完助战后若直接开战，
+#: 用它判断已经离开助战页而不是卡在异常画面。
+TPL_BATTLE_SCREEN = "battle/scene_main_battle.png"
+ROI_BATTLE_SCREEN = (1000, 470, 260, 120)
+
 #: 「战斗结果」大标题。只在结算的前两段命中，第三段（战利品面板）掉到 0.10。
 TPL_RESULT = "battle/scene_result.png"
 
@@ -116,6 +139,8 @@ class ReturnHomeResult:
     steps: int
     reason: str = ""
     trace: list[str] = field(default_factory=list)
+    #: True = 已选择「连续出击」并停在下一轮助战选择页（不回主界面）。
+    continued: bool = False
 
 
 class ReturnHome:
@@ -148,6 +173,12 @@ class ReturnHome:
         step_wait_s: float = 1.6,
         friend_request: str = DEFAULT_FRIEND_REQUEST,
         ocr: Any = None,
+        continue_battles: bool = False,
+        continue_ap_cost: int = 40,
+        on_continue: Callable[[], None] | None = None,
+        support_wait_attempts: int = 60,
+        support_wait_s: float = 0.5,
+        stop_probe: Callable[[], bool] | None = None,
     ) -> None:
         self._screencap = screencap
         self._click = click
@@ -162,6 +193,15 @@ class ReturnHome:
         # 终章 2.0 新结算画面的 OCR 识别器（MaaFWOcr 或离线替身）。
         # 可不传（旧单测 / 旧结算依赖模板即可）；生产由 auto_battle 注入。
         self._ocr = ocr
+        # 连续作战：本轮之后还有下一轮时，连击弹窗选「连续出击」；AP 不足则不选，
+        # 关闭弹窗回首页由下一轮正常选关流程自动吃果实。回调用于把「已就绪」写入
+        # 进程级上下文，供下一轮入口动作直接路由到助战选择。
+        self._continue_battles = bool(continue_battles)
+        self._continue_ap_cost = max(0, int(continue_ap_cost))
+        self._on_continue = on_continue
+        self._support_wait_attempts = max(1, int(support_wait_attempts))
+        self._support_wait_s = max(0.0, float(support_wait_s))
+        self._stop_probe = stop_probe
 
     # ---- 判别 ----
 
@@ -189,6 +229,18 @@ class ReturnHome:
                 return hit.center
         return None
 
+    def _myroom_button(self, frame) -> tuple[int, int] | None:
+        """章节 / Ordeal Call 地球地图左上角「管理室」按钮的中心。
+
+        胜利后逐层退出到 Ordeal Call 地球地图时，左上角不是「返回」而是
+        「管理室」（两个视觉变体）；点它经加载页回终端主界面。
+        """
+        for tpl in (TPL_MYROOM, TPL_MYROOM_OC):
+            hit = self._library.match(frame, tpl, roi=ROI_MYROOM)
+            if hit.matched and float(getattr(hit, "score", 1.0)) >= MYROOM_MIN_SCORE:
+                return hit.center
+        return None
+
     def _daily_close_button(self, frame) -> tuple[int, int] | None:
         """每日任务列表左上角「关闭」的位置。命中才返回，否则 None。"""
         hit = self._library.match(frame, TPL_DAILY_CLOSE, roi=ROI_DAILY_CLOSE)
@@ -211,6 +263,13 @@ class ReturnHome:
             return None
         return hit.center
 
+    def _repeat_button(self, frame) -> tuple[int, int] | None:
+        """连续出击弹窗里「连续出击」按钮中心；不在弹窗返回 None。"""
+        hit = self._library.match(frame, TPL_REPEAT_BTN, roi=ROI_REPEAT_BTN)
+        if not hit.matched:
+            return None
+        return hit.center
+
     def _repeat_dialog(self, frame) -> tuple[int, int] | None:
         """「是否连续进行同一关卡？」弹窗里「关闭」按钮的位置。
 
@@ -220,11 +279,65 @@ class ReturnHome:
         为什么不直接识别「关闭」：这两个字在关卡列表、主界面等多处都出现，
         实测判别力只有 0.808，达不到可用阈值；「连续出击」是 1.000 vs ≤0.706。
         """
-        hit = self._library.match(frame, TPL_REPEAT_BTN, roi=ROI_REPEAT_BTN)
-        if not hit.matched:
+        hit = self._repeat_button(frame)
+        if hit is None:
             return None
-        x, y = hit.center
+        x, y = hit
         return (x + REPEAT_TO_CLOSE_DX, y + REPEAT_TO_CLOSE_DY)
+
+    def _is_support_page(self, frame) -> bool:
+        """是否已到助战选择页（连续出击后的落地页）。"""
+        try:
+            hit = self._library.match(frame, TPL_SUPPORT_MARKER, roi=ROI_SUPPORT_MARKER)
+        except Exception:  # noqa: BLE001
+            return False
+        return bool(getattr(hit, "matched", False))
+
+    def _read_repeat_ap(self, frame) -> int | None:
+        """从连续出击弹窗 OCR 读「行动力 现在：X/Y」的当前值；读不到返回 None。"""
+        if self._ocr is None:
+            return None
+        try:
+            binder = getattr(self._ocr, "with_frame", None)
+            bound = binder(frame) if callable(binder) else self._ocr
+            fn = getattr(bound, "items", None)
+            if callable(fn):
+                items = fn(REPEAT_AP_ROI) or []
+            elif callable(bound):
+                items = bound(frame, REPEAT_AP_ROI) or []
+            else:
+                return None
+        except Exception:  # noqa: BLE001 - OCR 失败按读不到处理
+            return None
+        text = "".join(str(item[0]) for item in items if item)
+        match = re.search(r"行动力[^\d]{0,6}(?:现在)?[^\d]{0,4}(\d{1,3})\s*/\s*(\d{1,3})", text)
+        if not match:
+            match = re.search(r"(\d{1,3})\s*/\s*(\d{1,3})", text)
+        if not match:
+            return None
+        current, maximum = int(match.group(1)), int(match.group(2))
+        if maximum <= 0 or maximum > 300 or current > maximum * 2:
+            return None
+        return current
+
+    def _notify_continue(self) -> None:
+        """通知上层：连续作战已就绪（下一轮从助战选择页继续）。"""
+        if self._on_continue is not None:
+            try:
+                self._on_continue()
+            except Exception:  # noqa: BLE001 - 回调异常不影响收尾结果
+                pass
+
+    def _wait_support_page(self) -> bool:
+        """点「连续出击」后轮询等待助战选择页出现（加载可能数秒）。"""
+        for _ in range(self._support_wait_attempts):
+            if self._stop_probe is not None and self._stop_probe():
+                return False
+            self._sleep(self._support_wait_s)
+            frame = self._screencap()
+            if frame is not None and self._is_support_page(frame):
+                return True
+        return False
 
     # ---- 状态机 ----
 
@@ -238,6 +351,11 @@ class ReturnHome:
         """
         if self._is_main_ui(frame):
             return "done", None
+
+        # 连续作战已经点过「连续出击」，当前停在下一轮助战选择页：直接交给
+        # 下一轮流程继续（别再按「返回」把页面退掉）。
+        if self._continue_battles and self._is_support_page(frame):
+            return "support_page", None
 
         # 战后好友申请提示：必须先点掉，否则后面的结算页永远不会出现
         friend = self._friend_request_action(frame)
@@ -253,10 +371,23 @@ class ReturnHome:
         if self._in_result_screen(frame):
             return "tap_center", TAP_CENTER
 
-        # 连续出击确认弹窗：点「关闭」退出（收尾不连续刷）
-        close = self._repeat_dialog(frame)
-        if close is not None:
-            return "repeat_close", close
+        # 连续出击确认弹窗：最后一轮点「关闭」回主界面；还有下一轮则点「连续出击」。
+        repeat_button = self._repeat_button(frame)
+        if repeat_button is not None:
+            rx, ry = repeat_button
+            close_point = (rx + REPEAT_TO_CLOSE_DX, ry + REPEAT_TO_CLOSE_DY)
+            if not self._continue_battles:
+                return "repeat_close", close_point
+            ap = self._read_repeat_ap(frame)
+            if (
+                self._continue_ap_cost > 0
+                and ap is not None
+                and ap < self._continue_ap_cost
+            ):
+                # AP 不够连续作战：先关闭弹窗回首页，下一轮正常选关会按设置
+                # 自动吃果实补体力，避免在弹窗里点连续出击后卡在 AP 不足。
+                return "repeat_close_ap", close_point
+            return "repeat_continue", repeat_button
 
         # 战利品面板：点右下「下一步」
         btn = self._next_button(frame)
@@ -267,6 +398,11 @@ class ReturnHome:
         daily_close = self._daily_close_button(frame)
         if daily_close is not None:
             return "daily_close", daily_close
+
+        # 章节 / Ordeal Call 地球地图：左上角是「管理室」而不是「返回」
+        myroom = self._myroom_button(frame)
+        if myroom is not None:
+            return "myroom", myroom
 
         # 关卡列表等页面：点左上「戻る」逐层退出
         back = self._back_button(frame)
@@ -280,6 +416,8 @@ class ReturnHome:
         """执行收尾，直到回到主界面。"""
         trace: list[str] = []
         for step in range(1, self._max_steps + 1):
+            if self._stop_probe is not None and self._stop_probe():
+                return ReturnHomeResult(False, step, "收到停止信号，收尾中止", trace)
             frame = self._screencap()
             if frame is None:
                 return ReturnHomeResult(False, step, "截图失败（设备可能断开）", trace)
@@ -288,6 +426,12 @@ class ReturnHome:
             if action == "done":
                 trace.append(f"[{step}] 已在主界面，收工")
                 return ReturnHomeResult(True, step, "已回到主界面", trace)
+            if action == "support_page":
+                trace.append(f"[{step}] 已到助战选择页（连续作战就绪）")
+                self._notify_continue()
+                return ReturnHomeResult(
+                    True, step, "连续作战就绪：已到助战选择页", trace, continued=True
+                )
             if action == "unknown":
                 # 认不出就不点，等下一帧看看是不是加载中
                 trace.append(f"[{step}] 画面未识别，不点击")
@@ -297,6 +441,22 @@ class ReturnHome:
             assert point is not None
             self._click(*point)
             trace.append(f"[{step}] {action} @ {point}")
+            if action == "repeat_continue":
+                # 点「连续出击」后会经过加载进入助战选择页；等到页面出现再结束
+                # 本轮任务，下一轮入口动作才能直接接管。
+                if self._wait_support_page():
+                    trace.append(f"[{step}] 已进入助战选择页，等待下一轮继续")
+                    self._notify_continue()
+                    return ReturnHomeResult(
+                        True, step, "已选择连续出击，进入助战选择页", trace, continued=True
+                    )
+                trace.append(f"[{step}] 点击连续出击后暂未看到助战选择页，继续等待")
+                continue
+            if action == "repeat_close_ap":
+                trace.append(
+                    f"[{step}] 行动力不足（<{self._continue_ap_cost}），"
+                    "关闭连续出击弹窗回首页（下一轮自动吃果实补体力）"
+                )
             self._sleep(self._step_wait_s)
 
         return ReturnHomeResult(
@@ -314,11 +474,17 @@ def build_return_home(
     sleep: Callable[[float], None] | None = None,
     friend_request: str | None = None,
     ocr: Any = None,
+    continue_battles: bool = False,
+    continue_ap_cost: int = 40,
+    on_continue: Callable[[], None] | None = None,
+    stop_probe: Callable[[], bool] | None = None,
 ) -> ReturnHome:
     """构造收尾器。生产与工具共用同一套逻辑。
 
     ``friend_request`` 不传时读用户设置（``config/runtime.json``，默认拒绝）。
     ``ocr`` 传入 MaaFWOcr（或离线替身）后，可识别终章 2.0 新结算画面。
+    ``continue_battles=True`` 时非最终轮在连续出击弹窗点「连续出击」并停在
+    下一轮助战选择页；``on_continue`` 用于通知上层保存连续作战就绪状态。
     """
     if friend_request is None:
         from agent.infra.runtime_settings import RuntimeSettingsStore  # noqa: PLC0415
@@ -331,6 +497,10 @@ def build_return_home(
         sleep=sleep,
         friend_request=friend_request,
         ocr=ocr,
+        continue_battles=continue_battles,
+        continue_ap_cost=continue_ap_cost,
+        on_continue=on_continue,
+        stop_probe=stop_probe,
     )
 
 

@@ -127,6 +127,8 @@ def _run_task(task: str, region: str = "cn") -> int:
     # 页面回退（page_gate）的计数与失败标记按任务清零，避免上一次的残留影响本场
     battle_ctx.clear_page_recover()
     battle_ctx.clear_page_gate()
+    battle_ctx.clear_continuous_state()
+    battle_ctx.clear_stop_request()
     register_all(resource)
 
     tasker = Tasker()
@@ -135,6 +137,7 @@ def _run_task(task: str, region: str = "cn") -> int:
     # 都是一轮完整流程（归位 → 进本 → 选关/补体力 → 助战 → 战斗 → 收尾回主界面），
     # 任一轮失败即停止，不再继续后续轮次。其它任务 runs_for_entry 恒为 1。
     from agent.flow.daily_config import runs_for_entry  # noqa: PLC0415
+    from agent.flow.demon_pillar_config import TASK_ENTRY as DEMON_TASK_ENTRY  # noqa: PLC0415
 
     times = runs_for_entry(task)
     ok = True
@@ -142,6 +145,12 @@ def _run_task(task: str, region: str = "cn") -> int:
     for index in range(1, times + 1):
         if times > 1:
             print(f"任务 {task}: 第 {index}/{times} 次")
+        # 魔神柱运行次数 > 1：非最终轮胜利后自动连续出击，下一轮入口直接
+        # 从助战选择页继续；最后一轮走普通收尾回终端首页。
+        battle_ctx.set_continuous_next(
+            task == DEMON_TASK_ENTRY and index < times
+        )
+        battle_ctx.clear_stop_request()
         job = tasker.post_task(task).wait()
         ok = bool(getattr(job.status, "succeeded", False))
         if not ok:

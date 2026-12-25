@@ -31,7 +31,7 @@ from agent.infra.logging import get_logger
 log = get_logger("select_demon_quest")
 
 
-def _apply_task_support() -> None:
+def apply_demon_task_support() -> None:
     """把「魔神柱战 · 指定助战」写进进程级提示；留空则走全局助战设置。"""
     from agent.flow.task_support import TASK_DEMON_ENTRY, TaskSupportStore  # noqa: PLC0415
 
@@ -47,6 +47,10 @@ def _apply_task_support() -> None:
         log.info("魔神柱战未单独指定助战，使用全局助战选择")
 
 
+# 兼容旧私有名
+_apply_task_support = apply_demon_task_support
+
+
 class SelectDemonQuestAction(CustomAction):
     """MaaFW 胶水：OCR 右侧面板 → 取最上方目标行 → 点击进入助战选择。"""
 
@@ -56,7 +60,11 @@ class SelectDemonQuestAction(CustomAction):
 
         try:
             from agent.battle.demon_pillar_script import BATTLE_SCRIPT_DEMON_PILLAR  # noqa: PLC0415
-            from agent.flow.demon_pillar import build_select_demon_quest  # noqa: PLC0415
+            from agent.flow.demon_pillar import (  # noqa: PLC0415
+                TARGET_AP_COST,
+                build_select_demon_quest,
+            )
+            from agent.flow.demon_pillar_config import DemonPillarConfigStore  # noqa: PLC0415
             from agent.vision.ocr import MaaFWOcr  # noqa: PLC0415
 
             # 清掉上一次任务残留的「指定助战」提示与战斗脚本（只有本次选关
@@ -64,22 +72,53 @@ class SelectDemonQuestAction(CustomAction):
             context.clear_task_support_candidates()
             context.clear_battle_script()
 
+            cfg = DemonPillarConfigStore().load()
+            log.info("魔神柱战设置：%s", cfg.describe())
+
             screencap, click = context.controller_adapters(context_)
             ocr = MaaFWOcr(context_)
 
             def read_ocr(frame, roi):
                 return ocr.with_frame(frame).items(roi)
 
-            selector = build_select_demon_quest(screencap, click, read_ocr, sleep=time.sleep)
+            def refill_ap(required: int) -> bool:
+                """AP 不足时按魔神柱设置里的指定果实补体力（懒构建，普通情况不开销）。"""
+                from agent.flow.refill_ap import build_refill_ap  # noqa: PLC0415
+
+                refill = build_refill_ap(
+                    screencap,
+                    click,
+                    context.get_templates(),
+                    read_ocr,
+                    fruit=cfg.fruit,
+                    swipe=context.swipe_adapter(context_),
+                    sleep=time.sleep,
+                )
+                result = refill.refill(required)
+                for line in result.trace:
+                    log.info("魔神柱补体力 %s", line)
+                if result.ok:
+                    log.info("魔神柱补体力完成：%s", result.reason)
+                else:
+                    log.warning("魔神柱补体力失败：%s", result.reason)
+                return result.ok
+
+            selector = build_select_demon_quest(
+                screencap, click, read_ocr, sleep=time.sleep, refill=refill_ap
+            )
             result = selector.run()
             for line in result.trace:
                 log.info("魔神柱选关 %s", line)
             if result.ok:
                 # 任务级指定助战（留空 → 全局助战）与固定打法脚本都在选关成功
                 # 后才登记，保证紧接着的 select_support / auto_battle 能取到。
-                _apply_task_support()
+                apply_demon_task_support()
                 context.set_battle_script(BATTLE_SCRIPT_DEMON_PILLAR)
-                log.info("已选择魔神柱目标关卡 δ @ %s；固定打法脚本已登记", result.click_point)
+                log.info(
+                    "已选择魔神柱目标关卡 δ @ %s；固定打法脚本已登记（AP=%s）",
+                    result.click_point,
+                    TARGET_AP_COST,
+                )
                 return True
             log.warning("魔神柱选关失败：%s", result.reason)
             return False

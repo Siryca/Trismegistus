@@ -105,7 +105,21 @@ class AutoBattleAction(CustomAction):
                 event_sink=_log_event,
                 # 收尾：战斗结束后把界面送回主界面，让这次运行的起点和终点一致
                 # （见 agent/flow/return_home.py 与 ADR-014）。
-                return_home=build_return_home(screencap, click, library, sleep=time.sleep, ocr=ocr),
+                # 运行次数 > 1 的魔神柱战非最终轮：continue_battles=True 时在
+                # 连续出击弹窗点「连续出击」并停在下一轮助战选择页，同时回调
+                # 置位进程级 continuous_ready；AP 不足时收尾器自动关闭弹窗回首页，
+                # 由下一轮选关动作自动吃果实补体力。
+                return_home=build_return_home(
+                    screencap,
+                    click,
+                    library,
+                    sleep=time.sleep,
+                    ocr=ocr,
+                    continue_battles=context.continuous_next_available(),
+                    continue_ap_cost=40,
+                    on_continue=lambda: context.set_continuous_ready(True),
+                    stop_probe=lambda: context.stop_requested(context_),
+                ),
                 # 注意：这里**不要**注入画面静止等待（2026-11-10 实测否决）。
                 # 战斗画面背景一直在动，整帧相似度只有 0.9957~0.9972，永远达不到
                 # 「静止」阈值 → 每次点击都会等满 3s 超时，反而更慢。

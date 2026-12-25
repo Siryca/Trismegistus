@@ -345,7 +345,12 @@ class GotoDemonPillar:
 
 
 class SelectDemonQuest:
-    """在已打开的「马亚尔·永恒 追忆战」面板里点击最上方一行（δ）。"""
+    """在已打开的「马亚尔·永恒 追忆战」面板里点击最上方一行（δ）。
+
+    AP < 40 时通过注入的 ``refill(required) -> bool`` 回调吃果实补体力
+    （由 Custom Action 接到 ``RefillAp``，按魔神柱设置里的指定果实）；补完后
+    重新读面板与行动力，确认足够再点击，避免点进 AP 回复弹窗或误点。
+    """
 
     def __init__(
         self,
@@ -354,11 +359,13 @@ class SelectDemonQuest:
         ocr: OcrFn | None,
         *,
         sleep: Callable[[float], None] | None = None,
+        refill: Callable[[int], bool] | None = None,
     ) -> None:
         self._screencap = screencap
         self._click = click
         self._ocr = ocr
         self._sleep = sleep or (lambda _s: None)
+        self._refill = refill
 
     def run(self) -> DemonSelectResult:
         """OCR 右列表 → 取最上方「马亚尔·永恒 追忆战」行 → 点击行内空白处。"""
@@ -370,14 +377,45 @@ class SelectDemonQuest:
         rows = find_target_rows(items)
         if not rows:
             return DemonSelectResult(False, "面板里找不到「马亚尔·永恒 追忆战」关卡行", trace=trace)
-        # 行动力不足时不点击（避免打开 AP 回复弹窗）；读不到则按原流程继续。
+        # 行动力不足时先按指定果实补体力，再重读面板；读不到按原流程继续
+        # （调用方仍会在点关后由游戏自己校验 AP）。
         ap = parse_ap(_safe_items(self._ocr, frame, ROI_AP_READOUT))
         if ap is not None and ap < TARGET_AP_COST:
-            return DemonSelectResult(
-                False,
-                f"行动力不足：当前 AP={ap}，目标关卡需要 {TARGET_AP_COST}（本任务不自动吃果实）",
-                trace=trace,
-            )
+            if self._refill is None:
+                return DemonSelectResult(
+                    False,
+                    f"行动力不足：当前 AP={ap}，目标关卡需要 {TARGET_AP_COST}（未提供补体力）",
+                    trace=trace,
+                )
+            trace.append(f"行动力不足（{ap}<{TARGET_AP_COST}），尝试吃果实补体力")
+            try:
+                refilled = bool(self._refill(TARGET_AP_COST))
+            except Exception as exc:  # noqa: BLE001 - 补体力异常按失败处理
+                trace.append(f"补体力异常：{exc}")
+                refilled = False
+            if not refilled:
+                return DemonSelectResult(
+                    False,
+                    f"行动力不足（{ap}<{TARGET_AP_COST}）且补体力失败",
+                    trace=trace,
+                )
+            frame = self._screencap()
+            if frame is None:
+                return DemonSelectResult(False, "补体力后截图失败（设备可能断开）", trace=trace)
+            items = _safe_items(self._ocr, frame, ROI_QUEST_PANEL)
+            rows = find_target_rows(items)
+            if not rows:
+                return DemonSelectResult(
+                    False, "补体力后找不到「马亚尔·永恒 追忆战」关卡行", trace=trace
+                )
+            ap2 = parse_ap(_safe_items(self._ocr, frame, ROI_AP_READOUT))
+            trace.append(f"补体力后 AP={ap2 if ap2 is not None else '?'}")
+            if ap2 is not None and ap2 < TARGET_AP_COST:
+                return DemonSelectResult(
+                    False,
+                    f"补体力后行动力仍不足（{ap2}<{TARGET_AP_COST}）",
+                    trace=trace,
+                )
         box = rows[0]
         point = row_click_point(box)
         ok = self._click(*point)
@@ -407,9 +445,10 @@ def build_select_demon_quest(
     ocr: OcrFn | None,
     *,
     sleep: Callable[[float], None] | None = None,
+    refill: Callable[[int], bool] | None = None,
 ) -> SelectDemonQuest:
-    """构造选关器。"""
-    return SelectDemonQuest(screencap, click, ocr, sleep=sleep)
+    """构造选关器。``refill`` 为 AP 不足时的补体力回调（返回是否补成功）。"""
+    return SelectDemonQuest(screencap, click, ocr, sleep=sleep, refill=refill)
 
 
 __all__ = [

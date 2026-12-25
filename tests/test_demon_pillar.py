@@ -295,6 +295,46 @@ class TestSelectDemonQuest(unittest.TestCase):
         self.assertFalse(result.ok)
         self.assertEqual(clicks, [])
 
+    def test_low_ap_refills_then_selects(self):
+        """AP<40 时调用补体力回调，补完重读面板 AP 足够再点击关卡行。"""
+        import agent.flow.demon_pillar as dp
+
+        state = {"frame": "panel_low_ap"}
+        refill_calls: list[int] = []
+        clicks: list[tuple[int, int]] = []
+
+        def refill(required):
+            refill_calls.append(required)
+            state["frame"] = "panel_after"
+            return True
+
+        sel = dp.SelectDemonQuest(
+            lambda: state["frame"],
+            lambda x, y: clicks.append((x, y)) or True,
+            _fake_ocr,
+            sleep=lambda _s: None,
+            refill=refill,
+        )
+        result = sel.run()
+        self.assertTrue(result.ok, result.reason)
+        self.assertEqual(refill_calls, [dp.TARGET_AP_COST])
+        self.assertEqual(clicks, [(1040, 228)])
+        self.assertTrue(any("吃果实补体力" in line for line in result.trace))
+
+    def test_refill_failure_does_not_click(self):
+        import agent.flow.demon_pillar as dp
+
+        clicks: list[tuple[int, int]] = []
+        sel = dp.SelectDemonQuest(
+            lambda: "panel_low_ap", lambda x, y: clicks.append((x, y)) or True, _fake_ocr,
+            sleep=lambda _s: None,
+            refill=lambda required: False,
+        )
+        result = sel.run()
+        self.assertFalse(result.ok)
+        self.assertEqual(clicks, [])
+        self.assertIn("补体力失败", result.reason)
+
 
 class TestDemonPillarConfig(unittest.TestCase):
     def test_config_clamps_and_roundtrip(self):
@@ -303,15 +343,24 @@ class TestDemonPillarConfig(unittest.TestCase):
         self.assertEqual(DemonPillarConfig(runs=0).normalized().runs, 1)
         self.assertEqual(DemonPillarConfig(runs=100).normalized().runs, 99)
         self.assertEqual(DemonPillarConfig(runs="37").normalized().runs, 37)
+        self.assertEqual(DemonPillarConfig().fruit, "黄金果实")
+        self.assertEqual(DemonPillarConfig(fruit="不存在的果实").normalized().fruit, "黄金果实")
+        self.assertIn("AP 不足自动吃黄金果实", DemonPillarConfig().describe())
+        self.assertIn("AP 不足自动吃白银果实", DemonPillarConfig(fruit="白银果实").describe())
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "demon_pillar.json"
             store = DemonPillarConfigStore(path)
             self.assertEqual(store.load().runs, 1)
-            saved = store.set(DemonPillarConfig(runs=7))
+            self.assertEqual(store.load().fruit, "黄金果实")
+            saved = store.set(DemonPillarConfig(runs=7, fruit="赤铜果实"))
             self.assertEqual(saved.runs, 7)
-            self.assertEqual(store.load().runs, 7)
+            self.assertEqual(saved.fruit, "赤铜果实")
+            loaded = store.load()
+            self.assertEqual(loaded.runs, 7)
+            self.assertEqual(loaded.fruit, "赤铜果实")
             path.write_text("{broken", encoding="utf-8")
             self.assertEqual(store.load().runs, 1, "损坏配置回落默认 1 次")
+            self.assertEqual(store.load().fruit, "黄金果实", "损坏配置回落默认黄金果实")
 
     def test_runs_for_entry_dispatches_demon_task(self):
         from agent.flow.daily_config import TASK_ENTRY as DAILY_ENTRY, runs_for_entry
@@ -363,7 +412,12 @@ class TestDemonPillarWiring(unittest.TestCase):
         nodes = json.loads(
             (IMAGE_ROOT / "base" / "pipeline" / "80_demon_pillar.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(nodes["魔神柱-调度"]["next"], ["魔神柱-归位"])
+        self.assertEqual(nodes["魔神柱-调度"]["next"], ["魔神柱-续战入口"])
+        self.assertEqual(
+            nodes["魔神柱-续战入口"]["action"]["param"]["custom_action"],
+            "demon_run_entry",
+        )
+        self.assertEqual(nodes["魔神柱-续战入口"]["next"], ["魔神柱-归位"])
         self.assertEqual(nodes["魔神柱-归位"]["action"]["param"]["custom_action"], "ensure_home")
         self.assertEqual(nodes["魔神柱-进入副本"]["action"]["param"]["custom_action"], "goto_demon_pillar")
         self.assertEqual(nodes["魔神柱-选关卡"]["action"]["param"]["custom_action"], "select_demon_quest")

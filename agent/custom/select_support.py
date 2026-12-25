@@ -110,6 +110,20 @@ def _is_strict_candidate(cand) -> bool:
     )
 
 
+def _is_battle_screen(library, frame) -> bool:
+    """连续作战选完助战后可能直接进入加载/战斗画面：用战斗主画面标记判定。"""
+    try:
+        hit = library.match(
+            frame,
+            "battle/scene_main_battle.png",
+            roi=(1000, 470, 260, 120),
+            threshold=0.98,
+        )
+    except Exception:  # noqa: BLE001 - 模板异常按未命中处理
+        return False
+    return bool(getattr(hit, "matched", False))
+
+
 def _same_frame(a, b) -> bool:
     """两帧是否几乎一样——用来判断助战列表有没有滚到底。
 
@@ -334,6 +348,9 @@ class SelectSupportAction(CustomAction):
             if stop_probe():
                 log.info("检测到停止请求，中断助战选择")
                 return False
+            continuous_mode = context.take_continuous_support()
+            if continuous_mode:
+                log.info("连续作战助战选择：选完将兼容直接进入战斗加载或回编队确认页")
             context.clear_support_hint()
             screencap, click = context.controller_adapters(context_)
             library = context.get_templates()
@@ -640,18 +657,73 @@ class SelectSupportAction(CustomAction):
                 if stop_probe():
                     log.info("检测到停止请求，中断助战选择")
                     return False
-                still_support = library.match(after, "助战选择界面标记.png", roi=(980, 0, 320, 75))
-                if still_support.matched:
-                    log.info("仍在助战页，重试 %d/%d", turn + 1, _DEFAULT_MAX_TURNS)
-                    if not _wait(1.2, time.sleep, stop_probe):
-                        log.info("检测到停止请求，中断助战选择")
+                if continuous_mode:
+                    # 连续作战文案：「将在助战选择之后，使用前次关卡的编队，继续开始战斗」。
+                    # 点完从者名后可能直接加载进战斗（跳过编队确认页），也可能回编队页；
+                    # 最多等 45s（终章 2.0 战斗加载实测约 33s），期间每 0.5s 兼容检查。
+                    state = "unknown"
+                    landing = after
+                    for attempt in range(90):
+                        if stop_probe():
+                            log.info("检测到停止请求，中断助战选择")
+                            return False
+                        if landing is not None:
+                            still = library.match(
+                                landing, "助战选择界面标记.png", roi=(980, 0, 320, 75)
+                            )
+                            if still.matched:
+                                state = "support"
+                                break
+                            if is_formation_page(landing, library):
+                                state = "formation"
+                                break
+                            if _is_battle_screen(library, landing):
+                                state = "battle"
+                                break
+                        if attempt == 89:
+                            break
+                        if not _wait(0.5, time.sleep, stop_probe):
+                            log.info("检测到停止请求，中断助战选择")
+                            return False
+                        landing = screencap()
+                    if state == "support":
+                        log.info("仍在助战页，重试 %d/%d", turn + 1, _DEFAULT_MAX_TURNS)
+                        if not _wait(1.2, time.sleep, stop_probe):
+                            log.info("检测到停止请求，中断助战选择")
+                            return False
+                        continue
+                    if state == "battle":
+                        log.info("连续作战：选完助战直接进入战斗画面（跳过编队确认）")
+                        return True
+                    if state != "formation":
+                        log.warning(
+                            "连续作战：选完助战既未回编队页、也未在 45s 内进入战斗画面，"
+                            "放弃（不盲点）"
+                        )
                         return False
-                    continue
-                if not is_formation_page(after, library):
-                    log.warning("点完既不在助战页、也不在编队页，放弃（不盲点）")
-                    return False
+                    after = landing
+                else:
+                    still_support = library.match(after, "助战选择界面标记.png", roi=(980, 0, 320, 75))
+                    if still_support.matched:
+                        log.info("仍在助战页，重试 %d/%d", turn + 1, _DEFAULT_MAX_TURNS)
+                        if not _wait(1.2, time.sleep, stop_probe):
+                            log.info("检测到停止请求，中断助战选择")
+                            return False
+                        continue
+                    if not is_formation_page(after, library):
+                        log.warning("点完既不在助战页、也不在编队页，放弃（不盲点）")
+                        return False
                 slot = find_support_slot(after, library)
                 if slot is None:
+                    if continuous_mode:
+                        # 连续作战文案说「使用前次关卡的编队」；若游戏仍停在
+                        # 编队确认页但已不显示「+助战」占位标记，则直接放行，
+                        # 由后续「战斗-识别出战从者 → 点开始任务」继续。
+                        log.info(
+                            "连续作战：已在编队确认页但未识别到助战位占位标记，"
+                            "继续开始任务流程"
+                        )
+                        return True
                     log.warning("已回编队页，但认不出助战位标记，放弃（不盲点）")
                     return False
                 log.info("助战已填入：%s", slot.describe())
