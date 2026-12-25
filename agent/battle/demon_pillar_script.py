@@ -66,6 +66,9 @@ KOYANSKAYA_SLOT = 2
 SOLOMON_BACK_SLOT = 4
 #: 爆发条件：3 号位 NP ≥ 100%（OCR 读到 100~300 都算已满）。
 NP_FULL_THRESHOLD = 100
+#: 光之高扬斯卡娅 2 技能（给 3 号位）动画较长，目标点完后再等 3 秒，
+#: 避免紧接着的 3 技能点击被动画吞掉。
+KOYANSKAYA_SKILL2_ANIMATION_WAIT_S = 3.0
 
 
 #: 攒 NP 阶段的卡色优先级：蓝(Arts) > 绿(Quick) > 红(Buster)。
@@ -95,8 +98,13 @@ def _burst_steps() -> tuple[Action, ...]:
     return (
         # 三号位奥尔加玛丽 3 技能（无指定目标；若弹选对象回落到施法者自己）
         Action(kind="skill", slot=SUPPORT_OLGA_SLOT, index=3, target="self"),
-        # 光之高扬斯卡娅 2/3 技能都给三号位
-        Action(kind="skill", slot=KOYANSKAYA_SLOT, index=2, target="slot3"),
+        # 光之高扬斯卡娅 2/3 技能都给三号位。
+        # 2 技能实机动画较慢：点完目标后固定等 3 秒再点 3 技能，
+        # 否则紧接着的 3 技能点击会被动画吞掉（用户 2026-12-25 反馈每次都跳过）。
+        Action(
+            kind="skill", slot=KOYANSKAYA_SLOT, index=2, target="slot3",
+            delay_s=KOYANSKAYA_SKILL2_ANIMATION_WAIT_S,
+        ),
         Action(kind="skill", slot=KOYANSKAYA_SLOT, index=3, target="slot3"),
         # 御主技能 3（换人）：二号位 ⇄ 四号位（所罗门上场）
         Action(kind="order_change", from_=KOYANSKAYA_SLOT, to_=SOLOMON_BACK_SLOT),

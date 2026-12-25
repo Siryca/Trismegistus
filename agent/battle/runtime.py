@@ -27,6 +27,10 @@ from agent.vision.matcher import TemplateLibrary
 #: 遮罩有 0.5~1s 弹出延迟；不等的话下一帧还判成技能阶段，
 #: 会再点一个技能图标，把这次选目标的机会冲掉。
 _TARGET_POPUP_WAIT = 0.7
+#: 施放指向队友的技能后，若画面仍被误判成技能阶段，最多再等几轮
+#: 「请选择对象」遮罩，期间**禁止**下发下一步技能（2026-12-25 实机：
+#: 光之高扬斯卡娅 2 技能目标遮罩没弹完就点了 3 技能，3 技能被吞）。
+_TARGET_POPUP_MAX_WAITS = 4
 
 _WAIT_ANIMATION = 0.5
 _WAIT_IDLE = 0.2
@@ -178,6 +182,12 @@ class BattleRuntime:
         #: 「请选择对象」遮罩如果没被执行层那一下点掉，兜底必须点这个目标——
         #: 点施法者自己等于把「给队友」的充能/buff 全砸回自己身上。
         self._last_target: int | None = None
+        #: 上一个带目标选择的技能要求的额外等待秒数（Action.delay_s）。
+        #: 必须在 TARGET_SELECT 点完目标后再等，等的是技能发动动画，
+        #: 否则下一步技能点击会被动画吞掉（2026-12-25 魔神柱战二技能→三技能实机）。
+        self._pending_target_delay_s: float = 0.0
+        #: 等待「请选择对象」遮罩期间多等了几轮；点完目标或下发新技能时清零。
+        self._target_popup_waits: int = 0
         #: 上一次实际执行的动作种类。用来抑制「技能阶段反复点攻击」：
         #: 第一下已经打开出卡界面，下一帧若还没刷新完，再点一次会点在
         #: 出卡界面的「攻击」按钮上（未选卡时是禁用态）——纯浪费，还有点错风险。
@@ -329,9 +339,17 @@ class BattleRuntime:
                 target = self._last_target or self._last_caster
                 self._executor.select_servant_target(target)
                 self._emit("target_select", target, turn + 1)
+                # 取走本次目标选择附带的动画等待（Action.delay_s）。点完目标后
+                # 技能才真正进入长动画，此时等几秒再让下一步技能点击落地。
+                delay_s = max(0.0, self._pending_target_delay_s)
+                self._pending_target_delay_s = 0.0
+                self._target_popup_waits = 0
                 # 点完就清掉，避免下一帧误用上一轮的目标
                 self._last_target = None
                 self._sleep(_WAIT_IDLE)
+                if delay_s > 0:
+                    self._emit("wait_delay", delay_s, turn + 1)
+                    self._sleep(delay_s)
                 continue
 
             # 回合推进：本回合出过卡、又回到技能阶段 = 一个回合打完（攻击已演出）。
@@ -344,6 +362,19 @@ class BattleRuntime:
                 done_skills = 0
                 done_cards = 0
                 self._emit("turn", turn, turn)
+
+            # 刚放完指向队友的技能：还没等到「请选择对象」遮罩时，即使画面仍被
+            # 判成 SKILL 也绝不能下发下一步技能——否则下一步点击会打在遮罩
+            # 弹出前/动画中，被吞掉后 done_skills 却已加一，技能永久跳过。
+            if (
+                self._last_target is not None
+                and state.phase == BattlePhase.SKILL
+                and self._target_popup_waits < _TARGET_POPUP_MAX_WAITS
+            ):
+                self._target_popup_waits += 1
+                self._emit("wait_target_popup", self._target_popup_waits, turn + 1)
+                self._sleep(_TARGET_POPUP_WAIT)
+                continue
 
             if state.phase in (BattlePhase.SKILL, BattlePhase.CARD):
                 plan = decide(
@@ -368,6 +399,9 @@ class BattleRuntime:
                 for _a in plan.actions:
                     if getattr(_a, "kind", "") == "skill" and getattr(_a, "slot", None):
                         self._last_caster = int(_a.slot)
+                        self._pending_target_delay_s = max(
+                            0.0, float(getattr(_a, "delay_s", 0.0) or 0.0)
+                        )
                         _tgt = getattr(_a, "target", None)
                         # 只认 "slotN"（点某位队友）；"self"/None 都回落到施法者
                         if isinstance(_tgt, str) and _tgt.startswith("slot"):
@@ -375,12 +409,27 @@ class BattleRuntime:
                                 self._last_target = int(_tgt[4:])
                             except ValueError:
                                 self._last_target = None
+                            self._target_popup_waits = 0
                         else:
                             self._last_target = None
+                            self._target_popup_waits = 0
                 self._apply(plan, state.phase)
                 if self._last_target is not None:
                     # 等遮罩弹出来，下一帧才能确认 TARGET_SELECT 再点
                     self._sleep(_TARGET_POPUP_WAIT)
+                elif (
+                    state.phase == BattlePhase.SKILL
+                    and plan.actions
+                    and getattr(plan.actions[0], "kind", "") == "skill"
+                    and self._pending_target_delay_s > 0
+                ):
+                    # 无友方目标选择的技能：不需要等 TARGET_SELECT，直接等动画。
+                    # 带目标选择的技能保留延迟到 TARGET_SELECT 点完目标后再等，
+                    # 否则等待发生在点目标之前，挡不住目标点完后的长动画。
+                    delay_s = self._pending_target_delay_s
+                    self._pending_target_delay_s = 0.0
+                    self._emit("wait_delay", delay_s, turn + 1)
+                    self._sleep(delay_s)
                 if plan.actions:
                     if state.phase == BattlePhase.SKILL:
                         done_skills += len(plan.actions)

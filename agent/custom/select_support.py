@@ -356,6 +356,7 @@ class SelectSupportAction(CustomAction):
             library = context.get_templates()
             index = context.get_index()
 
+            from agent.flow.formation_popup import close_formation_limit_popup  # noqa: PLC0415
             from agent.flow.support_select import (  # noqa: PLC0415
                 SupportCandidate,
                 load_servant_vocabulary,
@@ -654,8 +655,23 @@ class SelectSupportAction(CustomAction):
                 after = screencap()
                 if after is None:
                     return True
+                # 首次进入未通关关卡时，队伍确认页会先弹「编制限制」提示；
+                # 识别标题+关闭按钮后收起，再做落点校验（否则编队页识别会失败）。
+                after, closed_popup = close_formation_limit_popup(
+                    after,
+                    ocr=ocr,
+                    click=click,
+                    screencap=screencap,
+                    sleep=time.sleep,
+                    stop_probe=stop_probe,
+                )
+                if closed_popup:
+                    log.info("已关闭队伍确认页「编制限制」提示，继续校验编队页")
                 if stop_probe():
                     log.info("检测到停止请求，中断助战选择")
+                    return False
+                if after is None:
+                    log.warning("关闭「编制限制」提示后截图失败，放弃（不盲点）")
                     return False
                 if continuous_mode:
                     # 连续作战文案：「将在助战选择之后，使用前次关卡的编队，继续开始战斗」。
@@ -667,6 +683,22 @@ class SelectSupportAction(CustomAction):
                         if stop_probe():
                             log.info("检测到停止请求，中断助战选择")
                             return False
+                        # 弹窗可能比画面落地稍晚出现：每 2 秒（4 次循环）检查一次，
+                        # 命中「编制限制」就点关闭并刷新落地帧。
+                        if landing is not None and attempt % 4 == 0:
+                            landing, closed_popup = close_formation_limit_popup(
+                                landing,
+                                ocr=ocr,
+                                click=click,
+                                screencap=screencap,
+                                sleep=time.sleep,
+                                stop_probe=stop_probe,
+                            )
+                            if closed_popup:
+                                log.info("连续作战落地时关闭队伍确认页「编制限制」提示")
+                            if stop_probe():
+                                log.info("检测到停止请求，中断助战选择")
+                                return False
                         if landing is not None:
                             still = library.match(
                                 landing, "助战选择界面标记.png", roi=(980, 0, 320, 75)

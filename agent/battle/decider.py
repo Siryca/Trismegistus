@@ -43,6 +43,9 @@ class Action:
     - card: card_type（busters/arts/quick）+ slot（归属，可选）
     - order_change: from_/to_ 换人
     - master_skill: index（御主礼装技能 1-3）
+
+    delay_s 是该技能（或动作）完成后额外等待的秒数。带友方目标的技能由 runtime
+    在 TARGET_SELECT 阶段点完目标后等待，给技能动画留足时间，避免下一步点击被动画吞掉。
     """
 
     kind: ActionKind
@@ -53,6 +56,7 @@ class Action:
     np_charged: int | None = None
     from_: int | None = None
     to_: int | None = None
+    delay_s: float = 0.0
 
 
 @dataclass(frozen=True)
