@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
     QButtonGroup,
+    QCheckBox,
     QComboBox,
     QCompleter,
     QDialog,
@@ -85,6 +86,7 @@ from agent.flow.demon_pillar_config import (
     TASK_ENTRY as DEMON_TASK_ENTRY,
     DemonPillarConfig,
     DemonPillarConfigStore,
+    is_infinite_queue_label,
 )
 from agent.flow.task_support import (
     TASK_QP_ENTRY,
@@ -377,14 +379,61 @@ class TaskWorker(QThread):
                         False, f"已停止（完成 {completed}/{total} 个任务）"
                     )
                     return
-                self.task_started.emit(index, total, label)
                 if entry in failed_entries:
+                    self.task_started.emit(index, total, label)
                     completed += 1
                     skip_msg = "跳过（同任务上一次已失败）"
                     self.task_finished.emit(index, False, skip_msg)
                     failures.append(f"{label}：{skip_msg}")
                     continue
-                # 魔神柱战运行次数 > 1 时，若后面还有同一任务的轮次，非最终轮胜利后
+                # 魔神柱无限次数队列项：不展开有限轮次，循环执行当前任务直到
+                # 用户停止或某轮失败；每轮都传 continuous_next=True，胜利后
+                # 自动选择「连续出击」接续下一轮。
+                if is_infinite_queue_label(label, entry):
+                    round_no = 0
+                    completed_rounds = 0
+                    while True:
+                        if self._stop_requested or runner.stopping:
+                            self.task_finished.emit(index, False, "已停止")
+                            self.finished_ok.emit(
+                                False, f"已停止（无限运行完成 {completed_rounds} 轮）"
+                            )
+                            return
+                        round_no += 1
+                        self.task_started.emit(index, total, f"{label} · 第 {round_no} 次")
+                        ok, message = runner.run(entry, continuous_next=True)
+                        if ok:
+                            completed_rounds += 1
+                            continue
+                        self.task_finished.emit(index, False, message)
+                        # 安全停止与有限任务走同一套队列暂停/硬停语义。
+                        stop = getattr(runner, "last_stop", None) or {}
+                        kind = str(stop.get("kind") or "")
+                        if kind in ("soft", "hard"):
+                            reason = str(stop.get("reason") or message)
+                            shot = str(stop.get("screenshot") or "")
+                            self.safety_stop.emit(kind, index, label, entry, reason, shot)
+                            if kind == "soft":
+                                self.finished_ok.emit(
+                                    False, f"软停：{reason}（已暂停队列，处理后点「继续」）"
+                                )
+                            else:
+                                self.finished_ok.emit(
+                                    False, f"硬停：{reason}（需手动处理后重新开始任务）"
+                                )
+                            return
+                        if "已停止" in message or self._stop_requested or runner.stopping:
+                            self.finished_ok.emit(
+                                False, f"已停止（无限运行完成 {completed_rounds} 轮）"
+                            )
+                            return
+                        completed += 1
+                        failures.append(f"{label}（第 {round_no} 次）：{message}")
+                        failed_entries.add(entry)
+                        break
+                    continue
+                self.task_started.emit(index, total, label)
+                # 魔神柱战有限运行次数 > 1 时，若后面还有同一任务的轮次，非最终轮胜利后
                 # 自动选择连续出击；最后一轮与其它任务走普通收尾回主界面。
                 remaining_same = sum(
                     1 for _label, next_entry in self._tasks[index:] if next_entry == entry
@@ -1392,7 +1441,7 @@ class TaskPage(QWidget):
         )
 
     def _build_demon_box(self) -> QWidget:
-        """魔神柱战的任务级设置框：运行次数 1~99（修改即自动保存 config/demon_pillar.json）。"""
+        """魔神柱战的任务级设置框：运行次数 1~99 / 无限次数（修改即自动保存）。"""
         box = Card()
         layout = QVBoxLayout(box)
         layout.setContentsMargins(14, 12, 14, 12)
@@ -1405,7 +1454,9 @@ class TaskPage(QWidget):
         hint = QLabel(
             "仅用于「魔神柱战」任务；修改后自动保存。每轮打一次终章 2.0"
             "「马亚尔·永恒 追忆战 δ」，使用固定两回合打法脚本；AP 不足时"
-            "自动吃指定果实，运行次数 > 1 时胜利后自动选择连续作战。"
+            "自动吃指定果实，运行次数 > 1 或勾选「无限次数」时胜利后自动选择"
+            "连续作战。无限次数会持续循环，直到手动停止或任务失败；如同时排队"
+            "多个任务，建议把魔神柱战放在最后。"
         )
         hint.setWordWrap(True)
         hint.setObjectName("muted")
@@ -1419,6 +1470,10 @@ class TaskPage(QWidget):
         self._demon_runs.setSuffix(" 次")
         self._demon_runs.valueChanged.connect(self._on_demon_changed)
         form.addRow("运行次数", self._demon_runs)
+
+        self._demon_infinite = QCheckBox("无限次数（手动停止或失败时结束）")
+        self._demon_infinite.toggled.connect(self._on_demon_changed)
+        form.addRow("无限次数", self._demon_infinite)
 
         self._demon_fruit = QComboBox()
         for fruit in FRUIT_CHOICES:
@@ -1440,33 +1495,50 @@ class TaskPage(QWidget):
         """从 config/demon_pillar.json 回填魔神柱战右侧栏控件（屏蔽信号）。"""
         cfg = self._demon_store.load()
         self._demon_runs.blockSignals(True)
+        self._demon_infinite.blockSignals(True)
         self._demon_fruit.blockSignals(True)
         try:
             self._demon_runs.setValue(cfg.runs)
+            self._demon_infinite.setChecked(bool(cfg.infinite))
+            self._demon_runs.setEnabled(not cfg.infinite)
             idx = self._demon_fruit.findData(cfg.fruit)
             if idx >= 0:
                 self._demon_fruit.setCurrentIndex(idx)
         finally:
             self._demon_runs.blockSignals(False)
+            self._demon_infinite.blockSignals(False)
             self._demon_fruit.blockSignals(False)
         self._demon_status.setText(f"当前：{cfg.describe()}")
 
     def _on_demon_changed(self, *_args) -> None:
-        """运行次数/果实变化：自动保存 config/demon_pillar.json 并刷新预览行。"""
+        """运行次数/无限开关/果实变化：自动保存 config/demon_pillar.json 并刷新预览行。"""
         if not hasattr(self, "_demon_box") or self._demon_box.isHidden():
             return
         fruit = self._demon_fruit.currentData() or self._demon_fruit.currentText()
+        infinite = bool(self._demon_infinite.isChecked())
+        self._demon_runs.setEnabled(not infinite)
         cfg = self._demon_store.set(
-            DemonPillarConfig(runs=int(self._demon_runs.value()), fruit=str(fruit))
+            DemonPillarConfig(
+                runs=int(self._demon_runs.value()),
+                fruit=str(fruit),
+                infinite=infinite,
+            )
         )
         self._demon_status.setText(f"已保存（仅魔神柱战）：{cfg.describe()}")
 
     def demon_runs(self) -> int:
-        """魔神柱战当前设置的运行次数（开始任务时按它展开队列）。"""
+        """魔神柱战当前设置的有限运行次数（开始任务时按它展开队列）。"""
         try:
             return self._demon_store.load().runs
         except Exception:  # noqa: BLE001
             return DEFAULT_RUNS
+
+    def demon_infinite(self) -> bool:
+        """魔神柱战是否设置为无限次数运行（开始任务时传给队列展开）。"""
+        try:
+            return bool(self._demon_store.load().normalized().infinite)
+        except Exception:  # noqa: BLE001
+            return False
 
     # ---- 魔神柱战 · 指定助战 ----
 
@@ -3487,6 +3559,7 @@ class MainWindow(QMainWindow):
                 queue,
                 daily_runs=self._task_page.daily_runs() if has_daily else 1,
                 demon_runs=self._task_page.demon_runs() if has_demon else 1,
+                demon_infinite=self._task_page.demon_infinite() if has_demon else False,
             )
         # 区服资源统一在「设置 → 常规」里管理（不再挂在任务页右侧栏）
         region = self._settings_page.current_region()

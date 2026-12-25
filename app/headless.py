@@ -136,8 +136,39 @@ def _run_task(task: str, region: str = "cn") -> int:
     # 每日任务按 config/daily.json 的「运行次数」（1~99）重复执行：每次 post_task
     # 都是一轮完整流程（归位 → 进本 → 选关/补体力 → 助战 → 战斗 → 收尾回主界面），
     # 任一轮失败即停止，不再继续后续轮次。其它任务 runs_for_entry 恒为 1。
+    # 魔神柱战配置勾选「无限次数」时不限轮次，循环到手动停止（Ctrl+C）或某轮失败。
     from agent.flow.daily_config import runs_for_entry  # noqa: PLC0415
-    from agent.flow.demon_pillar_config import TASK_ENTRY as DEMON_TASK_ENTRY  # noqa: PLC0415
+    from agent.flow.demon_pillar_config import (  # noqa: PLC0415
+        TASK_ENTRY as DEMON_TASK_ENTRY,
+        is_infinite_for_entry,
+    )
+
+    infinite = is_infinite_for_entry(task)
+    if infinite:
+        round_no = 0
+        while True:
+            round_no += 1
+            print(f"任务 {task}: 无限运行第 {round_no} 次（手动停止或失败结束）")
+            # 无限运行每轮都准备接续下一轮：胜利后选「连续出击」停在助战页，
+            # 下一轮入口直接接管；AP 不足时收尾器会关闭弹窗回首页由下一轮补体力。
+            battle_ctx.set_continuous_next(True)
+            battle_ctx.clear_stop_request()
+            try:
+                job = tasker.post_task(task).wait()
+            except KeyboardInterrupt:
+                print(f"\n任务 {task}: 已手动中断（完成 {round_no - 1} 轮）")
+                try:
+                    tasker.post_stop()
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("停止任务失败: %s", exc)
+                return 130
+            ok = bool(getattr(job.status, "succeeded", False))
+            if not ok:
+                print(
+                    f"任务 {task}: 无限运行第 {round_no} 次失败"
+                    f"（完成 {round_no - 1} 轮；MaaFW 日志: {maa_log}）"
+                )
+                return 1
 
     times = runs_for_entry(task)
     ok = True

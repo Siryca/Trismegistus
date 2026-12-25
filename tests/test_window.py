@@ -485,6 +485,106 @@ class TestTaskWorkerQueue(unittest.TestCase):
         )
 
 
+    def test_infinite_demon_queue_loops_until_failure(self):
+        """魔神柱无限次数队列项：持续以 continuous_next=True 循环，失败才结束。"""
+        from unittest.mock import patch
+
+        import app.window as window
+        from agent.flow.demon_pillar_config import (
+            INFINITE_QUEUE_SUFFIX,
+            TASK_ENTRY as DEMON,
+        )
+
+        calls: list[tuple[str, bool | None]] = []
+        started: list[str] = []
+        finished: list[tuple[int, bool, str]] = []
+        final: list[tuple[bool, str]] = []
+
+        class FakeRunner:
+            def __init__(self, device, region="cn", on_node=None):
+                self.stopping = False
+                self.calls = 0
+
+            def prepare(self):
+                return True, "ok"
+
+            def run(self, entry, **kwargs):
+                calls.append((entry, kwargs.get("continuous_next")))
+                self.calls += 1
+                if self.calls <= 3:
+                    return True, "成功"
+                return False, "体力不足"
+
+            def stop(self):
+                self.stopping = True
+
+        with patch.object(window, "AutomationRunner", FakeRunner):
+            worker = window.TaskWorker(
+                None,
+                [(f"魔神柱战{INFINITE_QUEUE_SUFFIX}", DEMON)],
+                "cn",
+            )
+            worker.task_started.connect(lambda _i, _t, label: started.append(label))
+            worker.task_finished.connect(
+                lambda index, ok, message: finished.append((index, ok, message))
+            )
+            worker.finished_ok.connect(lambda ok, message: final.append((ok, message)))
+            worker.run()
+
+        self.assertEqual(calls, [(DEMON, True)] * 4)
+        self.assertEqual(len(started), 4)
+        self.assertIn(f"魔神柱战{INFINITE_QUEUE_SUFFIX} · 第 1 次", started[0])
+        self.assertIn(f"魔神柱战{INFINITE_QUEUE_SUFFIX} · 第 4 次", started[3])
+        self.assertEqual(finished[-1], (1, False, "体力不足"))
+        self.assertFalse(final[0][0])
+        self.assertIn("失败 1 个", final[0][1])
+        self.assertIn("第 4 次", final[0][1])
+
+    def test_infinite_demon_queue_stops_when_runner_stopped(self):
+        from unittest.mock import patch
+
+        import app.window as window
+        from agent.flow.demon_pillar_config import (
+            INFINITE_QUEUE_SUFFIX,
+            TASK_ENTRY as DEMON,
+        )
+
+        calls: list[tuple[str, bool | None]] = []
+        final: list[tuple[bool, str]] = []
+
+        class FakeRunner:
+            def __init__(self, device, region="cn", on_node=None):
+                self.stopping = False
+                self.calls = 0
+
+            def prepare(self):
+                return True, "ok"
+
+            def run(self, entry, **kwargs):
+                calls.append((entry, kwargs.get("continuous_next")))
+                self.calls += 1
+                if self.calls == 1:
+                    return True, "成功"
+                return False, "已停止"
+
+            def stop(self):
+                self.stopping = True
+
+        with patch.object(window, "AutomationRunner", FakeRunner):
+            worker = window.TaskWorker(
+                None,
+                [(f"魔神柱战{INFINITE_QUEUE_SUFFIX}", DEMON)],
+                "cn",
+            )
+            worker.finished_ok.connect(lambda ok, message: final.append((ok, message)))
+            worker.run()
+
+        self.assertEqual(calls, [(DEMON, True), (DEMON, True)])
+        self.assertFalse(final[0][0])
+        self.assertIn("已停止", final[0][1])
+        self.assertIn("1 轮", final[0][1])
+
+
 @needs_pyside
 class TestRunPageQueue(unittest.TestCase):
     @classmethod

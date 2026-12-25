@@ -118,6 +118,45 @@ class TestDemonPillarPanel(unittest.TestCase):
             self.assertEqual(page2._demon_runs.value(), 1)
             self.assertEqual(page2.demon_runs(), 1)
 
+    def test_infinite_toggle_auto_saved_and_reloaded(self):
+        from agent.flow.demon_pillar_config import DemonPillarConfigStore
+
+        with tempfile.TemporaryDirectory() as tmp:
+            page = self._page(tmp)
+            self._select(page, 1)
+            self.assertFalse(page._demon_infinite.isChecked())
+            self.assertFalse(page.demon_infinite())
+            self.assertTrue(page._demon_runs.isEnabled())
+
+            # 保留有限次数值，再勾选无限次数
+            page._demon_runs.setValue(4)
+            page._demon_infinite.setChecked(True)
+            self.assertFalse(page._demon_runs.isEnabled())
+            self.assertTrue(page.demon_infinite())
+            self.assertEqual(page.demon_runs(), 4)
+            saved = DemonPillarConfigStore(Path(tmp) / "demon_pillar.json").load()
+            self.assertTrue(saved.infinite)
+            self.assertEqual(saved.runs, 4)
+            self.assertIn("无限次", page._demon_status.text())
+
+            # 重新打开任务页：回填无限开关并禁用次数输入
+            page2 = self._page(tmp)
+            self._select(page2, 1)
+            self.assertTrue(page2._demon_infinite.isChecked())
+            self.assertFalse(page2._demon_runs.isEnabled())
+            self.assertTrue(page2.demon_infinite())
+            self.assertEqual(page2._demon_runs.value(), 4)
+            self.assertIn("无限次", page2._demon_status.text())
+
+            # 取消勾选 → 恢复有限次数编辑并保存
+            page2._demon_infinite.setChecked(False)
+            self.assertTrue(page2._demon_runs.isEnabled())
+            self.assertFalse(page2.demon_infinite())
+            saved2 = DemonPillarConfigStore(Path(tmp) / "demon_pillar.json").load()
+            self.assertFalse(saved2.infinite)
+            self.assertEqual(saved2.runs, 4)
+            self.assertIn("4 次", page2._demon_status.text())
+
     def test_task_support_auto_saved_per_demon_entry(self):
         from agent.flow.task_support import TASK_DEMON_ENTRY, TaskSupportStore
 

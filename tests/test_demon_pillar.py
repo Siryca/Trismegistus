@@ -343,8 +343,10 @@ class TestDemonPillarConfig(unittest.TestCase):
         self.assertEqual(DemonPillarConfig(runs=0).normalized().runs, 1)
         self.assertEqual(DemonPillarConfig(runs=100).normalized().runs, 99)
         self.assertEqual(DemonPillarConfig(runs="37").normalized().runs, 37)
-        self.assertEqual(DemonPillarConfig().fruit, "黄金果实")
-        self.assertEqual(DemonPillarConfig(fruit="不存在的果实").normalized().fruit, "黄金果实")
+        self.assertFalse(DemonPillarConfig().infinite)
+        self.assertTrue(DemonPillarConfig(infinite="true").normalized().infinite)
+        self.assertFalse(DemonPillarConfig(infinite="false").normalized().infinite)
+        self.assertIn("无限次", DemonPillarConfig(infinite=True).describe())
         self.assertIn("AP 不足自动吃黄金果实", DemonPillarConfig().describe())
         self.assertIn("AP 不足自动吃白银果实", DemonPillarConfig(fruit="白银果实").describe())
         with tempfile.TemporaryDirectory() as tmp:
@@ -352,15 +354,35 @@ class TestDemonPillarConfig(unittest.TestCase):
             store = DemonPillarConfigStore(path)
             self.assertEqual(store.load().runs, 1)
             self.assertEqual(store.load().fruit, "黄金果实")
+            self.assertFalse(store.load().infinite)
             saved = store.set(DemonPillarConfig(runs=7, fruit="赤铜果实"))
             self.assertEqual(saved.runs, 7)
             self.assertEqual(saved.fruit, "赤铜果实")
             loaded = store.load()
             self.assertEqual(loaded.runs, 7)
             self.assertEqual(loaded.fruit, "赤铜果实")
+            self.assertFalse(loaded.infinite)
+            # 打开无限次数：持久化并回读
+            saved_inf = store.set(
+                DemonPillarConfig(runs=7, fruit="赤铜果实", infinite=True)
+            )
+            self.assertTrue(saved_inf.infinite)
+            loaded_inf = store.load()
+            self.assertTrue(loaded_inf.infinite)
+            self.assertEqual(loaded_inf.runs, 7)
+            self.assertIn("无限次", loaded_inf.describe())
+            # 旧版本配置（没有 infinite 字段）仍按有限次数读取
+            path.write_text(
+                json.dumps({"runs": 5, "fruit": "黄金果实", "schema_version": 1}),
+                encoding="utf-8",
+            )
+            old = store.load()
+            self.assertEqual(old.runs, 5)
+            self.assertFalse(old.infinite)
             path.write_text("{broken", encoding="utf-8")
             self.assertEqual(store.load().runs, 1, "损坏配置回落默认 1 次")
             self.assertEqual(store.load().fruit, "黄金果实", "损坏配置回落默认黄金果实")
+            self.assertFalse(store.load().infinite)
 
     def test_runs_for_entry_dispatches_demon_task(self):
         from agent.flow.daily_config import TASK_ENTRY as DAILY_ENTRY, runs_for_entry
@@ -368,6 +390,7 @@ class TestDemonPillarConfig(unittest.TestCase):
             DemonPillarConfig,
             DemonPillarConfigStore,
             TASK_ENTRY as DEMON_ENTRY,
+            is_infinite_for_entry,
         )
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -379,6 +402,11 @@ class TestDemonPillarConfig(unittest.TestCase):
             self.assertEqual(runs_for_entry(DEMON_ENTRY, daily_store, store), 6)
             self.assertEqual(runs_for_entry(DAILY_ENTRY, daily_store, store), 1)
             self.assertEqual(runs_for_entry("量子本-调度", daily_store, store), 1)
+            self.assertFalse(is_infinite_for_entry(DEMON_ENTRY, store))
+            store.set(DemonPillarConfig(infinite=True))
+            self.assertTrue(is_infinite_for_entry(DEMON_ENTRY, store))
+            self.assertFalse(is_infinite_for_entry(DAILY_ENTRY, store))
+            self.assertFalse(is_infinite_for_entry("量子本-调度", store))
 
     def test_expand_task_queue_supports_both_daily_and_demon(self):
         from agent.flow.daily_config import TASK_ENTRY as DAILY_ENTRY
@@ -403,6 +431,24 @@ class TestDemonPillarConfig(unittest.TestCase):
             [x for x in expand_task_queue(tasks, daily_runs=2) if x[1] == DEMON_ENTRY],
             [("魔神柱战", DEMON_ENTRY)],
         )
+        # 无限次数：魔神柱只保留一条无限队列项，每日任务仍按有限次数展开
+        out_inf = expand_task_queue(
+            tasks, daily_runs=2, demon_runs=5, demon_infinite=True
+        )
+        self.assertEqual(
+            out_inf,
+            [
+                ("每日任务（第 1/2 次）", DAILY_ENTRY),
+                ("每日任务（第 2/2 次）", DAILY_ENTRY),
+                ("魔神柱战（无限次）", DEMON_ENTRY),
+                ("回主界面", "回主界面"),
+            ],
+        )
+        from agent.flow.demon_pillar_config import is_infinite_queue_label
+
+        self.assertTrue(is_infinite_queue_label("魔神柱战（无限次）", DEMON_ENTRY))
+        self.assertFalse(is_infinite_queue_label("魔神柱战", DEMON_ENTRY))
+        self.assertFalse(is_infinite_queue_label("魔神柱战（无限次）", DAILY_ENTRY))
 
 
 class TestDemonPillarWiring(unittest.TestCase):
