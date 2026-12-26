@@ -27,6 +27,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from agent.flow.demon_tasks import SPEC_DELTA, DemonQuestSpec
+
 # ---- 常量（全部在 1280×720 归一坐标下实测）----
 
 #: 主界面 / Ordeal Call 地图上的「终章」入口横幅。
@@ -64,6 +66,15 @@ PAN_SWIPES: tuple[tuple[int, int, int, int, int], ...] = (
     (960, 540, 400, 300, 350),  # S2 第二次
     (400, 520, 720, 280, 350),  # S3
 )
+#: 目标为 Lostbelt-No.4 时的额外平移：旧序列滑完 No.3 居中、No.4 标签贴在左边缘
+#: 只剩半截（04 号夹具 OCR 为 ``Deit-No.4``，x=0）；继续向右拖动让 No.4 进入视野，
+#: 每次拖动后仍重新 OCR，识别到完整标签就停止，不硬记最终坐标。
+PAN_SWIPES_NO4_EXTRA: tuple[tuple[int, int, int, int, int], ...] = (
+    (360, 520, 760, 280, 350),
+    (400, 520, 780, 300, 350),
+)
+#: 地图标签框左边缘至少离屏幕左侧这么远才认为没有被裁切、可以点击晶簇。
+MIN_LABEL_X = 60
 #: 点击 Lostbelt-No.3 晶簇时，从 OCR 标签框上沿向上偏移的像素（晶簇在标签上方）。
 CLUSTER_OFFSET_Y = -70
 #: 点击没打开面板时依次尝试的备用纵向偏移（仍落在同一晶簇内）。
@@ -83,8 +94,11 @@ SUFFIX_OCR_BOTTOM_PAD = 8
 
 #: 列表未看到 δ 时向上滚动（手指下滑 = 内容回到更早的行）查找。
 PANEL_SCROLL_UP = (1080, 260, 1080, 540, 400)
+#: 列表往下翻（手指上滑 = 露出更靠下的行，例如 γ 在 ε/δ 下方）。
+PANEL_SCROLL_DOWN = (1080, 540, 1080, 260, 400)
 PANEL_SCROLL_WAIT_S = 0.8
 MAX_PANEL_SCROLL_UP = 3
+MAX_PANEL_SCROLL_DOWN = 3
 
 #: 补体力后等待关卡面板重新出现（行动力回复页退场动画/渲染延迟）。
 POST_REFILL_ROW_ATTEMPTS = 8
@@ -106,6 +120,10 @@ def _norm(text: Any) -> str:
 _DIFFICULTY_NOISE_TOKENS = (
     "马亚尔",
     "永恒",
+    "旋涡",
+    "漩涡",
+    "剃刀",
+    "刮刀",
     "追忆战",
     "忆战",
     "追忆",
@@ -129,7 +147,8 @@ def difficulty_suffix(text: Any) -> str:
 def classify_difficulty_text(text: Any) -> str:
     """把难度后缀 OCR 文本分类为 delta/epsilon/gamma/beta/five/unknown。
 
-    OCR 对希腊字母的写法不稳定：δ 偶尔读成 8、ε 偶尔读成 E/8、β 偶尔读成 8。
+    OCR 对希腊字母的写法不稳定：δ 偶尔读成 8、ε 偶尔读成 E/8、β 偶尔读成 8，
+    新关卡「旋涡·剃刀 追忆战 γ」在实机整行 OCR 里被读成 ``追忆战Y``（γ→Y）；
     这里只把明确可判的符号分类；8 等歧义字符返回 unknown，交给相邻行序推断。
     """
     token = difficulty_suffix(text)
@@ -139,7 +158,7 @@ def classify_difficulty_text(text: Any) -> str:
         return "delta"
     if "Ε" in token or "E" in token:
         return "epsilon"
-    if "Γ" in token:
+    if "Γ" in token or "Y" in token or "Υ" in token:
         return "gamma"
     if "Β" in token or "B" in token:
         return "beta"
@@ -171,54 +190,90 @@ def classify_row_difficulty(ocr: OcrFn | None, frame: Any, box: tuple[int, int, 
     return "unknown"
 
 
+#: 魔神柱面板里难度的固定上下顺序（截图实测：从上到下 5 → ε → δ → γ → β）。
+_DIFFICULTY_ORDER: tuple[str, ...] = ("five", "epsilon", "delta", "gamma", "beta")
+_DIFFICULTY_LABELS = {
+    "delta": "δ",
+    "epsilon": "ε",
+    "gamma": "γ",
+    "beta": "β",
+    "five": "5",
+    "unknown": "?",
+}
+
+
+def choose_target_row(
+    ocr: OcrFn | None,
+    frame: Any,
+    rows: list[tuple[int, int, int, int]],
+    *,
+    target: str = "delta",
+    trace: list[str] | None = None,
+) -> tuple[tuple[int, int, int, int] | None, str]:
+    """从可见行里挑出目标难度行，返回 ``(row_box, 判定依据)``；无法确定返回 None。
+
+    判定优先级：
+    1. 尾部 OCR 直接读到目标难度（如 δ / γ，γ 兼容 OCR 误读的 ``Y``）；
+    2. 同行列表另有可识别难度 → 按固定上下顺序（5→ε→δ→γ→β）换算目标行，
+       仅当换算出的行确实在当前可见列表里（且不是已识别的其它难度）才采用；
+    3. 所有行都读不到后缀：只有唯一一行时选它；多行且无法辨认时返回 None
+       （fail-closed，宁可滚动/回退重试也不点错难度）；
+    4. 读到了明确难度却推不出目标行 → 返回 None（交给滚动/重试继续查找）。
+    """
+    kinds = [classify_row_difficulty(ocr, frame, box) for box in rows]
+    if trace is not None and kinds:
+        trace.append(
+            "可见关卡行难度："
+            + "，".join(
+                f"{i + 1}={_DIFFICULTY_LABELS.get(kind, kind)}"
+                for i, kind in enumerate(kinds)
+            )
+        )
+    target_label = _DIFFICULTY_LABELS.get(target, target)
+    for index, kind in enumerate(kinds):
+        if kind == target:
+            return rows[index], f"尾部 OCR 识别到 {target_label}"
+    if target in _DIFFICULTY_ORDER:
+        target_pos = _DIFFICULTY_ORDER.index(target)
+        # 参考行优先级：旧 δ 保持历史顺序（ε → γ → 5），新 γ 用 δ → ε → 5 → β。
+        priority = {
+            "delta": ("epsilon", "gamma", "five", "beta"),
+            "gamma": ("delta", "epsilon", "five", "beta"),
+        }.get(target, _DIFFICULTY_ORDER)
+        for ref_kind in priority:
+            for index, kind in enumerate(kinds):
+                if kind != ref_kind:
+                    continue
+                pos = _DIFFICULTY_ORDER.index(kind)
+                target_index = index + (target_pos - pos)
+                if not (0 <= target_index < len(rows)):
+                    continue
+                if kinds[target_index] not in ("unknown", target):
+                    continue
+                ref_label = _DIFFICULTY_LABELS.get(kind, kind)
+                offset = target_index - index
+                if offset == 1:
+                    basis = f"{ref_label} 的下一行"
+                elif offset > 1:
+                    basis = f"{ref_label} 的下{'两' if offset == 2 else '三'}行"
+                else:
+                    basis = f"{ref_label} 的上一行"
+                return rows[target_index], basis
+    if kinds and all(kind == "unknown" for kind in kinds):
+        if len(rows) == 1:
+            return rows[0], "仅一行目标行"
+        return None, "所有行难度后缀未能识别（拒绝盲点最上方行）"
+    return None, f"可见行无法确定 {target_label} 位置"
+
+
 def choose_delta_row(
     ocr: OcrFn | None,
     frame: Any,
     rows: list[tuple[int, int, int, int]],
     trace: list[str] | None = None,
 ) -> tuple[tuple[int, int, int, int] | None, str]:
-    """从可见行里挑出 δ 行，返回 ``(row_box, 判定依据)``；无法确定返回 None。
-
-    判定优先级：
-    1. 尾部 OCR 直接读到 δ；
-    2. 读到 ε → 固定顺序里 δ 紧随其后（ε 的下一行）；
-    3. 读到 γ → δ 是 γ 的上一行；
-    4. 读到新列表首行「5」→ 顺序为 5 → ε → δ，取其后第二行；
-    5. 所有行都读不到后缀：只有唯一一行时选它；多行且无法辨认时返回 None
-       （fail-closed，宁可滚动/回退重试也不点最上方的新难度 5）；
-    6. 读到了明确的非 δ 难度（如只有 γ/β）却推不出 δ → 返回 None（拒绝点错难度）。
-    """
-    labels = {
-        "delta": "δ",
-        "epsilon": "ε",
-        "gamma": "γ",
-        "beta": "β",
-        "five": "5",
-        "unknown": "?",
-    }
-    kinds = [classify_row_difficulty(ocr, frame, box) for box in rows]
-    if trace is not None and kinds:
-        trace.append(
-            "可见关卡行难度："
-            + "，".join(f"{i + 1}={labels.get(kind, kind)}" for i, kind in enumerate(kinds))
-        )
-    for index, kind in enumerate(kinds):
-        if kind == "delta":
-            return rows[index], "尾部 OCR 识别到 δ"
-    for index, kind in enumerate(kinds):
-        if kind == "epsilon" and index + 1 < len(rows):
-            return rows[index + 1], "ε 的下一行"
-    for index, kind in enumerate(kinds):
-        if kind == "gamma" and index > 0:
-            return rows[index - 1], "γ 的上一行"
-    for index, kind in enumerate(kinds):
-        if kind == "five" and index + 2 < len(rows):
-            return rows[index + 2], "5 的下两行"
-    if kinds and all(kind == "unknown" for kind in kinds):
-        if len(rows) == 1:
-            return rows[0], "仅一行目标行"
-        return None, "所有行难度后缀未能识别（拒绝盲点最上方行）"
-    return None, "可见行无法确定 δ 位置"
+    """从可见行里挑出 δ 行（旧任务兼容入口，等价 ``choose_target_row(target='delta')``）。"""
+    return choose_target_row(ocr, frame, rows, target="delta", trace=trace)
 
 
 def _safe_items(ocr: OcrFn | None, frame: Any, roi: tuple[int, int, int, int]) -> list[tuple[str, tuple[int, int, int, int]]]:
@@ -247,19 +302,32 @@ def is_panel_open(items: list[tuple[str, tuple[int, int, int, int]]]) -> bool:
     return any(k in text for k in PANEL_KEYWORDS)
 
 
-def find_lostbelt_no3_label(items: list[tuple[str, tuple[int, int, int, int]]]) -> tuple[int, int, int, int] | None:
-    """在地图 OCR 结果里找 ``Lostbelt-No.3`` 标签框。
+def find_lostbelt_label(
+    items: list[tuple[str, tuple[int, int, int, int]]],
+    lostbelt_no: int = 3,
+) -> tuple[int, int, int, int] | None:
+    """在地图 OCR 结果里找 ``Lostbelt-No.N`` 标签框。
 
-    OCR 偶尔会漏掉开头 L（``oelt-No.3``）或只返回 ``-No.3``；因此只要求
-    规范化文本里出现 ``NO.3``（后面不能再跟数字，避免误匹配 No.13），并且
-    该文本块里带 Lostbelt 的残片或就是以 ``-NO.3`` 结尾。返回整帧坐标 box。
+    OCR 偶尔会漏掉开头 L（``oelt-No.3`` / ``Deit-No.4``）或只返回 ``-No.4``；
+    因此只要求规范化文本里出现 ``NO.N``（后面不能再跟数字，避免误匹配 No.13），
+    并且该文本块里带 Lostbelt 的残片或就是以 ``-NON`` 结尾。返回整帧坐标 box。
     """
-    pattern = re.compile(r"NO\.?3(?!\d)")
+    number = int(lostbelt_no)
+    pattern = re.compile(rf"NO\.?{number}(?!\d)")
+    fragments = (
+        "LOSTBELT",
+        "OELT",
+        "LOSTBE",
+        "DEIT",
+        "BELT",
+        f"NO.{number}",
+        f"-NO{number}",
+    )
     for text, box in items:
         t = _norm(text)
         if not pattern.search(t):
             continue
-        if any(k in t for k in ("LOSTBELT", "OELT", "LOSTBE", "NO.3", "-NO3")):
+        if any(k in t for k in fragments):
             try:
                 return tuple(int(v) for v in box)  # type: ignore[return-value]
             except (TypeError, ValueError):
@@ -267,19 +335,28 @@ def find_lostbelt_no3_label(items: list[tuple[str, tuple[int, int, int, int]]]) 
     return None
 
 
+def find_lostbelt_no3_label(
+    items: list[tuple[str, tuple[int, int, int, int]]],
+) -> tuple[int, int, int, int] | None:
+    """旧任务兼容入口：在地图上找 ``Lostbelt-No.3`` 标签框。"""
+    return find_lostbelt_label(items, 3)
+
+
 def find_target_rows(
     items: list[tuple[str, tuple[int, int, int, int]]],
+    spec: DemonQuestSpec | None = None,
 ) -> list[tuple[int, int, int, int]]:
-    """找出右侧列表面板里「马亚尔·永恒 追忆战」的行标题框，按 y 从小到大排序。
+    """找出右侧列表面板里属于目标魔神柱的行标题框，按 y 从小到大排序。
 
-列表目前顺序为 追忆战 5 → ε → δ → γ → β（可能随活动增删），因此这里只负责
-返回所有目标行；选 δ 由 ``choose_delta_row`` 结合标题尾部难度 OCR 与相邻行序
-完成，不能简单取最上方一行。
+    默认仍按旧任务「马亚尔·永恒 追忆战」筛选；新任务传 ``spec=SPEC_GAMMA``
+    则按「旋涡·剃刀 追忆战」的标题关键词筛选。列表顺序可能随活动增删，
+    这里只返回所有目标行，具体难度行由 ``choose_target_row`` 结合尾部 OCR
+    与相邻行序确定，不能简单取最上方或最下方一行。
     """
+    quest_spec = spec or SPEC_DELTA
     rows: list[tuple[int, tuple[int, int, int, int]]] = []
     for text, box in items:
-        t = _norm(text)
-        if not all(k in t for k in TARGET_TITLE_KEYWORDS):
+        if not quest_spec.title_matches(str(text)):
             continue
         try:
             x, y, w, h = (int(v) for v in box)
@@ -354,6 +431,7 @@ class GotoDemonPillar:
         swipe_wait_s: float = 1.1,
         unknown_wait_s: float = 1.2,
         max_unknown: int = 25,
+        spec: DemonQuestSpec | None = None,
     ) -> None:
         self._screencap = screencap
         self._click = click
@@ -366,6 +444,15 @@ class GotoDemonPillar:
         self._swipe_wait_s = swipe_wait_s
         self._unknown_wait_s = unknown_wait_s
         self._max_unknown = max_unknown
+        self._spec = spec or SPEC_DELTA
+        # Lostbelt-No.4 在旧 4 段平移后仍贴在左边缘，需要额外向右拖动两段让
+        # 标签进入视野；旧 No.3 保持原来的 4 段序列，避免测试/旧行为漂移。
+        self._pan_swipes = (
+            PAN_SWIPES + PAN_SWIPES_NO4_EXTRA
+            if self._spec.lostbelt_no >= 4
+            else PAN_SWIPES
+        )
+        self._lostbelt_label = f"Lostbelt-No.{self._spec.lostbelt_no}"
 
     def _top_left_close_point(self, frame: Any) -> tuple[int, int]:
         """面板打开时左上角关闭按钮位置：优先模板命中，否则用面板左上角固定落点。"""
@@ -392,11 +479,13 @@ class GotoDemonPillar:
             if frame is None:
                 return DemonNavResult(False, step, "截图失败（设备可能断开）", trace)
 
-            # 1) 右侧面板是否已是目标「马亚尔·永恒 追忆战」列表？
+            # 1) 右侧面板是否已是目标魔神柱关卡列表？
             panel_items = _safe_items(self._ocr, frame, ROI_QUEST_PANEL)
-            target_rows = find_target_rows(panel_items)
+            target_rows = find_target_rows(panel_items, self._spec)
             if target_rows:
-                trace.append(f"[{step}] 已打开「马亚尔·永恒 追忆战」面板（{len(target_rows)} 行）")
+                trace.append(
+                    f"[{step}] 已打开「{self._spec.quest_label}」面板（{len(target_rows)} 行）"
+                )
                 return DemonNavResult(True, step, "已到魔神柱关卡面板", trace)
 
             # 2) 面板打开但不是目标列表（误开其它区域/其它 boss）→ 关闭退回地图
@@ -420,8 +509,8 @@ class GotoDemonPillar:
                     cluster_attempts = 0
                 prev_stage = "lostbelt_map"
                 map_items = _safe_items(self._ocr, frame, ROI_MAP_AREA)
-                label = find_lostbelt_no3_label(map_items)
-                if label is not None:
+                label = find_lostbelt_label(map_items, self._spec.lostbelt_no)
+                if label is not None and int(label[0]) >= MIN_LABEL_X:
                     x, y, w, _h = label
                     cx = x + w // 2
                     offset = CLUSTER_RETRY_OFFSETS[min(cluster_attempts, len(CLUSTER_RETRY_OFFSETS) - 1)]
@@ -429,11 +518,16 @@ class GotoDemonPillar:
                     self._click(cx, cy)
                     cluster_attempts += 1
                     trace.append(
-                        f"[{step}] 终章地图 → 点 Lostbelt-No.3 晶簇 @ ({cx}, {cy})"
+                        f"[{step}] 终章地图 → 点 {self._lostbelt_label} 晶簇 @ ({cx}, {cy})"
                         f"（标签 {x},{y}，第 {cluster_attempts} 次）"
                     )
                     self._sleep(self._step_wait_s)
                     continue
+                if label is not None:
+                    trace.append(
+                        f"[{step}] {self._lostbelt_label} 标签被左边缘裁切"
+                        f"（x={label[0]}），继续平移让目标区域完整进入视野"
+                    )
 
                 # 地图可见但 OCR 还没读到晶簇标签：先等地图稳定两帧再开始滑动
                 if map_waits < 2:
@@ -442,20 +536,25 @@ class GotoDemonPillar:
                     self._sleep(self._step_wait_s)
                     continue
 
-                # 当前屏幕没看到 No.3 → 按录制实测序列平移地图（每滑一次都重新识别）
-                if self._swipe is not None and swipes_done < len(PAN_SWIPES):
-                    x1, y1, x2, y2, dur = PAN_SWIPES[swipes_done]
+                # 当前屏幕没看到目标标签 → 按录制实测序列平移地图（每滑一次都重新识别）
+                if self._swipe is not None and swipes_done < len(self._pan_swipes):
+                    x1, y1, x2, y2, dur = self._pan_swipes[swipes_done]
                     self._swipe(x1, y1, x2, y2, dur)
                     swipes_done += 1
                     trace.append(
-                        f"[{step}] 地图看不到 No.3 → 平移（{swipes_done}/{len(PAN_SWIPES)}）"
+                        f"[{step}] 地图看不到 {self._lostbelt_label} → 平移"
+                        f"（{swipes_done}/{len(self._pan_swipes)}）"
                         f" ({x1},{y1})→({x2},{y2})"
                     )
                     self._sleep(self._swipe_wait_s)
                     continue
 
-                trace.append(f"[{step}] 已滑动 {swipes_done} 次仍找不到 Lostbelt-No.3 晶簇")
-                return DemonNavResult(False, step, "终章地图上找不到 Lostbelt-No.3", trace)
+                trace.append(
+                    f"[{step}] 已滑动 {swipes_done} 次仍找不到 {self._lostbelt_label} 晶簇"
+                )
+                return DemonNavResult(
+                    False, step, f"终章地图上找不到 {self._lostbelt_label}", trace
+                )
 
             # 4) 主界面 / Ordeal Call 地图：点「终章」入口横幅
             try:
@@ -483,15 +582,16 @@ class GotoDemonPillar:
 
 
 class SelectDemonQuest:
-    """在「马亚尔·永恒 追忆战」面板里定位 **δ 难度** 并点击。
+    """在目标魔神柱关卡面板里定位指定难度行并点击。
 
-    2026-12-26 起列表顶部新增了「追忆战 5 / 追忆战 ε」，δ 不再是最上方一行，
-    且整行 OCR 经常漏掉难度后缀；因此对每个可见目标行做标题尾部 OCR 判定难度
-    （δ 直接命中，或按 5→ε→δ / γ 的上一行推断）；可见行无法确定时先向上滚动
-    列表查找，仍无法确定就 fail-closed 不点任何行，避免误进其它难度。
+    默认目标仍是旧任务「马亚尔·永恒 追忆战 δ」；传 ``spec=SPEC_GAMMA`` 时
+    定位「旋涡·剃刀 追忆战 γ」。对每个可见目标行做标题尾部 OCR 判定难度
+    （直接命中，或按固定行序 5→ε→δ→γ→β 从相邻已识别行换算）；可见行无法
+    确定时按 spec 配置的方向滚动列表查找（δ 向上、γ 先向下再向上），仍无法
+    确定就 fail-closed 不点任何行，避免误进其它难度。
 
-    AP < 40 时通过注入的 ``refill(required) -> bool`` 回调吃果实补体力
-    （由 Custom Action 接到 ``RefillAp``，按魔神柱设置里的指定果实）；补完后
+    AP 不足时通过注入的 ``refill(required) -> bool`` 回调吃果实补体力
+    （由 Custom Action 接到 ``RefillAp``，按本任务设置里的指定果实）；补完后
     轮询等待关卡面板恢复并重读行动力，确认足够再点击。
     """
 
@@ -505,6 +605,8 @@ class SelectDemonQuest:
         refill: Callable[[int], bool] | None = None,
         swipe: Callable[..., bool] | None = None,
         max_scroll_up: int = MAX_PANEL_SCROLL_UP,
+        max_scroll_down: int = MAX_PANEL_SCROLL_DOWN,
+        spec: DemonQuestSpec | None = None,
     ) -> None:
         self._screencap = screencap
         self._click = click
@@ -513,11 +615,13 @@ class SelectDemonQuest:
         self._refill = refill
         self._swipe = swipe
         self._max_scroll_up = max(0, int(max_scroll_up))
+        self._max_scroll_down = max(0, int(max_scroll_down))
+        self._spec = spec or SPEC_DELTA
 
     def _read_rows(self, frame: Any) -> list[tuple[int, int, int, int]]:
-        """读右侧关卡面板当前可见的「马亚尔·永恒 追忆战」行标题框。"""
+        """读右侧关卡面板当前可见的目标魔神柱行标题框。"""
         items = _safe_items(self._ocr, frame, ROI_QUEST_PANEL)
-        return find_target_rows(items)
+        return find_target_rows(items, self._spec)
 
     def _wait_rows_after_refill(
         self, trace: list[str]
@@ -540,35 +644,48 @@ class SelectDemonQuest:
         )
         return frame, rows
 
+    def _next_scroll_direction(self, counts: dict[str, int]) -> str | None:
+        """按规格配置的滚动顺序返回下一个还能滚的方向；都到上限返回 None。"""
+        limits = {"up": self._max_scroll_up, "down": self._max_scroll_down}
+        for direction in self._spec.scroll_directions:
+            if counts.get(direction, 0) < limits.get(direction, 0):
+                return direction
+        return None
+
     def run(self) -> DemonSelectResult:
-        """OCR 关卡列表 → 定位 δ 难度行 → 点击行内空白处。"""
+        """OCR 关卡列表 → 定位目标难度行 → 点击行内空白处。"""
         trace: list[str] = []
+        spec = self._spec
+        symbol = spec.difficulty_symbol
+        ap_cost = int(spec.ap_cost)
         frame = self._screencap()
         if frame is None:
             return DemonSelectResult(False, "截图失败（设备可能断开）", trace=trace)
         rows = self._read_rows(frame)
         if not rows:
-            return DemonSelectResult(False, "面板里找不到「马亚尔·永恒 追忆战」关卡行", trace=trace)
+            return DemonSelectResult(
+                False, f"面板里找不到「{spec.quest_label}」关卡行", trace=trace
+            )
         # 行动力不足时先按指定果实补体力，再重读面板；读不到按原流程继续
         # （调用方仍会在点关后由游戏自己校验 AP）。
         ap = parse_ap(_safe_items(self._ocr, frame, ROI_AP_READOUT))
-        if ap is not None and ap < TARGET_AP_COST:
+        if ap is not None and ap < ap_cost:
             if self._refill is None:
                 return DemonSelectResult(
                     False,
-                    f"行动力不足：当前 AP={ap}，目标关卡需要 {TARGET_AP_COST}（未提供补体力）",
+                    f"行动力不足：当前 AP={ap}，目标关卡需要 {ap_cost}（未提供补体力）",
                     trace=trace,
                 )
-            trace.append(f"行动力不足（{ap}<{TARGET_AP_COST}），尝试吃果实补体力")
+            trace.append(f"行动力不足（{ap}<{ap_cost}），尝试吃果实补体力")
             try:
-                refilled = bool(self._refill(TARGET_AP_COST))
+                refilled = bool(self._refill(ap_cost))
             except Exception as exc:  # noqa: BLE001 - 补体力异常按失败处理
                 trace.append(f"补体力异常：{exc}")
                 refilled = False
             if not refilled:
                 return DemonSelectResult(
                     False,
-                    f"行动力不足（{ap}<{TARGET_AP_COST}）且补体力失败",
+                    f"行动力不足（{ap}<{ap_cost}）且补体力失败",
                     trace=trace,
                 )
             frame, rows = self._wait_rows_after_refill(trace)
@@ -576,60 +693,72 @@ class SelectDemonQuest:
                 return DemonSelectResult(False, "补体力后截图失败（设备可能断开）", trace=trace)
             if not rows:
                 return DemonSelectResult(
-                    False, "补体力后找不到「马亚尔·永恒 追忆战」关卡行", trace=trace
+                    False, f"补体力后找不到「{spec.quest_label}」关卡行", trace=trace
                 )
             ap2 = parse_ap(_safe_items(self._ocr, frame, ROI_AP_READOUT))
             trace.append(f"补体力后 AP={ap2 if ap2 is not None else '?'}")
-            if ap2 is not None and ap2 < TARGET_AP_COST:
+            if ap2 is not None and ap2 < ap_cost:
                 return DemonSelectResult(
                     False,
-                    f"补体力后行动力仍不足（{ap2}<{TARGET_AP_COST}）",
+                    f"补体力后行动力仍不足（{ap2}<{ap_cost}）",
                     trace=trace,
                 )
 
-        # 定位 δ 行：尾部 OCR 判难度；可见行推不出 δ 就向上滚动列表再找。
+        # 定位目标难度行：尾部 OCR 判难度；可见行推不出时按 spec 配置方向滚动。
         box: tuple[int, int, int, int] | None = None
         basis = ""
-        scrolls = 0
+        scroll_counts = {"up": 0, "down": 0}
         while True:
-            box, basis = choose_delta_row(self._ocr, frame, rows, trace)
+            box, basis = choose_target_row(
+                self._ocr, frame, rows, target=spec.difficulty, trace=trace
+            )
             if box is not None:
                 break
-            if self._swipe is None or scrolls >= self._max_scroll_up:
+            direction = self._next_scroll_direction(scroll_counts)
+            if self._swipe is None or direction is None:
                 break
-            x1, y1, x2, y2, duration = PANEL_SCROLL_UP
+            if direction == "down":
+                x1, y1, x2, y2, duration = PANEL_SCROLL_DOWN
+                direction_cn = "向下"
+            else:
+                x1, y1, x2, y2, duration = PANEL_SCROLL_UP
+                direction_cn = "向上"
             try:
                 swiped = bool(self._swipe(x1, y1, x2, y2, duration))
             except Exception:  # noqa: BLE001 - 滑动异常按失败处理
                 swiped = False
             if not swiped:
-                trace.append("向上滚动关卡列表失败，终止查找 δ")
+                trace.append(f"{direction_cn}滚动关卡列表失败，终止查找 {symbol}")
                 break
-            scrolls += 1
+            scroll_counts[direction] += 1
             self._sleep(PANEL_SCROLL_WAIT_S)
             frame = self._screencap()
             if frame is None:
                 return DemonSelectResult(
-                    False, "滚动查找 δ 后截图失败（设备可能断开）", trace=trace
+                    False, f"滚动查找 {symbol} 后截图失败（设备可能断开）", trace=trace
                 )
             rows = self._read_rows(frame)
             if not rows:
                 return DemonSelectResult(
-                    False, "滚动后找不到「马亚尔·永恒 追忆战」关卡行", trace=trace
+                    False, f"滚动后找不到「{spec.quest_label}」关卡行", trace=trace
                 )
+            limit = (
+                self._max_scroll_down if direction == "down" else self._max_scroll_up
+            )
             trace.append(
-                f"当前可见行无法确定 δ → 向上滚动关卡列表（{scrolls}/{self._max_scroll_up}）"
+                f"当前可见行无法确定 {symbol} → {direction_cn}滚动关卡列表"
+                f"（{scroll_counts[direction]}/{limit}）"
             )
         if box is None:
             return DemonSelectResult(
                 False,
-                "无法确定 δ 难度关卡行（拒绝点选其它难度，请检查列表是否改版）",
+                f"无法确定 {symbol} 难度关卡行（拒绝点选其它难度，请检查列表是否改版）",
                 trace=trace,
             )
         point = row_click_point(box)
         ok = self._click(*point)
         trace.append(
-            f"目标关卡行 δ（依据：{basis}）: box={box} → 点击 @ {point}"
+            f"目标关卡行 {symbol}（依据：{basis}）: box={box} → 点击 @ {point}"
             f"（{'成功' if ok else '失败'}）"
         )
         self._sleep(0.6)
@@ -644,9 +773,12 @@ def build_goto_demon_pillar(
     *,
     swipe: Callable[..., bool] | None = None,
     sleep: Callable[[float], None] | None = None,
+    spec: DemonQuestSpec | None = None,
 ) -> GotoDemonPillar:
-    """构造进本导航器。"""
-    return GotoDemonPillar(screencap, click, library, ocr, swipe=swipe, sleep=sleep)
+    """构造进本导航器；``spec`` 指定目标魔神柱关卡（默认旧马亚尔 δ）。"""
+    return GotoDemonPillar(
+        screencap, click, library, ocr, swipe=swipe, sleep=sleep, spec=spec
+    )
 
 
 def build_select_demon_quest(
@@ -657,8 +789,9 @@ def build_select_demon_quest(
     sleep: Callable[[float], None] | None = None,
     refill: Callable[[int], bool] | None = None,
     swipe: Callable[..., bool] | None = None,
+    spec: DemonQuestSpec | None = None,
 ) -> SelectDemonQuest:
-    """构造选关器。``refill`` 为 AP 不足时的补体力回调；``swipe`` 用于滚动列表找 δ。"""
+    """构造选关器；``refill`` 为 AP 不足补体力回调，``spec`` 指定目标魔神柱关卡。"""
     return SelectDemonQuest(
         screencap,
         click,
@@ -666,13 +799,18 @@ def build_select_demon_quest(
         sleep=sleep,
         refill=refill,
         swipe=swipe,
+        spec=spec,
     )
 
 
 __all__ = [
     "CLUSTER_OFFSET_Y",
+    "MIN_LABEL_X",
     "PANEL_CLOSE_FALLBACK",
+    "PANEL_SCROLL_DOWN",
+    "PANEL_SCROLL_UP",
     "PAN_SWIPES",
+    "PAN_SWIPES_NO4_EXTRA",
     "ROI_QUEST_PANEL",
     "DemonNavResult",
     "DemonSelectResult",
@@ -681,9 +819,11 @@ __all__ = [
     "build_goto_demon_pillar",
     "build_select_demon_quest",
     "choose_delta_row",
+    "choose_target_row",
     "classify_difficulty_text",
     "classify_row_difficulty",
     "difficulty_suffix",
+    "find_lostbelt_label",
     "find_lostbelt_no3_label",
     "find_target_rows",
     "is_lostbelt_map",

@@ -65,6 +65,12 @@ SUPPORT_TAG_Y0, SUPPORT_TAG_Y1 = 385, 460
 #: 被选中的卡会出现圆形「行动一 / 行动二 / 行动三」标签；2026-12-26 实机
 #: 07:29/11:32 排查时用真实 OCR 验证可读出「行动一」「行动」等文本。
 CARD_SELECTED_OCR_ROI = (0, 380, 1280, 340)
+#: 出卡阶段上方宝具卡区域的已选中标签 OCR ROI（2026-12-26 实机截图实测：
+#: 3 号位支援奥尔加玛丽宝具被选中后「行动一」标签框约 (761,180,187,69)）。
+NP_SELECTED_OCR_ROI = (250, 120, 780, 190)
+#: ``selected_card_slots`` 里宝具卡槽位的编码偏移（返回 10+slot，如 3 号位=13），
+#: 与下排指令卡槽位 0~4 区分，供 runtime 取消选中时调用 select_np。
+NP_SLOT_TOKEN_BASE = 10
 
 
 @dataclass(frozen=True)
@@ -164,7 +170,7 @@ def _support_tag_hits(frame: Any, library: Any) -> list[bool]:
 
 
 def selected_card_slots(frame: Any, ocr: Any = None) -> tuple[int, ...] | None:
-    """用 OCR 识别当前已经选中的指令卡槽位（0~4，升序）；无法判断返回 None。
+    """用 OCR 识别当前已经选中的指令卡/宝具卡（无法判断返回 None）。
 
     为什么需要它：runtime 执行完 3 次选卡点击后只看内部计数 done_cards=3，
     如果点击被出卡入场动画/卡顿吞掉（2026-12-26 11:32 实机：连点 3 张全被吞，
@@ -173,8 +179,11 @@ def selected_card_slots(frame: Any, ocr: Any = None) -> tuple[int, ...] | None:
     未选中/未满时交给 runtime 重选。
 
     识别信号：选中卡上的「行动一 / 行动二 / 行动三」标签（OCR 偶尔只读出
-    「行动」或把「动」读成「動」，按核心词「行动/行動」匹配）；用文字框中心 x
-    归到最近的手牌中心（CARD_CX）。
+    「行动」或把「动」读成「動」，按核心词「行动/行動」匹配）：
+    - 下排指令卡：文字框中心 x 归到最近的手牌中心（CARD_CX），返回槽位 0~4；
+    - 上排宝具卡（2026-12-26 新脚本会选支援位宝具）：文字框中心 x 归到最近
+      宝具卡槽位，返回 ``10 + slot``（如 3 号位宝具=13），供 runtime 取消时
+      调用 ``executor.select_np(slot)`` 而不是当成下排卡点击。
     """
     if ocr is None:
         return None
@@ -182,19 +191,29 @@ def selected_card_slots(frame: Any, ocr: Any = None) -> tuple[int, ...] | None:
         binder = getattr(ocr, "with_frame", None)
         bound = binder(frame) if callable(binder) else ocr
         fn = getattr(bound, "items", None)
-        if callable(fn):
-            items = fn(CARD_SELECTED_OCR_ROI) or []
-        elif callable(bound):
-            try:
-                items = bound(frame, CARD_SELECTED_OCR_ROI) or []
-            except TypeError:
-                items = bound(CARD_SELECTED_OCR_ROI) or []
-        else:
+
+        def _read_roi(roi: tuple[int, int, int, int]) -> list[Any] | None:
+            if callable(fn):
+                return list(fn(roi) or [])
+            if callable(bound):
+                try:
+                    return list(bound(frame, roi) or [])
+                except TypeError:
+                    return list(bound(roi) or [])
             return None
+
+        card_items = _read_roi(CARD_SELECTED_OCR_ROI)
+        if card_items is None:
+            return None
+        try:
+            np_items = _read_roi(NP_SELECTED_OCR_ROI) or []
+        except Exception:  # noqa: BLE001 - 宝具标签可选用，读失败不影响下排校验
+            np_items = []
     except Exception:  # noqa: BLE001 - OCR 异常时按无法判断处理
         return None
-    slots: set[int] = set()
-    for item in items:
+
+    tokens: set[int] = set()
+    for item in card_items:
         try:
             text, box = item
         except (TypeError, ValueError):
@@ -208,8 +227,35 @@ def selected_card_slots(frame: Any, ocr: Any = None) -> tuple[int, ...] | None:
             continue
         cx = x + w / 2
         slot = min(range(len(CARD_CX)), key=lambda i: abs(CARD_CX[i] - cx))
-        slots.add(slot)
-    return tuple(sorted(slots))
+        tokens.add(slot)
+
+    if np_items:
+        from agent.battle.coords import NP_CARD_CLICK_BY_SLOT  # noqa: PLC0415
+
+        np_slots = sorted(NP_CARD_CLICK_BY_SLOT)
+        for item in np_items:
+            try:
+                text, box = item
+            except (TypeError, ValueError):
+                continue
+            compact = "".join(str(text).split())
+            if "行动" not in compact and "行動" not in compact:
+                continue
+            try:
+                x, _y, w, h = (int(float(v)) for v in box)
+            except (TypeError, ValueError):
+                continue
+            # 只认上方宝具卡区域内的标签（下排手牌 y 通常 440+），避免某些
+            # OCR 实现忽略 ROI 时把下排「行动」标签误当宝具卡选中。
+            if _y + h / 2 >= 330:
+                continue
+            cx = x + w / 2
+            slot = min(
+                np_slots,
+                key=lambda i: abs(NP_CARD_CLICK_BY_SLOT[i][0] - cx),
+            )
+            tokens.add(NP_SLOT_TOKEN_BASE + int(slot))
+    return tuple(sorted(tokens))
 
 
 def read_hand(frame: Any, library: Any = None) -> HandState:

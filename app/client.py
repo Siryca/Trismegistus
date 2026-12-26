@@ -27,6 +27,7 @@ from agent.flow.daily_config import (
 from agent.flow.demon_pillar_config import (
     INFINITE_QUEUE_SUFFIX,
     TASK_ENTRY as DEMON_TASK_ENTRY,
+    is_demon_entry,
 )
 from agent.infra.logging import get_logger
 from agent.infra.paths import paths as get_paths
@@ -113,13 +114,16 @@ def expand_task_queue(
     daily_runs: int = 1,
     demon_runs: int = 1,
     demon_infinite: bool = False,
+    demon_configs: dict[str, tuple[int, bool]] | None = None,
 ) -> list[tuple[str, str]]:
-    """把任务队列按「每日任务 / 魔神柱战」的运行次数展开成顺序队列项。
+    """把任务队列按「每日任务 / 魔神柱任务」的运行次数展开成顺序队列项。
 
     - `entry == DAILY_TASK_ENTRY`（每日任务）按 ``daily_runs`` 展开成 N 条；
-    - `entry == DEMON_TASK_ENTRY`（魔神柱战）在 ``demon_infinite=True`` 时只保留
-      一条带「（无限次）」后缀的队列项，由 TaskWorker 循环执行直到手动停止或
-      失败；否则按 ``demon_runs`` 展开成 N 条，标签写成「标签（第 1/5 次）」…
+    - 任意魔神柱任务入口（δ / γ）在无限次数时只保留一条带「（无限次）」后缀的
+      队列项，由 TaskWorker 循环执行直到手动停止或失败；否则按运行次数展开成 N 条，
+      标签写成「标签（第 1/5 次）」。``demon_configs`` 可按 entry 分别指定
+      ``(runs, infinite)``；未提供时旧 δ 入口继续沿用 ``demon_runs`` /
+      ``demon_infinite``（兼容旧测试/调用），其它魔神柱入口按 1 次处理。
     - 其它任务原样保留；有限次数非法/越界按 1~99 归一（normalize_runs）。
     - 重复项仍是同一个 pipeline entry：每一项都是一轮完整流程。
     """
@@ -127,13 +131,27 @@ def expand_task_queue(
     demon_count = normalize_runs(demon_runs)
     out: list[tuple[str, str]] = []
     for label, entry in tasks:
+        infinite = False
         if entry == DAILY_TASK_ENTRY:
             count = runs
-        elif entry == DEMON_TASK_ENTRY:
-            if demon_infinite:
+        elif is_demon_entry(entry):
+            entry_cfg = (demon_configs or {}).get(entry)
+            if entry_cfg is not None:
+                try:
+                    count = normalize_runs(entry_cfg[0])
+                    infinite = bool(entry_cfg[1])
+                except (TypeError, ValueError, IndexError):
+                    count = 1
+                    infinite = False
+            elif entry == DEMON_TASK_ENTRY:
+                count = demon_count
+                infinite = bool(demon_infinite)
+            else:
+                count = 1
+                infinite = False
+            if infinite:
                 out.append((f"{label}{INFINITE_QUEUE_SUFFIX}", entry))
                 continue
-            count = demon_count
         else:
             count = 1
         if count > 1:

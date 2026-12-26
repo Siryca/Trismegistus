@@ -156,41 +156,114 @@ class TestReturnHomeContinuous(unittest.TestCase):
         self.assertGreater(clicks[0][0], 650, "应点右侧「连续出击」而不是左侧「关闭」")
         self.assertEqual(continued, [True])
 
-    def test_insufficient_ap_closes_dialog_instead_of_continue(self):
-        from agent.flow.return_home import ReturnHome
+    def test_insufficient_ap_clicks_continue_refills_fruit_and_waits_support(self):
+        """连续作战 AP 不足：点连续出击 → 行动力回复页吃指定果实 → 直接等助战选择页。
 
-        frames = [self.repeat, self.home]
-        state = {"i": 0}
+        2026-12-26 新流程：不再关闭弹窗回首页；确认果实后不点回复页关闭，
+        游戏自动进入助战选择页（连续战斗没有队伍确认页）。
+        """
+        from agent.flow.refill_ap import (
+            CONFIRM_OK,
+            CONFIRM_ROI,
+            ROI_FRUIT_LIST,
+            TPL_RECOVER_TITLE,
+        )
+        from agent.flow.return_home import (
+            REPEAT_AP_ROI,
+            TPL_REPEAT_BTN,
+            TPL_SUPPORT_MARKER,
+            ReturnHome,
+        )
+
+        class _Hit:
+            def __init__(self, center=(0, 0)):
+                self.matched = True
+                self.center = center
+                self.score = 1.0
+
+        class _Miss:
+            matched = False
+            center = (0, 0)
+            score = 0.0
+
+        class _Lib:
+            def match(self, frame, tpl, roi=None):
+                if tpl == TPL_REPEAT_BTN and frame == "repeat":
+                    return _Hit((800, 560))
+                if tpl == TPL_RECOVER_TITLE and frame == "recover":
+                    return _Hit()
+                if tpl == TPL_SUPPORT_MARKER and frame == "support":
+                    return _Hit()
+                return _Miss()
+
+        class _Ocr:
+            """按当前帧返回连续出击 AP / 果实行 / 确认弹窗文案。"""
+
+            def __init__(self):
+                self.frame = None
+
+            def with_frame(self, frame):
+                self.frame = frame
+                return self
+
+            def __call__(self, frame, roi):
+                return self.with_frame(frame).items(roi)
+
+            def items(self, roi):
+                frame = self.frame
+                if frame == "repeat" and tuple(roi) == tuple(REPEAT_AP_ROI):
+                    return [("行动力现在：30/139", (483, 328, 313, 34))]
+                if frame == "recover" and tuple(roi) == tuple(ROI_FRUIT_LIST):
+                    return [("黄金果实", (454, 273, 118, 38))]
+                if frame == "confirm" and tuple(roi) == tuple(CONFIRM_ROI):
+                    return [("是否执行？", (500, 300, 200, 40))]
+                return []
+
+        state = {"frame": "repeat"}
         clicks: list[tuple[int, int]] = []
-        continued = []
+        continued: list[bool] = []
 
         def grab():
-            return frames[min(state["i"], len(frames) - 1)]
+            return state["frame"]
 
         def click(x, y):
             clicks.append((x, y))
-            if y > 500 and x < 600:
-                state["i"] = 1
+            if state["frame"] == "repeat" and x > 650:
+                # 点右侧「连续出击」：体力不足时游戏进入行动力回复页
+                state["frame"] = "recover"
+            elif state["frame"] == "recover" and y != 560:
+                # 点黄金果实行 → 弹出「是否执行？」确认
+                state["frame"] = "confirm"
+            elif state["frame"] == "confirm" and (x, y) == CONFIRM_OK:
+                # 点「决定」后确认弹窗消失，游戏直接进入下一轮助战选择页
+                state["frame"] = "support"
             return True
 
         rh = ReturnHome(
             grab,
             click,
-            self.lib,
+            _Lib(),
             sleep=lambda _s: None,
-            ocr=_RepeatOcr("行动力现在：30/139"),
+            ocr=_Ocr(),
             continue_battles=True,
             continue_ap_cost=40,
             on_continue=lambda: continued.append(True),
-            support_wait_attempts=1,
+            support_wait_attempts=8,
             support_wait_s=0,
+            continue_fruit="黄金果实",
         )
         result = rh.run()
         self.assertTrue(result.ok, f"{result.reason} / {result.trace}")
-        self.assertFalse(result.continued)
-        self.assertEqual(len(clicks), 1)
-        self.assertLess(clicks[0][0], 600, "AP 不足应点「关闭」回首页补体力")
-        self.assertEqual(continued, [])
+        self.assertTrue(result.continued)
+        self.assertEqual(continued, [True])
+        # 第 1 击点右侧「连续出击」，第 2 击点果实行，第 3 击点确认「决定」；
+        # 绝不能点「关闭」回首页，也不能点回复页底部关闭 (640,616)。
+        self.assertEqual(clicks[0], (800, 560), "应点右侧「连续出击」按钮")
+        self.assertEqual(clicks[1], (640, 292))
+        self.assertEqual(clicks[2], CONFIRM_OK)
+        self.assertEqual(len(clicks), 3)
+        self.assertNotIn((640, 616), clicks)
+        self.assertTrue(any("黄金果实" in line for line in result.trace))
 
     def test_last_run_still_closes_dialog(self):
         from agent.flow.return_home import ReturnHome

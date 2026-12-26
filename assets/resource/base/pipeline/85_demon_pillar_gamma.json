@@ -1,0 +1,108 @@
+{
+  "魔神柱γ-调度": {
+    "doc": "「魔神柱战·旋涡γ」任务入口（任务页运行次数 1~99 或无限次数由客户端/CLI 在外层展开）。\n\n目标关卡：终章 2.0「人理许称天球 马里斯·迦勒底亚斯」→ Lostbelt No.4 →「旋涡·剃刀 追忆战 γ」（按标题尾部难度 OCR 识别 γ，实机整行 OCR 可能把 γ 读成 Y；AP40，第四个难度）。\n\n链路：魔神柱γ-续战入口（Custom demon_run_entry，参数 quest=gamma：若上一轮胜利后已选择连续出击并停在助战选择页，则重新登记任务级助战与旋涡γ固定打法脚本并直接改道「助战-选择」，否则走正常归位流程）→ 魔神柱γ-归位（ensure_home）→ 魔神柱γ-确认主界面 → 魔神柱γ-进入副本（Custom goto_demon_pillar，Lostbelt-No.4 晶簇，当前屏看不到时先按实测序列平移，标签被左边缘裁切则继续平移）→ 魔神柱γ-选关卡（Custom select_demon_quest，OCR 右侧面板「旋涡/剃刀 + 追忆战」行并按尾部 OCR 定位 γ；AP<40 自动吃本任务设置的果实补体力）→ 助战-选择（本任务指定助战优先，留空走全局）→ 战斗-识别出战从者 → 战斗-点开始任务 → 战斗-进入战斗（auto_battle 启用 demon_pillar_gamma 固定三回合打法脚本；非最终轮连续作战，AP 不足时自动吃果实后直接回助战选择页）→ 收尾回主界面。",
+    "next": [
+      "魔神柱γ-续战入口"
+    ],
+    "max_hit": 1
+  },
+  "魔神柱γ-续战入口": {
+    "doc": "旋涡γ每轮入口的连续作战路由（Custom Action demon_run_entry，quest=gamma）。运行次数 > 1 或无限次数时，上一轮胜利后在连续出击弹窗选择「连续出击」（体力不足则自动吃果实）并停在助战选择页；本节点检测到连续作战就绪且画面确为助战选择页，就重新登记旋涡γ任务级指定助战与 demon_pillar_gamma 固定打法脚本，并 override_next 直接进入「助战-选择」；否则走默认 next「魔神柱γ-归位」完整流程。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "demon_run_entry",
+        "custom_action_param": {
+          "quest": "gamma"
+        }
+      }
+    },
+    "post_delay": 400,
+    "next": [
+      "魔神柱γ-归位"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱γ-归位": {
+    "doc": "把界面归位到主界面（Custom Action ensure_home）：支持从 Lostbelt 地图 / Ordeal Call 地图的「返回」或「管理室」逐层退回，从关卡列表「关闭」退回，以及弹窗/登录页等归位；认不出画面只等待不乱点。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "ensure_home"
+      }
+    },
+    "post_delay": 800,
+    "focus": {
+      "Node.Action.Succeeded": "已归位到主界面"
+    },
+    "next": [
+      "魔神柱γ-确认主界面"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱γ-确认主界面": {
+    "doc": "显式确认主界面锚点（左上「通知」标签）。识别不到说明没归位成功，直接失败而不是在状态不明时往下点。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "main_ui.png",
+        "roi": [
+          40,
+          0,
+          140,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "魔神柱γ-进入副本"
+    ]
+  },
+  "魔神柱γ-进入副本": {
+    "doc": "终章 2.0 旋涡γ进本导航（Custom Action goto_demon_pillar，quest=gamma）：主界面/Ordeal Call 地图点「终章」入口 → Lostbelt 地图 OCR 找 Lostbelt-No.4 晶簇（不硬记坐标；旧 4 段平移后 No.4 标签仍贴在左边缘，故追加向右拖动，每次滑动后重新 OCR，看到完整标签就停止）→ 右侧面板出现「旋涡·剃刀 追忆战」行即成功。失败交给 on_error 页面回退。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "goto_demon_pillar",
+        "custom_action_param": {
+          "quest": "gamma"
+        }
+      }
+    },
+    "post_delay": 800,
+    "next": [
+      "魔神柱γ-选关卡"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱γ-选关卡": {
+    "doc": "在已打开的「旋涡·剃刀 追忆战」面板选目标关卡 γ（Custom Action select_demon_quest，quest=gamma）：OCR 右侧面板所有含「旋涡/剃刀」+「追忆战」的标题行，对每行标题尾部再做难度 OCR 识别 γ（兼容 OCR 把 γ 读成 Y；也支持按固定顺序 5→ε→δ→γ→β 从相邻已识别行换算）；可见行无法确定时先向下滚动列表查找（仍找不到再向上滚），仍无法确定则 fail-closed 不点，避免误选其它难度；点击行内右侧空白区。先 OCR 左下行动力，AP<40 时按本任务「魔神柱战设置」里的指定果实（默认黄金果实）自动补体力，补完等待面板恢复并确认 AP 足够再选关。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "select_demon_quest",
+        "custom_action_param": {
+          "quest": "gamma"
+        }
+      }
+    },
+    "post_delay": 1500,
+    "next": [
+      "助战-选择",
+      "战斗-识别出战从者"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  }
+}

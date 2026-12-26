@@ -61,15 +61,39 @@ class AutoBattleAction(CustomAction):
             battle_script = context.get_battle_script()
             context.clear_battle_script()
             plan = None
+            # 连续作战 AP 不足时补体力用的果实：按当前专用的魔神柱任务配置取，
+            # 没配置/普通任务回落默认黄金果实（build_return_home 内部归一）。
+            continue_fruit = None
             if battle_script:
+                from agent.battle.demon_pillar_gamma_script import (  # noqa: PLC0415
+                    BATTLE_SCRIPT_DEMON_PILLAR_GAMMA,
+                    DemonPillarGammaBattle,
+                )
                 from agent.battle.demon_pillar_script import (  # noqa: PLC0415
                     BATTLE_SCRIPT_DEMON_PILLAR,
                     DemonPillarBattle,
                 )
+                from agent.flow.demon_tasks import spec_for_battle_script  # noqa: PLC0415
+
+                spec = spec_for_battle_script(battle_script)
+                if spec is not None:
+                    try:
+                        from agent.flow.demon_pillar_config import (  # noqa: PLC0415
+                            DemonPillarConfigStore,
+                        )
+
+                        continue_fruit = DemonPillarConfigStore(
+                            entry=spec.entry
+                        ).load().fruit
+                    except Exception:  # noqa: BLE001 - 读取失败回落默认黄金果实
+                        continue_fruit = None
 
                 if battle_script == BATTLE_SCRIPT_DEMON_PILLAR:
                     plan = DemonPillarBattle()
-                    log.info("本场启用魔神柱战固定打法脚本（助战卡识别 + 两回合流程）")
+                    log.info("本场启用魔神柱战固定打法脚本（马亚尔δ · 两回合流程）")
+                elif battle_script == BATTLE_SCRIPT_DEMON_PILLAR_GAMMA:
+                    plan = DemonPillarGammaBattle()
+                    log.info("本场启用魔神柱战固定打法脚本（旋涡γ · 三回合流程）")
                 else:
                     log.warning("未知的专用战斗脚本 %r，回退通用自动战斗", battle_script)
 
@@ -107,8 +131,8 @@ class AutoBattleAction(CustomAction):
                 # （见 agent/flow/return_home.py 与 ADR-014）。
                 # 运行次数 > 1 的魔神柱战非最终轮：continue_battles=True 时在
                 # 连续出击弹窗点「连续出击」并停在下一轮助战选择页，同时回调
-                # 置位进程级 continuous_ready；AP 不足时收尾器自动关闭弹窗回首页，
-                # 由下一轮选关动作自动吃果实补体力。
+                # 置位进程级 continuous_ready；AP 不足时点连续出击进入行动力
+                # 回复页，按本任务配置的果实补体力后直接进入助战选择页。
                 return_home=build_return_home(
                     screencap,
                     click,
@@ -119,6 +143,8 @@ class AutoBattleAction(CustomAction):
                     continue_ap_cost=40,
                     on_continue=lambda: context.set_continuous_ready(True),
                     stop_probe=lambda: context.stop_requested(context_),
+                    continue_fruit=continue_fruit,
+                    swipe=context.swipe_adapter(context_),
                 ),
                 # 注意：这里**不要**注入画面静止等待（2026-11-10 实测否决）。
                 # 战斗画面背景一直在动，整帧相似度只有 0.9957~0.9972，永远达不到

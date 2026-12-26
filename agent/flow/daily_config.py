@@ -454,15 +454,15 @@ def runs_for_entry(
     """该任务入口的运行次数：每日任务 / 魔神柱战各读自己的配置，其它任务恒为 1。"""
     key = str(entry or "").strip()
     if key != TASK_ENTRY:
-        # 终章 2.0 魔神柱战有独立配置 config/demon_pillar.json（运行次数 1~99）
+        # 终章 2.0 魔神柱任务（δ / γ）各有独立配置（运行次数 1~99）。
         try:
             from agent.flow.demon_pillar_config import (  # noqa: PLC0415
-                TASK_ENTRY as DEMON_ENTRY,
+                is_demon_entry,
                 runs_for_entry as demon_runs_for_entry,
             )
         except Exception:  # noqa: BLE001 - 可选模块异常不影响每日任务
             return DEFAULT_RUNS
-        if key == DEMON_ENTRY:
+        if is_demon_entry(key):
             return demon_runs_for_entry(key, demon_store)
         return DEFAULT_RUNS
     try:

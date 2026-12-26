@@ -49,6 +49,8 @@ from typing import Any, Callable, Protocol
 
 from agent.battle.end_screens import bond_levelup_tap_point, is_new_result_stage
 from agent.battle.perception import BattlePhase
+from agent.flow.daily_config import DEFAULT_FRUIT, normalize_fruit
+from agent.flow.refill_ap import TPL_RECOVER_TITLE, RefillAp
 from agent.infra.runtime_settings import (
     DEFAULT_FRIEND_REQUEST,
     FRIEND_REQUEST_APPLY,
@@ -95,8 +97,9 @@ TPL_SUPPORT_MARKER = "助战选择界面标记.png"
 ROI_SUPPORT_MARKER = (980, 0, 320, 75)
 
 #: 连续出击确认弹窗里「行动力 现在：X/Y」的 OCR 区域（1280×720）。
-#: 实测 OCR 能整段读出 `行动力现在：126/139`；用于判断下一轮 AP 是否够用，
-#: 不够就先关闭弹窗回主界面，再由下一轮正常选关流程自动吃果实。
+#: 实测 OCR 能整段读出 `行动力现在：126/139`；用于判断下一轮 AP 是否够用。
+#: 不够时仍点「连续出击」：游戏会进入行动力回复页，由本收尾器用指定果实补
+#: 体力，确认后直接进入下一轮助战选择页（连续战斗没有队伍确认页）。
 REPEAT_AP_ROI = (460, 270, 380, 120)
 
 #: 战斗内正在加载 / 已进入战斗的主画面标记：连续作战选完助战后若直接开战，
@@ -179,6 +182,8 @@ class ReturnHome:
         support_wait_attempts: int = 60,
         support_wait_s: float = 0.5,
         stop_probe: Callable[[], bool] | None = None,
+        continue_fruit: str = DEFAULT_FRUIT,
+        swipe: Callable[..., bool] | None = None,
     ) -> None:
         self._screencap = screencap
         self._click = click
@@ -193,15 +198,17 @@ class ReturnHome:
         # 终章 2.0 新结算画面的 OCR 识别器（MaaFWOcr 或离线替身）。
         # 可不传（旧单测 / 旧结算依赖模板即可）；生产由 auto_battle 注入。
         self._ocr = ocr
-        # 连续作战：本轮之后还有下一轮时，连击弹窗选「连续出击」；AP 不足则不选，
-        # 关闭弹窗回首页由下一轮正常选关流程自动吃果实。回调用于把「已就绪」写入
-        # 进程级上下文，供下一轮入口动作直接路由到助战选择。
+        # 连续作战：本轮之后还有下一轮时，连击弹窗选「连续出击」并停在下一轮
+        # 助战选择页。AP 不足时不关闭弹窗，而是点连续出击进入行动力回复页，
+        # 用 `continue_fruit` 指定的果实补体力，确认后直接等助战选择页出现。
         self._continue_battles = bool(continue_battles)
         self._continue_ap_cost = max(0, int(continue_ap_cost))
         self._on_continue = on_continue
         self._support_wait_attempts = max(1, int(support_wait_attempts))
         self._support_wait_s = max(0.0, float(support_wait_s))
         self._stop_probe = stop_probe
+        self._continue_fruit = normalize_fruit(continue_fruit)
+        self._swipe = swipe
 
     # ---- 判别 ----
 
@@ -339,6 +346,97 @@ class ReturnHome:
                 return True
         return False
 
+    def _is_recover_page(self, frame) -> bool:
+        """当前帧是否为「行动力回复页」（连续出击 AP 不足后跳转的页面）。"""
+        try:
+            hit = self._library.match(frame, TPL_RECOVER_TITLE)
+        except Exception:  # noqa: BLE001
+            return False
+        return bool(getattr(hit, "matched", False))
+
+    def _ocr_read(self, frame, roi):
+        """把 self._ocr（MaaFWOcr 或替身）适配为 ``(frame, roi) -> items`` 回调。"""
+        if self._ocr is None:
+            return []
+        binder = getattr(self._ocr, "with_frame", None)
+        bound = binder(frame) if callable(binder) else self._ocr
+        fn = getattr(bound, "items", None)
+        if callable(fn):
+            return list(fn(roi) or [])
+        if callable(bound):
+            try:
+                return list(bound(frame, roi) or [])
+            except TypeError:
+                return list(bound(roi) or [])
+        return []
+
+    def _refill_on_open_recover_page(
+        self, frame, trace: list[str]
+    ) -> tuple[bool, str]:
+        """在已打开的行动力回复页用指定果实补体力（确认后不点关闭）。"""
+        if self._ocr is None:
+            return False, "未提供 OCR，无法在行动力回复页选择果实"
+        helper = RefillAp(
+            self._screencap,
+            self._click,
+            self._library,
+            self._ocr_read,
+            sleep=self._sleep,
+            fruit=self._continue_fruit,
+            swipe=self._swipe,
+        )
+        refill_trace: list[str] = []
+        ok, reason = helper.use_on_open_recover_page(frame, refill_trace)
+        for line in refill_trace:
+            trace.append(f"[补体力] {line}")
+        return ok, reason
+
+    def _wait_continue_or_refill(
+        self, trace: list[str]
+    ) -> tuple[str, str]:
+        """点「连续出击」后轮询：等助战选择页；若出现行动力回复页则自动补果实。
+
+        Returns:
+            ``(outcome, message)``：
+            - ``"support"``：已到助战选择页（可能是无需补体力，或补体力后到达）；
+            - ``"refill_failed"``：补体力失败（message 为原因）；
+            - ``"stopped"``：收到停止信号；
+            - ``"timeout"``：等待预算内两种页面都没出现（调用方继续外层循环）。
+        """
+        refilled = False
+        for attempt in range(1, self._support_wait_attempts + 1):
+            if self._stop_probe is not None and self._stop_probe():
+                return "stopped", "收到停止信号，收尾中止"
+            self._sleep(self._support_wait_s)
+            frame = self._screencap()
+            if frame is None:
+                continue
+            if self._is_support_page(frame):
+                return (
+                    "support",
+                    "已使用果实补体力并进入助战选择页" if refilled else "",
+                )
+            if self._is_recover_page(frame) and not refilled:
+                trace.append(
+                    f"[{attempt}] 连续出击后进入行动力回复页，"
+                    f"按设置使用{self._continue_fruit}补体力"
+                )
+                ok, reason = self._refill_on_open_recover_page(frame, trace)
+                if not ok:
+                    return "refill_failed", reason
+                refilled = True
+                trace.append(
+                    f"[{attempt}] 已使用{self._continue_fruit}，等待自动进入助战选择页"
+                    "（不点回复页关闭）"
+                )
+                continue
+            if self._is_recover_page(frame) and refilled:
+                # 已确认使用果实：不重复吃果实，也不点关闭，继续等游戏自动跳转。
+                continue
+        if refilled:
+            return "refill_failed", "使用果实后未看到助战选择页（未点回复页关闭）"
+        return "timeout", ""
+
     # ---- 状态机 ----
 
     def _decide(self, frame) -> tuple[str, tuple[int, int] | None]:
@@ -391,9 +489,9 @@ class ReturnHome:
                 and ap is not None
                 and ap < self._continue_ap_cost
             ):
-                # AP 不够连续作战：先关闭弹窗回首页，下一轮正常选关会按设置
-                # 自动吃果实补体力，避免在弹窗里点连续出击后卡在 AP 不足。
-                return "repeat_close_ap", close_point
+                # AP 不够仍点右侧「连续出击」：游戏会进入行动力回复页，本收尾器
+                # 用任务设置里的指定果实补体力，确认后直接进入助战选择页。
+                return "repeat_continue_refill", repeat_button
             return "repeat_continue", repeat_button
 
         # 战利品面板：点右下「下一步」
@@ -448,22 +546,37 @@ class ReturnHome:
             assert point is not None
             self._click(*point)
             trace.append(f"[{step}] {action} @ {point}")
-            if action == "repeat_continue":
-                # 点「连续出击」后会经过加载进入助战选择页；等到页面出现再结束
-                # 本轮任务，下一轮入口动作才能直接接管。
-                if self._wait_support_page():
-                    trace.append(f"[{step}] 已进入助战选择页，等待下一轮继续")
+            if action in ("repeat_continue", "repeat_continue_refill"):
+                if action == "repeat_continue_refill":
+                    trace.append(
+                        f"[{step}] 行动力不足（<{self._continue_ap_cost}），"
+                        f"仍点连续出击并准备使用{self._continue_fruit}补体力"
+                    )
+                outcome, detail = self._wait_continue_or_refill(trace)
+                if outcome == "stopped":
+                    return ReturnHomeResult(False, step, detail, trace)
+                if outcome == "refill_failed":
+                    return ReturnHomeResult(
+                        False,
+                        step,
+                        f"连续作战补体力失败：{detail}",
+                        trace,
+                    )
+                if outcome == "support":
+                    tail = f"（{detail}）" if detail else ""
+                    trace.append(
+                        f"[{step}] 已进入助战选择页，等待下一轮继续{tail}"
+                    )
                     self._notify_continue()
                     return ReturnHomeResult(
-                        True, step, "已选择连续出击，进入助战选择页", trace, continued=True
+                        True,
+                        step,
+                        f"已选择连续出击，进入助战选择页{tail}",
+                        trace,
+                        continued=True,
                     )
                 trace.append(f"[{step}] 点击连续出击后暂未看到助战选择页，继续等待")
                 continue
-            if action == "repeat_close_ap":
-                trace.append(
-                    f"[{step}] 行动力不足（<{self._continue_ap_cost}），"
-                    "关闭连续出击弹窗回首页（下一轮自动吃果实补体力）"
-                )
             self._sleep(self._step_wait_s)
 
         return ReturnHomeResult(
@@ -485,13 +598,16 @@ def build_return_home(
     continue_ap_cost: int = 40,
     on_continue: Callable[[], None] | None = None,
     stop_probe: Callable[[], bool] | None = None,
+    continue_fruit: str = DEFAULT_FRUIT,
+    swipe: Callable[..., bool] | None = None,
 ) -> ReturnHome:
     """构造收尾器。生产与工具共用同一套逻辑。
 
     ``friend_request`` 不传时读用户设置（``config/runtime.json``，默认拒绝）。
     ``ocr`` 传入 MaaFWOcr（或离线替身）后，可识别终章 2.0 新结算画面。
     ``continue_battles=True`` 时非最终轮在连续出击弹窗点「连续出击」并停在
-    下一轮助战选择页；``on_continue`` 用于通知上层保存连续作战就绪状态。
+    下一轮助战选择页；AP 不足时改为在行动力回复页用 ``continue_fruit`` 补体力
+    后直接进入助战选择页。``swipe`` 用于回复页列表滚动寻找果实行。
     """
     if friend_request is None:
         from agent.infra.runtime_settings import RuntimeSettingsStore  # noqa: PLC0415
@@ -508,6 +624,8 @@ def build_return_home(
         continue_ap_cost=continue_ap_cost,
         on_continue=on_continue,
         stop_probe=stop_probe,
+        continue_fruit=continue_fruit,
+        swipe=swipe,
     )
 
 

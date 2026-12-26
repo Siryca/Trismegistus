@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "channel": "stable",
-  "resource_version": 202612260140,
-  "min_app_version": "0.19.2",
-  "released_at": "2026-12-25T17:17:36+00:00",
+  "resource_version": 202612260200,
+  "min_app_version": "0.19.5",
+  "released_at": "2026-12-26T10:58:21+00:00",
   "rollout": 100,
   "rollout_salt": "maa-fgo",
-  "notes": "本地离线基线（0.19.2，含内置管线版本防线）",
+  "notes": "本地离线基线（0.19.5：旋涡γ魔神柱任务 + 连续作战果实补体力）",
   "files": {
     "resource/base/ce_names_cn.json": {
       "sha256": "9f87fbb63cafa8ba9a557d75d4e274ece7f4d5941c0dbe3a73a18b5684887664",
@@ -59,6 +59,10 @@
     "resource/base/pipeline/80_demon_pillar.json": {
       "sha256": "efc5a1d4c7bcfd34d8731118404adeb2fa1face1fd97865fb0d7655efe62382b",
       "size": 5175
+    },
+    "resource/base/pipeline/85_demon_pillar_gamma.json": {
+      "sha256": "a865a4bbe3f79eb1e775bf58af4d97a2f21448833ad3688389036cd43888d876",
+      "size": 5464
     },
     "resource/base/servant_names_cn.json": {
       "sha256": "95a6f23a99f5b75ef4383a6e97502a0af63a7748ac70000877d8fbae4ec1a4e2",

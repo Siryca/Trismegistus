@@ -22,6 +22,10 @@
 为什么不在 `select_daily` 里直接点：选关需要先知道 AP，补体力又要离开列表；
 拆成独立类后，选关逻辑只依赖一个 `refill(required) -> bool` 回调，失败不会
 误点关卡。
+
+连续作战专用入口：`:meth:`RefillAp.use_on_open_recover_page`` 用于「连续出击
+AP 不足 → 游戏已跳到行动力回复页」的场景——只选果实并确认「决定」，**不点**
+底部关闭，由 `ReturnHome` 等待游戏自动进入下一轮助战选择页（2026-12-26 新流程）。
 """
 
 from __future__ import annotations
@@ -252,6 +256,55 @@ class RefillAp:
             if current is None:
                 return None
         return None
+
+    def use_on_open_recover_page(
+        self,
+        frame: Any,
+        trace: list[str] | None = None,
+    ) -> tuple[bool, str]:
+        """行动力回复页已经打开时用指定果实补一次，确认后**不点底部关闭**。
+
+        连续作战时 AP 不足：在「是否连续进行同一关卡？」弹窗点「连续出击」会
+        直接进入行动力回复页；选果实 → 确认「决定」后游戏自动进入下一轮助战
+        选择页，不再点回复页的关闭按钮（用户 2026-12-26 实机流程）。这里只
+        负责定位果实、确认并等待确认弹窗消失；页面跳转由调用方等待并校验。
+
+        Returns:
+            ``(ok, reason)``；trace 会追加到传入的列表。
+        """
+        lines = trace if trace is not None else []
+        if frame is None:
+            return False, "行动力回复页截图失败"
+        box = self._find_fruit_box(frame, lines)
+        if box is None:
+            return False, f"回复页找不到指定果实：{self._fruit}"
+        point = (FRUIT_CLICK_X, int(box[1]) + int(box[3]) // 2)
+        if not self._click(*point):
+            return False, f"点击{self._fruit}失败"
+        lines.append(f"点击〈{self._fruit}〉行 @ {point}")
+        self._sleep(0.8)
+        confirm_frame = self._screencap()
+        if confirm_frame is None:
+            return False, "确认弹窗截图失败"
+        if not self._confirm_visible(confirm_frame):
+            return False, "未识别到「是否执行？」确认弹窗，已停止（未点决定）"
+        lines.append(f"已识别{self._fruit}确认弹窗")
+        if not self._click(*CONFIRM_OK):
+            return False, "点击「决定」失败"
+
+        confirm_closed = False
+        for _ in range(CLOSE_AFTER_CONFIRM_ATTEMPTS):
+            self._sleep(CLOSE_AFTER_CONFIRM_WAIT_S)
+            after = self._screencap()
+            if after is None:
+                return False, "补体力后截图失败"
+            if not self._confirm_visible(after):
+                confirm_closed = True
+                break
+        if not confirm_closed:
+            return False, "使用果实后确认弹窗未消失"
+        lines.append(f"已使用{self._fruit}，等待进入助战选择页（不点回复页关闭）")
+        return True, ""
 
     def _use_once(self, trace: list[str]) -> tuple[bool, str, int | None]:
         """执行一次「开回复页 → 找果实 → 确认 → 关闭 → 读 AP」。

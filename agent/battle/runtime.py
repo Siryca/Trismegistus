@@ -421,7 +421,10 @@ class BattleRuntime:
                 if state.phase == BattlePhase.CARD and done_cards >= 3:
                     self._card_wait_steps += 1
                     if self._card_wait_steps >= _CARD_CONFIRM_GRACE_STEPS:
-                        from agent.battle.hand import selected_card_slots  # noqa: PLC0415
+                        from agent.battle.hand import (  # noqa: PLC0415
+                            NP_SLOT_TOKEN_BASE,
+                            selected_card_slots,
+                        )
 
                         selected = selected_card_slots(frame, self._np_ocr)
                         self._emit("card_check", selected, turn + 1)
@@ -433,7 +436,14 @@ class BattleRuntime:
                         elif selected is not None and len(selected) < 3:
                             for slot in selected:
                                 try:
-                                    self._executor.select_card(int(slot))
+                                    token = int(slot)
+                                    if token >= NP_SLOT_TOKEN_BASE:
+                                        # 宝具卡选中标签（10+servant_slot）：再点一次取消
+                                        self._executor.select_np(
+                                            token - NP_SLOT_TOKEN_BASE
+                                        )
+                                    else:
+                                        self._executor.select_card(token)
                                 except Exception:  # noqa: BLE001 - 取消选中失败不阻塞后续
                                     pass
                             self._emit(

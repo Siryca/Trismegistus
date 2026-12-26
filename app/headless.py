@@ -139,7 +139,7 @@ def _run_task(task: str, region: str = "cn") -> int:
     # 魔神柱战配置勾选「无限次数」时不限轮次，循环到手动停止（Ctrl+C）或某轮失败。
     from agent.flow.daily_config import runs_for_entry  # noqa: PLC0415
     from agent.flow.demon_pillar_config import (  # noqa: PLC0415
-        TASK_ENTRY as DEMON_TASK_ENTRY,
+        is_demon_entry,
         is_infinite_for_entry,
     )
 
@@ -179,7 +179,7 @@ def _run_task(task: str, region: str = "cn") -> int:
         # 魔神柱运行次数 > 1：非最终轮胜利后自动连续出击，下一轮入口直接
         # 从助战选择页继续；最后一轮走普通收尾回终端首页。
         battle_ctx.set_continuous_next(
-            task == DEMON_TASK_ENTRY and index < times
+            is_demon_entry(task) and index < times
         )
         battle_ctx.clear_stop_request()
         job = tasker.post_task(task).wait()
