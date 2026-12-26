@@ -34,7 +34,11 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Protocol, Sequence
 
-from agent.flow.daily_config import DEFAULT_FRUIT, normalize_fruit
+from agent.flow.daily_config import (
+    DEFAULT_FRUIT,
+    FRUIT_CHOICES,
+    normalize_fruit,
+)
 from agent.flow.daily_roi import read_ap as read_ap_roi
 from agent.vision.matcher import TemplateLibrary
 
@@ -54,6 +58,72 @@ FRUIT_CLICK_X = 640
 #: 回复页里「果实名称」列的 OCR 区域（1280×720，2026-12-19 用真实 OCR 实测：
 #: 黄金果实 / 白银果实 / 圣晶石名称框都落在这里，框坐标是整帧坐标）。
 ROI_FRUIT_LIST = (430, 110, 320, 460)
+
+#: 行动力回复页标题/副标题的 OCR 兜底区域（2026-12-26 实机新版回复页：
+#: 标题「行动力回复」约 (541,68,139,32)，副标题「消耗道具回复行动力」在其下方；
+#: 旧模板 stamina/recover_title_zh.png 是旧版标题样式，新版页面可能只匹配到
+#: 0.43~0.49，因此不能只靠模板，模板未命中时必须用 OCR 识别标题/副标题）。
+ROI_RECOVER_TITLE_OCR = (360, 20, 560, 180)
+#: 标题/副标题 OCR 关键词（兼容 OCR 把「回复」读成「回量」、「道具」读成「通具」）。
+RECOVER_TITLE_MARKERS = (
+    "行动力回复",
+    "行动力回",
+    "回复行动力",
+    "回量行动力",
+    "行动力恢復",
+    "行动力恢复",
+    "消耗道具回复",
+)
+
+
+def _ocr_items(ocr: Any, frame: Any, roi: tuple[int, int, int, int]) -> list[Any]:
+    """把多种 OCR 适配器统一读成 ``[(text, box), ...]``；异常/空返回空列表。"""
+    if ocr is None or frame is None:
+        return []
+    try:
+        binder = getattr(ocr, "with_frame", None)
+        bound = binder(frame) if callable(binder) else ocr
+        fn = getattr(bound, "items", None)
+        if callable(fn):
+            return list(fn(roi) or [])
+        if callable(bound):
+            try:
+                return list(bound(frame, roi) or [])
+            except TypeError:
+                return list(bound(roi) or [])
+    except Exception:  # noqa: BLE001 - OCR 异常按未识别处理
+        return []
+    return []
+
+
+def detect_recover_page(frame: Any, library: Any, ocr: Any = None) -> bool:
+    """判断当前帧是否为「行动力回复页」（模板优先 + OCR 兜底）。
+
+    2026-12-26 实机连续作战 AP 不足：点击「连续出击」后游戏会进入新版
+    行动力回复页（标题「行动力回复」+ 副标题「消耗道具回复行动力」，列表含
+    圣晶石 / 黄金果实 / 白银果实等），但旧模板 ``stamina/recover_title_zh.png``
+    在新版页面上匹配分只有 0.43~0.49（阈值 0.9），导致收尾器认不出页面而卡死。
+    这里保留模板快速路径，模板未命中时再用 OCR 读标题/副标题；标题 OCR 失败时
+    再以「果实列表至少两行」作为兜底信号（回复页独有的列表布局）。
+    """
+    if library is not None:
+        try:
+            if library.match(frame, TPL_RECOVER_TITLE).matched:
+                return True
+        except Exception:  # noqa: BLE001 - 模板缺失/匹配异常走 OCR 兜底
+            pass
+    if ocr is None:
+        return False
+    title_items = _ocr_items(ocr, frame, ROI_RECOVER_TITLE_OCR)
+    title_text = "".join(_compact(str(t)) for t, _b in title_items)
+    if title_text and any(marker in title_text for marker in RECOVER_TITLE_MARKERS):
+        return True
+    list_items = _ocr_items(ocr, frame, ROI_FRUIT_LIST)
+    list_text = "".join(_compact(str(t)) for t, _b in list_items)
+    hits = sum(
+        1 for name in (*FRUIT_CHOICES, "圣晶石") if _compact(name) in list_text
+    )
+    return hits >= 2
 
 #: 回复页列表向下滚一屏的起止点（x 取列表中部，避开右侧滚动条）。
 RECOVER_SWIPE_DOWN = ((640, 520), (640, 220))
@@ -196,10 +266,10 @@ class RefillAp:
             return None
 
     def _recover_open(self, frame: Any) -> bool:
-        """这一帧是不是「行动力回复页」（标题模板命中）。模板未注册属配置错误，直接抛。"""
+        """这一帧是不是「行动力回复页」（模板或 OCR 标题/果实列表兜底）。"""
         if TPL_RECOVER_TITLE not in self._library:
             raise RuntimeError(f"行动力回复页模板 {TPL_RECOVER_TITLE!r} 未注册")
-        return bool(self._library.match(frame, TPL_RECOVER_TITLE).matched)
+        return detect_recover_page(frame, self._library, self._ocr)
 
     def _wait_recover(self, trace: list[str]) -> Any | None:
         """点「+」后轮询行动力回复页是否出现；出现返回该帧，超时/异常返回 None。"""
@@ -479,9 +549,11 @@ __all__ = [
     "RECOVER_CLOSE",
     "RECOVER_SWIPE_DOWN",
     "ROI_FRUIT_LIST",
+    "ROI_RECOVER_TITLE_OCR",
     "RefillAp",
     "RefillResult",
     "TPL_RECOVER_TITLE",
     "build_refill_ap",
+    "detect_recover_page",
     "find_fruit_row",
 ]

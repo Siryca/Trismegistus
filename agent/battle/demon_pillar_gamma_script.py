@@ -166,6 +166,96 @@ def select_support_cards(hand: Any, count: int) -> list[int]:
     return chosen[:count]
 
 
+def _card_action(card: Any) -> Action:
+    """把一张手牌转成点击 Action。"""
+    color = getattr(card, "color", None)
+    return Action(
+        kind="card",
+        slot=int(card.slot),
+        card_type=getattr(color, "value", None),
+    )
+
+
+def build_turn3_actions(hand: Any, np_charged: Any = ()) -> tuple[Action, ...]:
+    """第三回合出卡：按用户 2026-12-26 指定的完整优先级选 3 张。
+
+    优先级（从高到低）::
+
+        支援位奥尔加玛丽宝具卡
+        > 支援位奥尔加玛丽指令卡（红 > 蓝 > 绿）
+        > 其他宝具卡（1 号位奥尔加玛丽 > 其他从者槽位）
+        > 其他指令卡（红 > 蓝 > 绿）
+
+    这里把「宝具卡」与「指令卡」统一放进同一个优先级序列，依次取前 3 张：
+    支援宝具 / 若干支援指令卡 → 其他满槽宝具（1 号位优先）→ 其他指令卡。
+    只有 ``np_charged`` 里读到的槽位才会生成宝具 Action（未读满不盲点）。
+    """
+    cards = list(getattr(hand, "cards", ()) or ())
+    if not cards:
+        return ()
+    charged = set()
+    try:
+        for slot in np_charged or ():
+            charged.add(int(slot))
+    except (TypeError, ValueError):
+        charged = set()
+
+    actions: list[Action] = []
+
+    def _append_card(card: Any) -> None:
+        if len(actions) >= 3:
+            return
+        if any(
+            a.kind == "card" and int(a.slot or -1) == int(card.slot)
+            for a in actions
+        ):
+            return
+        actions.append(_card_action(card))
+
+    # 1) 支援位奥尔加玛丽宝具卡
+    if SUPPORT_OLGA_SLOT in charged:
+        actions.append(
+            Action(
+                kind="np",
+                slot=SUPPORT_OLGA_SLOT,
+                np_charged=NP_FULL_THRESHOLD,
+            )
+        )
+        charged.discard(SUPPORT_OLGA_SLOT)
+
+    # 2) 支援位奥尔加玛丽指令卡（红 > 蓝 > 绿，同色按槽位）
+    support_cards = sorted(
+        (card for card in cards if getattr(card, "is_support", False)),
+        key=lambda c: (_BUSTER_FIRST_RANK.get(c.color, 3), int(c.slot)),
+    )
+    for card in support_cards:
+        _append_card(card)
+
+    # 3) 其他宝具卡：1 号位奥尔加玛丽优先，其次其他已满槽（2 号位等）
+    other_np_slots = sorted(
+        (slot for slot in charged if slot != SUPPORT_OLGA_SLOT),
+        key=lambda slot: (0 if slot == 1 else 1, slot),
+    )
+    for slot in other_np_slots:
+        if len(actions) >= 3:
+            break
+        actions.append(
+            Action(kind="np", slot=int(slot), np_charged=NP_FULL_THRESHOLD)
+        )
+
+    # 4) 其他指令卡（红 > 蓝 > 绿，补足 3 张）
+    if len(actions) < 3:
+        other_cards = sorted(
+            cards,
+            key=lambda c: (_BUSTER_FIRST_RANK.get(c.color, 3), int(c.slot)),
+        )
+        for card in other_cards:
+            if len(actions) >= 3:
+                break
+            _append_card(card)
+    return tuple(actions)
+
+
 def select_support_np_plan(hand: Any, np_charged: bool) -> tuple[list[int], bool]:
     """第二 / 三回合出卡：支援宝具优先，再用支援指令卡（红>蓝>绿）补齐 3 张。
 
@@ -257,6 +347,18 @@ class DemonPillarGammaBattle:
 
         if turn in (2, 3):
             charged = tuple(getattr(state, "np_charged", ()) or ())
+            if turn == 3:
+                actions = build_turn3_actions(hand, charged)
+                if not actions:
+                    return ActionPlan(note="旋涡γ：没有可点击的指令卡")
+                return ActionPlan(
+                    actions=actions,
+                    expect_phase="next",
+                    note=(
+                        "旋涡γ 第3回合出卡：支援宝具 > 支援指令卡红>蓝>绿 > "
+                        "其他宝具卡(1号位优先) > 其他指令卡"
+                    ),
+                )
             has_np = SUPPORT_OLGA_SLOT in charged
             slots, use_np = select_support_np_plan(hand, has_np)
             actions_list: list[Action] = []
@@ -268,8 +370,7 @@ class DemonPillarGammaBattle:
             actions = tuple(actions_list)
             if not actions:
                 return ActionPlan(note="旋涡γ：没有可点击的指令卡")
-            rule = "支援宝具+支援红卡" if turn == 2 else "支援宝具+支援红>蓝>绿"
-            note = f"旋涡γ 第{turn}回合出卡：{rule}"
+            note = "旋涡γ 第2回合出卡：支援宝具+支援红卡"
             return ActionPlan(actions=actions, expect_phase="next", note=note)
 
         slots = select_cleanup_slots(hand)
@@ -315,6 +416,7 @@ __all__ = [
     "TURN3_STEPS",
     "WAVER_SLOT",
     "DemonPillarGammaBattle",
+    "build_turn3_actions",
     "select_cleanup_slots",
     "select_support_cards",
     "select_support_np_plan",

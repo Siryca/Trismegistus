@@ -50,7 +50,7 @@ from typing import Any, Callable, Protocol
 from agent.battle.end_screens import bond_levelup_tap_point, is_new_result_stage
 from agent.battle.perception import BattlePhase
 from agent.flow.daily_config import DEFAULT_FRUIT, normalize_fruit
-from agent.flow.refill_ap import TPL_RECOVER_TITLE, RefillAp
+from agent.flow.refill_ap import TPL_RECOVER_TITLE, RefillAp, detect_recover_page
 from agent.infra.runtime_settings import (
     DEFAULT_FRIEND_REQUEST,
     FRIEND_REQUEST_APPLY,
@@ -347,12 +347,8 @@ class ReturnHome:
         return False
 
     def _is_recover_page(self, frame) -> bool:
-        """当前帧是否为「行动力回复页」（连续出击 AP 不足后跳转的页面）。"""
-        try:
-            hit = self._library.match(frame, TPL_RECOVER_TITLE)
-        except Exception:  # noqa: BLE001
-            return False
-        return bool(getattr(hit, "matched", False))
+        """当前帧是否为「行动力回复页」（模板优先 + OCR 标题/果实列表兜底）。"""
+        return detect_recover_page(frame, self._library, self._ocr_read)
 
     def _ocr_read(self, frame, roi):
         """把 self._ocr（MaaFWOcr 或替身）适配为 ``(frame, roi) -> items`` 回调。"""
@@ -455,6 +451,12 @@ class ReturnHome:
         if self._continue_battles and self._is_support_page(frame):
             return "support_page", None
 
+        # 连续作战 AP 不足：点击「连续出击」后游戏进入行动力回复页（或已在
+        # 该页）。识别到就按设置使用果实补体力，确认后直接等待助战选择页；
+        # 若体力足够则不会出现此页，后续直接走助战页分支（可跳过补体力）。
+        if self._continue_battles and self._is_recover_page(frame):
+            return "recover_refill", None
+
         # 战后好友申请提示：必须先点掉，否则后面的结算页永远不会出现
         friend = self._friend_request_action(frame)
         if friend is not None:
@@ -476,22 +478,15 @@ class ReturnHome:
         if self._in_result_screen(frame):
             return "tap_center", TAP_CENTER
 
-        # 连续出击确认弹窗：最后一轮点「关闭」回主界面；还有下一轮则点「连续出击」。
+        # 连续作战弹窗：最后一轮点「关闭」回主界面；还有下一轮则点
+        # 「连续出击」。是否有足够 AP 不在弹窗阶段预判——点进去后若出现
+        # 行动力回复页再自动吃果实，体力足够时页面直接到助战选择页。
         repeat_button = self._repeat_button(frame)
         if repeat_button is not None:
             rx, ry = repeat_button
             close_point = (rx + REPEAT_TO_CLOSE_DX, ry + REPEAT_TO_CLOSE_DY)
             if not self._continue_battles:
                 return "repeat_close", close_point
-            ap = self._read_repeat_ap(frame)
-            if (
-                self._continue_ap_cost > 0
-                and ap is not None
-                and ap < self._continue_ap_cost
-            ):
-                # AP 不够仍点右侧「连续出击」：游戏会进入行动力回复页，本收尾器
-                # 用任务设置里的指定果实补体力，确认后直接进入助战选择页。
-                return "repeat_continue_refill", repeat_button
             return "repeat_continue", repeat_button
 
         # 战利品面板：点右下「下一步」
@@ -517,6 +512,33 @@ class ReturnHome:
         # 认不出 → 不点（fail-closed）
         return "unknown", None
 
+    # 这一步是「可选的补充体力页」：只在识别到行动力回复页时执行；
+# 若体力足够直接到了助战选择页，`_wait_continue_or_refill` 跳过补体力。
+    def _continue_outcome_result(
+        self, outcome: str, detail: str, step: int, trace: list[str]
+    ) -> ReturnHomeResult | None:
+        """把连续作战轮询结果转成收尾结果；timeout 返回 None 交给外层继续。"""
+        if outcome == "timeout":
+            return None
+        if outcome == "stopped":
+            return ReturnHomeResult(False, step, detail, trace)
+        if outcome == "refill_failed":
+            return ReturnHomeResult(
+                False, step, f"连续作战补体力失败：{detail}", trace
+            )
+        if outcome == "support":
+            tail = f"（{detail}）" if detail else ""
+            trace.append(f"[{step}] 已进入助战选择页，等待下一轮继续{tail}")
+            self._notify_continue()
+            return ReturnHomeResult(
+                True,
+                step,
+                f"已选择连续出击，进入助战选择页{tail}",
+                trace,
+                continued=True,
+            )
+        return None
+
     def run(self) -> ReturnHomeResult:
         """执行收尾，直到回到主界面。"""
         trace: list[str] = []
@@ -537,6 +559,19 @@ class ReturnHome:
                 return ReturnHomeResult(
                     True, step, "连续作战就绪：已到助战选择页", trace, continued=True
                 )
+            if action == "recover_refill":
+                # 已经在行动力回复页（例如上一次轮询超时后下一帧才渲染出来）：
+                # 直接走「识别到补体力页 → 用果实 → 等助战页」流程。
+                trace.append(
+                    f"[{step}] 检测到行动力回复页，按设置尝试使用"
+                    f"{self._continue_fruit}补体力"
+                )
+                outcome, detail = self._wait_continue_or_refill(trace)
+                result = self._continue_outcome_result(outcome, detail, step, trace)
+                if result is not None:
+                    return result
+                trace.append(f"[{step}] 行动力回复页处理未完成，继续观察")
+                continue
             if action == "unknown":
                 # 认不出就不点，等下一帧看看是不是加载中
                 trace.append(f"[{step}] 画面未识别，不点击")
@@ -547,34 +582,10 @@ class ReturnHome:
             self._click(*point)
             trace.append(f"[{step}] {action} @ {point}")
             if action in ("repeat_continue", "repeat_continue_refill"):
-                if action == "repeat_continue_refill":
-                    trace.append(
-                        f"[{step}] 行动力不足（<{self._continue_ap_cost}），"
-                        f"仍点连续出击并准备使用{self._continue_fruit}补体力"
-                    )
                 outcome, detail = self._wait_continue_or_refill(trace)
-                if outcome == "stopped":
-                    return ReturnHomeResult(False, step, detail, trace)
-                if outcome == "refill_failed":
-                    return ReturnHomeResult(
-                        False,
-                        step,
-                        f"连续作战补体力失败：{detail}",
-                        trace,
-                    )
-                if outcome == "support":
-                    tail = f"（{detail}）" if detail else ""
-                    trace.append(
-                        f"[{step}] 已进入助战选择页，等待下一轮继续{tail}"
-                    )
-                    self._notify_continue()
-                    return ReturnHomeResult(
-                        True,
-                        step,
-                        f"已选择连续出击，进入助战选择页{tail}",
-                        trace,
-                        continued=True,
-                    )
+                result = self._continue_outcome_result(outcome, detail, step, trace)
+                if result is not None:
+                    return result
                 trace.append(f"[{step}] 点击连续出击后暂未看到助战选择页，继续等待")
                 continue
             self._sleep(self._step_wait_s)

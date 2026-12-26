@@ -299,7 +299,7 @@ class TestDemonGammaNavigationAndSelection(unittest.TestCase):
         self.assertEqual(task["name"], "魔神柱战·旋涡γ")
         self.assertTrue(task.get("features"))
         self.assertTrue(any("三回合" in f or "第2回合" in f for f in task["features"]))
-        self.assertEqual(data["version"], "0.19.5")
+        self.assertEqual(data["version"], "0.19.6")
 
 
 class TestDemonGammaBattleScript(unittest.TestCase):
@@ -407,6 +407,59 @@ class TestDemonGammaBattleScript(unittest.TestCase):
         self.assertEqual([x.kind for x in card_plan.actions], ["np", "card", "card"])
         self.assertEqual(card_plan.actions[0].slot, 3)
         self.assertEqual([x.slot for x in card_plan.actions[1:]], [4, 1], "红 > 蓝")
+
+    def test_turn3_card_priority_full_order(self):
+        """第三回合出卡完整优先级：支援宝具 > 支援指令卡 > 其他宝具（1号位优先）> 其他指令卡。"""
+        from agent.battle.demon_pillar_gamma_script import (
+            DemonPillarGammaBattle,
+            build_turn3_actions,
+        )
+        from agent.battle.decider import BattleContext
+
+        # 支援宝具 + 3 张支援卡 + 1 号位宝具：前 3 张应为支援宝具 + 两张支援红卡
+        hand = _hand(["R", "R", "G", "G", "R"], support={0, 1, 4})
+        actions = build_turn3_actions(hand, (1, 3))
+        self.assertEqual(
+            [(a.kind, a.slot) for a in actions],
+            [("np", 3), ("card", 0), ("card", 1)],
+            "支援宝具与支援红卡优先于其他宝具卡",
+        )
+
+        # 支援宝具 + 1 张支援指令卡 + 1 号位/2 号位宝具：第三张应选 1 号位宝具
+        hand2 = _hand(["G", "G", "R", "B", "G"], support={3})
+        actions2 = build_turn3_actions(hand2, (1, 2, 3))
+        self.assertEqual(
+            [(a.kind, a.slot) for a in actions2],
+            [("np", 3), ("card", 3), ("np", 1)],
+            "支援卡之后按 1 号位奥尔加玛丽 > 其他宝具",
+        )
+
+        # 支援宝具未满 + 1 张支援指令卡 + 1/2 号位宝具：应先支援卡再其他宝具
+        actions3 = build_turn3_actions(hand2, (1, 2))
+        self.assertEqual(
+            [(a.kind, a.slot) for a in actions3],
+            [("card", 3), ("np", 1), ("np", 2)],
+            "没有支援宝具时：支援卡 > 1 号位宝具 > 其他宝具",
+        )
+
+        # 支援宝具/支援卡都没有时：其他宝具（1号位优先）之后才补其他指令卡
+        hand3 = _hand(["G", "R", "G", "B", "G"], support=())
+        actions4 = build_turn3_actions(hand3, (2, 1))
+        self.assertEqual(
+            [(a.kind, a.slot) for a in actions4],
+            [("np", 1), ("np", 2), ("card", 1)],
+            "其他宝具按 1 号位 > 2 号位，最后用红卡补齐",
+        )
+
+        # 走完整 decide 路径验证第 3 回合实际下发的 Action 顺序
+        script = DemonPillarGammaBattle()
+        state = _card_state(hand2)
+        state.np_charged = (1, 2)
+        plan = script.decide(state, turn=3, context=BattleContext(done_cards=0))
+        self.assertEqual(
+            [(a.kind, a.slot) for a in plan.actions],
+            [("card", 3), ("np", 1), ("np", 2)],
+        )
 
     def test_turn4_cleanup_prefers_three_busters_then_fallback(self):
         from agent.battle.demon_pillar_script import select_burst_slots
@@ -632,7 +685,7 @@ class TestDemonGammaConfigQueueAndGui(unittest.TestCase):
             page.list.item(0).setSelected(True)
             self.assertEqual(page._demon_runs.value(), 1)
             self.assertEqual(page._demon_fruit.currentData(), "黄金果实")
-            self.assertEqual(APP_VERSION, "0.19.5")
+            self.assertEqual(APP_VERSION, "0.19.6")
 
 
 if __name__ == "__main__":

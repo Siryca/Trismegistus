@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "channel": "stable",
-  "resource_version": 202612260200,
-  "min_app_version": "0.19.5",
-  "released_at": "2026-12-26T10:58:21+00:00",
+  "resource_version": 202612261300,
+  "min_app_version": "0.19.6",
+  "released_at": "2026-12-26T11:25:19+00:00",
   "rollout": 100,
   "rollout_salt": "maa-fgo",
-  "notes": "本地离线基线（0.19.5：旋涡γ魔神柱任务 + 连续作战果实补体力）",
+  "notes": "本地离线基线（0.19.6：旋涡γ回合3配卡优先级 + 连续作战回复页OCR识别）",
   "files": {
     "resource/base/ce_names_cn.json": {
       "sha256": "9f87fbb63cafa8ba9a557d75d4e274ece7f4d5941c0dbe3a73a18b5684887664",
@@ -77,11 +77,11 @@
       "size": 37471
     },
     "data/index/servant_index.json": {
-      "sha256": "05bbedb835403d4bc5bbe76e54cb9d587c83edf612120abd6281620da1513e13",
+      "sha256": "3573bb7c4d5429192219f5b5280a5ca13850f12a418b9c71b1378145512887d2",
       "size": 175866
     },
     "data/index/atlas_index.json": {
-      "sha256": "9d3a2fadf9f7157535854d47c31428654f0f74a55fc0aefa49a0bfd7f77be717",
+      "sha256": "7216438591b1c563d90091d16212b43587cf7204fc1ef796404a21a5bb111780",
       "size": 6512938
     },
     "data/index/ce_face_index.npz": {

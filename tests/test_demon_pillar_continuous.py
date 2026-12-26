@@ -166,7 +166,7 @@ class TestReturnHomeContinuous(unittest.TestCase):
             CONFIRM_OK,
             CONFIRM_ROI,
             ROI_FRUIT_LIST,
-            TPL_RECOVER_TITLE,
+            ROI_RECOVER_TITLE_OCR,
         )
         from agent.flow.return_home import (
             REPEAT_AP_ROI,
@@ -190,14 +190,14 @@ class TestReturnHomeContinuous(unittest.TestCase):
             def match(self, frame, tpl, roi=None):
                 if tpl == TPL_REPEAT_BTN and frame == "repeat":
                     return _Hit((800, 560))
-                if tpl == TPL_RECOVER_TITLE and frame == "recover":
-                    return _Hit()
                 if tpl == TPL_SUPPORT_MARKER and frame == "support":
                     return _Hit()
+                # 模拟实机：旧行动力回复页标题模板在新版页面上不命中，
+                # 必须靠 OCR 读标题「行动力回复」/副标题兜底识别。
                 return _Miss()
 
         class _Ocr:
-            """按当前帧返回连续出击 AP / 果实行 / 确认弹窗文案。"""
+            """按当前帧返回连续出击 AP / 回复页标题 / 果实行 / 确认弹窗文案。"""
 
             def __init__(self):
                 self.frame = None
@@ -213,6 +213,8 @@ class TestReturnHomeContinuous(unittest.TestCase):
                 frame = self.frame
                 if frame == "repeat" and tuple(roi) == tuple(REPEAT_AP_ROI):
                     return [("行动力现在：30/139", (483, 328, 313, 34))]
+                if frame == "recover" and tuple(roi) == tuple(ROI_RECOVER_TITLE_OCR):
+                    return [("行动力回复", (541, 68, 139, 32))]
                 if frame == "recover" and tuple(roi) == tuple(ROI_FRUIT_LIST):
                     return [("黄金果实", (454, 273, 118, 38))]
                 if frame == "confirm" and tuple(roi) == tuple(CONFIRM_ROI):
@@ -264,6 +266,66 @@ class TestReturnHomeContinuous(unittest.TestCase):
         self.assertEqual(len(clicks), 3)
         self.assertNotIn((640, 616), clicks)
         self.assertTrue(any("黄金果实" in line for line in result.trace))
+
+    def test_recover_page_ocr_fallback_and_skip_when_absent(self):
+        """回复页旧模板不命中时用 OCR 标题/副标题兜底；无回复页时返回 False。"""
+        from agent.flow.refill_ap import (
+            ROI_FRUIT_LIST,
+            ROI_RECOVER_TITLE_OCR,
+            detect_recover_page,
+        )
+        from agent.flow.return_home import TPL_RECOVER_TITLE
+
+        class _MissLib:
+            def match(self, frame, tpl, roi=None):
+                return SimpleNamespace(matched=False)
+
+        class _Ocr:
+            def __init__(self, mapping):
+                self.mapping = mapping
+
+            def with_frame(self, frame):
+                return self
+
+            def items(self, roi):
+                return self.mapping.get(tuple(roi), [])
+
+        title_roi = tuple(ROI_RECOVER_TITLE_OCR)
+        fruit_roi = tuple(ROI_FRUIT_LIST)
+        self.assertTrue(
+            detect_recover_page(
+                "recover",
+                _MissLib(),
+                _Ocr({title_roi: [("行动力回复", (541, 68, 139, 32))]}),
+            )
+        )
+        # 实机 OCR 可能把副标题读成「消耗通具回量行动力」：仍应识别为回复页
+        self.assertTrue(
+            detect_recover_page(
+                "recover",
+                _MissLib(),
+                _Ocr({title_roi: [("消耗通具回量行动力", (510, 101, 200, 23))]}),
+            )
+        )
+        # 标题读不出时，回复页独有的多行果实列表作为兜底
+        self.assertTrue(
+            detect_recover_page(
+                "recover",
+                _MissLib(),
+                _Ocr(
+                    {
+                        fruit_roi: [
+                            ("黄金果实", (454, 273, 118, 38)),
+                            ("白银果实", (458, 424, 113, 33)),
+                        ]
+                    }
+                ),
+            )
+        )
+        # 普通画面（无标题、无果实列表）不能被误判为回复页
+        self.assertFalse(
+            detect_recover_page("support", _MissLib(), _Ocr({}))
+        )
 
     def test_last_run_still_closes_dialog(self):
         from agent.flow.return_home import ReturnHome
