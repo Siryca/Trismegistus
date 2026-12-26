@@ -1893,3 +1893,165 @@ class TestOpenCardsRetry(unittest.TestCase):
             len(clicks), 2,
             f"「点攻击」被吞掉后必须重试，实际只点了 {len(clicks)} 次",
         )
+
+
+class TestBattleRuntimeCardSafety(unittest.TestCase):
+    """2026-12-26 11:32 实机卡死回归：点攻击后的过渡帧不能再放技能；选卡点击被吞后要能重选。"""
+
+    def _lib(self):
+        from agent.vision.matcher import TemplateLibrary
+
+        return TemplateLibrary(MANIFEST, IMAGE_ROOT)
+
+    def test_open_cards_guard_blocks_skill_during_transition(self):
+        from unittest import mock
+
+        from agent.battle import coords
+        from agent.battle.decider import Action, ActionPlan
+        from agent.battle.perception import BattlePhase, BattleState
+        from agent.battle.runtime import BattleRuntime
+
+        class RacePlan:
+            def __init__(self):
+                self.calls = 0
+
+            def decide(self, state, turn=0, servant_map=None, skill_config=None, context=None):
+                self.calls += 1
+                if self.calls == 1:
+                    return ActionPlan(actions=(Action(kind="open_cards"),), note="open")
+                return ActionPlan(
+                    actions=(Action(kind="skill", slot=3, index=3),), note="skill"
+                )
+
+        cursor = [0]
+        clicks: list[tuple[int, int]] = []
+        phases = [BattlePhase.SKILL, BattlePhase.SKILL, BattlePhase.RESULT]
+
+        def screencap():
+            frame = cursor[0]
+            cursor[0] += 1
+            return frame
+
+        def fake_perceive(frame, library, ocr=None):
+            return BattleState(phase=phases[min(frame, len(phases) - 1)])
+
+        plan = RacePlan()
+        rt = BattleRuntime(
+            screencap,
+            lambda x, y: clicks.append((x, y)) or True,
+            self._lib(),
+            max_turns=3,
+            plan=plan,
+        )
+        with mock.patch("agent.battle.runtime.perceive", fake_perceive):
+            outcome = rt.run()
+        self.assertEqual(outcome.result.value, "result")
+        # 过渡帧（第 2 帧仍是 SKILL）必须被等待守卫挡住，不能下发 skill
+        self.assertEqual(clicks, [coords.ATTACK_BTN])
+        self.assertEqual(plan.calls, 1)
+
+    def _run_card_recovery(self, ocr, *, card_frames):
+        from unittest import mock
+
+        from agent.battle.decider import Action, ActionPlan
+        from agent.battle.perception import BattlePhase, BattleState
+        from agent.battle.runtime import BattleRuntime
+
+        class CardPlan:
+            def __init__(self):
+                self.card_plans = 0
+
+            def decide(self, state, turn=0, servant_map=None, skill_config=None, context=None):
+                done = int(getattr(context, "done_cards", 0) or 0)
+                if done < 3:
+                    self.card_plans += 1
+                    return ActionPlan(
+                        actions=tuple(Action(kind="card", slot=s) for s in (0, 1, 2)),
+                        note="选3张卡",
+                    )
+                return ActionPlan(note="魔神柱战：已选满 3 张指令卡，等待攻击")
+
+        cursor = [0]
+        clicks: list[tuple[int, int]] = []
+
+        def screencap():
+            frame = cursor[0]
+            cursor[0] += 1
+            return frame
+
+        def fake_perceive(frame, library, ocr_inner=None):
+            phase = BattlePhase.CARD if frame < card_frames else BattlePhase.RESULT
+            return BattleState(phase=phase)
+
+        plan = CardPlan()
+        rt = BattleRuntime(
+            screencap,
+            lambda x, y: clicks.append((x, y)) or True,
+            self._lib(),
+            max_turns=3,
+            plan=plan,
+            np_ocr=ocr,
+        )
+        with mock.patch("agent.battle.runtime.perceive", fake_perceive):
+            outcome = rt.run()
+        return outcome, clicks, plan
+
+    def test_card_selection_retries_when_ocr_shows_none_selected(self):
+        from agent.battle import coords
+
+        class NoneSelectedOcr:
+            def with_frame(self, frame):
+                return self
+
+            def items(self, roi):
+                return []
+
+        # frame0 首次选3张（全被吞）；frame1~5 等待；frame6 宽限到期 OCR 0张
+        # 选中 → 重置 done_cards 并同帧重选3张；frame7 直接切结算退出验证。
+        outcome, clicks, plan = self._run_card_recovery(
+            NoneSelectedOcr(), card_frames=7
+        )
+        self.assertEqual(outcome.result.value, "result")
+        self.assertEqual(plan.card_plans, 2, "0 张选中后必须再次选卡")
+        self.assertEqual(len(clicks), 6, f"首次3击 + 重试3击: {clicks}")
+        expected = [coords.CARD_CLICK[1], coords.CARD_CLICK[2], coords.CARD_CLICK[3]]
+        self.assertEqual(clicks[:3], expected)
+        self.assertEqual(clicks[3:], expected)
+
+    def test_card_selection_cancels_partial_and_reselects(self):
+        from agent.battle import coords
+
+        class PartialOcr:
+            def with_frame(self, frame):
+                return self
+
+            def items(self, roi):
+                # 只有 slot0 显示「行动一」：点击部分生效，需先取消再重选
+                return [("行动一", (70, 490, 100, 44))]
+
+        # frame6 宽限到期检测到仅 1 张选中 → 点 slot0 取消并 continue；
+        # frame7 重新选3张；frame8 切结算。
+        outcome, clicks, plan = self._run_card_recovery(
+            PartialOcr(), card_frames=8
+        )
+        self.assertEqual(outcome.result.value, "result")
+        self.assertEqual(plan.card_plans, 2)
+        self.assertEqual(len(clicks), 7, f"首次3击 + 取消1击 + 重选3击: {clicks}")
+        self.assertEqual(clicks[3], coords.CARD_CLICK[1], "应先点已选中的 slot0 取消")
+
+    def test_selected_card_slots_parses_action_labels_and_ignores_other_text(self):
+        from agent.battle.hand import selected_card_slots
+
+        class FakeOcr:
+            def with_frame(self, frame):
+                return self
+
+            def items(self, roi):
+                return [
+                    ("行动一", (70, 490, 100, 44)),
+                    ("行动", (584, 488, 80, 42)),
+                    ("攻击力提升", (61, 580, 141, 33)),
+                ]
+
+        self.assertEqual(selected_card_slots(object(), FakeOcr()), (0, 2))
+        self.assertIsNone(selected_card_slots(object(), None))

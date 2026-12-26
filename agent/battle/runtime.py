@@ -35,6 +35,17 @@ _TARGET_POPUP_MAX_WAITS = 4
 _WAIT_ANIMATION = 0.5
 _WAIT_IDLE = 0.2
 
+#: 技能阶段点「攻击」进出卡后，等待画面切到 CARD 的最多帧数（约 2.5~3 秒）。
+#: 2026-12-26 11:24 实机：点攻击后下一帧仍判 SKILL（出卡入场过渡中），此时
+#: 脚本因 NP 读数变化切去放技能，点击落在过渡画面上，随后出卡界面 3 次选卡
+#: 全被吞 → 卡死超时。过渡期间禁止再下发技能，先等 CARD / 超时再决定。
+_OPEN_CARDS_MAX_WAITS = 3
+#: 每次等待出卡界面出现的间隔（秒）：3 次 × 0.6s 加截图/识别耗时约 2s 余量。
+_OPEN_CARDS_WAIT_S = 0.6
+#: 选满 3 张卡后等待游戏自动开打的宽限帧数；超过仍停在 CARD 则用 OCR 校验
+#: 实际选中状态（行动一/二/三标签），0 张或不足 3 张时重选。
+_CARD_CONFIRM_GRACE_STEPS = 6
+
 
 class BattleResult(str, Enum):
     """一场战斗的结束原因。"""
@@ -195,6 +206,13 @@ class BattleRuntime:
         #: 连续抑制「点攻击」的次数。只看 `_last_kind` 会死锁：
         #: 第一下如果正好点在技能演出里被吞掉，就再也不点了（实机空转 2 分钟）。
         self._open_cards_skips = 0
+        #: 刚点过「攻击」进入出卡：等 CARD 出现前禁止再执行技能（防过渡期误点）。
+        self._opening_cards = False
+        self._opening_cards_waits = 0
+        #: 选满 3 张卡后连续停在 CARD 的帧数（用于触发 OCR 选中校验与重选）。
+        self._card_wait_steps = 0
+        #: 最近一次计划要选的卡槽（仅用于日志/定位，不参与是否重选的判断）。
+        self._pending_card_slots: tuple[int, ...] = ()
 
     def _emit(self, type_: str, value: object = None, turn: int = 0) -> None:
         """发一个 §3.2 事件。无 sink 时零开销。"""
@@ -356,12 +374,31 @@ class BattleRuntime:
             # 不能按「执行了多少个动作」计回合——方案现在一次只下发一个动作。
             if state.phase == BattlePhase.CARD:
                 seen_card_this_turn = True
+                self._opening_cards = False
+                self._opening_cards_waits = 0
             elif state.phase == BattlePhase.SKILL and seen_card_this_turn:
                 turn += 1
                 seen_card_this_turn = False
                 done_skills = 0
                 done_cards = 0
+                self._card_wait_steps = 0
+                self._pending_card_slots = ()
                 self._emit("turn", turn, turn)
+
+            # 刚点过「攻击」进入出卡：画面可能还有约 1 秒入场过渡（仍被判成
+            # SKILL）。这段时间绝不下发技能/再次出卡，避免点击落在过渡画面上
+            # 被吞并污染出卡状态（2026-12-26 11:24 实机卡死根因）。
+            if self._opening_cards and state.phase == BattlePhase.SKILL:
+                if self._opening_cards_waits < _OPEN_CARDS_MAX_WAITS:
+                    self._opening_cards_waits += 1
+                    self._emit(
+                        "wait_cards_open", self._opening_cards_waits, turn + 1
+                    )
+                    self._sleep(_OPEN_CARDS_WAIT_S)
+                    continue
+                self._opening_cards = False
+            elif self._opening_cards and state.phase != BattlePhase.CARD:
+                self._opening_cards = False
 
             # 刚放完指向队友的技能：还没等到「请选择对象」遮罩时，即使画面仍被
             # 判成 SKILL 也绝不能下发下一步技能——否则下一步点击会打在遮罩
@@ -377,6 +414,42 @@ class BattleRuntime:
                 continue
 
             if state.phase in (BattlePhase.SKILL, BattlePhase.CARD):
+                # 选满 3 张卡后若画面迟迟没切走（游戏应自动开打），用 OCR 校验
+                # 卡上是否真的出现「行动一/二/三」标签：0 张选中/不足 3 张说明
+                # 点击被过渡动画吞掉，重置计数后重选；避免内部计数=3 而画面 0 张
+                # 选中时一直打印「等待攻击」直到 1200 步超时。
+                if state.phase == BattlePhase.CARD and done_cards >= 3:
+                    self._card_wait_steps += 1
+                    if self._card_wait_steps >= _CARD_CONFIRM_GRACE_STEPS:
+                        from agent.battle.hand import selected_card_slots  # noqa: PLC0415
+
+                        selected = selected_card_slots(frame, self._np_ocr)
+                        self._emit("card_check", selected, turn + 1)
+                        if selected is not None and len(selected) == 0:
+                            self._emit("card_reset", "OCR 校验 0 张选中，重选 3 张", turn + 1)
+                            done_cards = 0
+                            self._pending_card_slots = ()
+                            self._card_wait_steps = 0
+                        elif selected is not None and len(selected) < 3:
+                            for slot in selected:
+                                try:
+                                    self._executor.select_card(int(slot))
+                                except Exception:  # noqa: BLE001 - 取消选中失败不阻塞后续
+                                    pass
+                            self._emit(
+                                "card_reset",
+                                f"OCR 校验仅 {len(selected)} 张选中，取消后重选 3 张",
+                                turn + 1,
+                            )
+                            done_cards = 0
+                            self._pending_card_slots = ()
+                            self._card_wait_steps = 0
+                            self._sleep(_WAIT_ANIMATION)
+                            continue
+                        else:
+                            # 已 3 张选中（只是游戏演出/卡顿）或 OCR 不可用：
+                            # 重置等待计数，隔宽限期再校验，不连帧打 OCR。
+                            self._card_wait_steps = 0
                 plan = decide(
                     state, self._plan, turn, self._servant_map,
                     self._skill_config, tracker.context(done_skills, done_cards),
@@ -433,8 +506,22 @@ class BattleRuntime:
                 if plan.actions:
                     if state.phase == BattlePhase.SKILL:
                         done_skills += len(plan.actions)
+                        if any(
+                            getattr(a, "kind", "") == "open_cards"
+                            for a in plan.actions
+                        ):
+                            # 刚点攻击进入出卡：后续过渡帧走上方 _opening_cards 守卫。
+                            self._opening_cards = True
+                            self._opening_cards_waits = 0
                     elif state.phase == BattlePhase.CARD:
                         done_cards += len(plan.actions)
+                        self._card_wait_steps = 0
+                        self._pending_card_slots = tuple(
+                            int(a.slot)
+                            for a in plan.actions
+                            if getattr(a, "kind", "") in ("card", "np")
+                            and getattr(a, "slot", None) is not None
+                        )
                         if any(a.kind == "np" for a in plan.actions):
                             tracker.mark_np_fired()
             else:

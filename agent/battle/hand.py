@@ -61,6 +61,11 @@ SUPPORT_TAG_TPL = "battle/support_card_tag_zh.png"
 SUPPORT_TAG_DX0, SUPPORT_TAG_DX1 = -30, 135
 SUPPORT_TAG_Y0, SUPPORT_TAG_Y1 = 385, 460
 
+#: 出卡阶段已选中卡片的 OCR 区域（整排手牌，y 380~720）。
+#: 被选中的卡会出现圆形「行动一 / 行动二 / 行动三」标签；2026-12-26 实机
+#: 07:29/11:32 排查时用真实 OCR 验证可读出「行动一」「行动」等文本。
+CARD_SELECTED_OCR_ROI = (0, 380, 1280, 340)
+
 
 @dataclass(frozen=True)
 class Card:
@@ -156,6 +161,55 @@ def _support_tag_hits(frame: Any, library: Any) -> list[bool]:
         except Exception:  # noqa: BLE001 - 单张卡模板异常不阻断读牌
             continue
     return flags
+
+
+def selected_card_slots(frame: Any, ocr: Any = None) -> tuple[int, ...] | None:
+    """用 OCR 识别当前已经选中的指令卡槽位（0~4，升序）；无法判断返回 None。
+
+    为什么需要它：runtime 执行完 3 次选卡点击后只看内部计数 done_cards=3，
+    如果点击被出卡入场动画/卡顿吞掉（2026-12-26 11:32 实机：连点 3 张全被吞，
+    画面 0 张选中），内部计数仍为 3，就会一直打印「已选满 3 张指令卡，等待攻击」
+    直到 1200 步超时。这里在等待超过宽限期后用 OCR 校验真实选中状态，
+    未选中/未满时交给 runtime 重选。
+
+    识别信号：选中卡上的「行动一 / 行动二 / 行动三」标签（OCR 偶尔只读出
+    「行动」或把「动」读成「動」，按核心词「行动/行動」匹配）；用文字框中心 x
+    归到最近的手牌中心（CARD_CX）。
+    """
+    if ocr is None:
+        return None
+    try:
+        binder = getattr(ocr, "with_frame", None)
+        bound = binder(frame) if callable(binder) else ocr
+        fn = getattr(bound, "items", None)
+        if callable(fn):
+            items = fn(CARD_SELECTED_OCR_ROI) or []
+        elif callable(bound):
+            try:
+                items = bound(frame, CARD_SELECTED_OCR_ROI) or []
+            except TypeError:
+                items = bound(CARD_SELECTED_OCR_ROI) or []
+        else:
+            return None
+    except Exception:  # noqa: BLE001 - OCR 异常时按无法判断处理
+        return None
+    slots: set[int] = set()
+    for item in items:
+        try:
+            text, box = item
+        except (TypeError, ValueError):
+            continue
+        compact = "".join(str(text).split())
+        if "行动" not in compact and "行動" not in compact:
+            continue
+        try:
+            x, _y, w, _h = (int(float(v)) for v in box)
+        except (TypeError, ValueError):
+            continue
+        cx = x + w / 2
+        slot = min(range(len(CARD_CX)), key=lambda i: abs(CARD_CX[i] - cx))
+        slots.add(slot)
+    return tuple(sorted(slots))
 
 
 def read_hand(frame: Any, library: Any = None) -> HandState:
