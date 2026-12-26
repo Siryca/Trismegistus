@@ -45,6 +45,14 @@ _OPEN_CARDS_WAIT_S = 0.6
 #: 选满 3 张卡后等待游戏自动开打的宽限帧数；超过仍停在 CARD 则用 OCR 校验
 #: 实际选中状态（行动一/二/三标签），0 张或不足 3 张时重选。
 _CARD_CONFIRM_GRACE_STEPS = 6
+#: 技能点击后确认「真的生效」的宽限帧数：点击后执行器已有 0.55s 停顿，
+#: 再给一帧缓冲（0.5s）观察技能是否进入动画/冷却，避免刚按下就误判被吞。
+_SKILL_CONFIRM_GRACE_WAITS = 1
+_SKILL_CONFIRM_WAIT_S = 0.5
+#: 同一技能连续判定「点击被吞」的最大重试次数。正常战斗入场/回合转场后
+#: 重试 1~3 次即可成功；上限用于防止 CD 感知异常时无限重点技能图标。
+_SKILL_RETRY_MAX = 6
+_SKILL_RETRY_SETTLE_S = 0.4
 
 
 class BattleResult(str, Enum):
@@ -81,6 +89,28 @@ WaveProbe = Callable[[Any], "object | None"]
 
 
 def _noop_sleep(_s: float) -> None:
+    return None
+
+
+def _skill_available_in(state: Any, slot: int, index: int) -> bool | None:
+    """读某一帧感知结果里指定从者技能的可用状态。
+
+    返回 ``True``（仍显示可用 = 刚才那下点击很可能被吞）/ ``False``（已进 CD =
+    技能已生效）/ ``None``（当前帧没有技能状态数据，无法校验，按旧行为放行）。
+    """
+    skills = getattr(state, "skills", None)
+    if not skills:
+        return None
+    for item in skills:
+        try:
+            same = (
+                int(getattr(item, "servant_slot", -1)) == int(slot)
+                and int(getattr(item, "index", -1)) == int(index)
+            )
+        except (TypeError, ValueError):
+            continue
+        if same:
+            return bool(getattr(item, "available", True))
     return None
 
 
@@ -260,6 +290,14 @@ class BattleRuntime:
         # 本回合内已执行的技能/出卡动作数（方案逐条下发用）。
         done_skills = 0
         done_cards = 0
+        #: 刚点下、尚未确认生效的从者技能 (slot, index)。下一帧若仍是技能阶段
+        #: 且该技能图标还亮着（可用），说明点击被入场/回合转场/残留动画吞了：
+        #: 此时不能推进 done_skills，必须回退并重点同一个技能。
+        pending_skill: tuple[int, int] | None = None
+        pending_skill_grace = 0
+        #: 同一技能步骤的重试计数键 (turn, 点击前 done_skills, slot, index)。
+        skill_retry_key: tuple[int, int, int, int] | None = None
+        skill_retry_count = 0
         #: 连续「未识别画面」计数。战败弹窗/卡死时靠它提前退出，
         #: 不再等满 max_steps（1200 步 ≈ 10 分钟）。
         stall_steps = 0
@@ -297,6 +335,12 @@ class BattleRuntime:
             state = perceive(frame, self._library, self._np_ocr)
             self._emit("perception_ms", (time.perf_counter() - t0) * 1000, turn + 1)
             self._emit("phase", (None, state.phase.value), turn + 1)
+
+            # 离开技能阶段（进入技能动画 / 目标遮罩 / 出卡 / 结算）说明刚点下的
+            # 技能已经被游戏接受，结束本次点击校验。
+            if pending_skill is not None and state.phase != BattlePhase.SKILL:
+                pending_skill = None
+                pending_skill_grace = 0
 
             if state.phase == BattlePhase.OTHER:
                 stall_steps += 1
@@ -413,6 +457,66 @@ class BattleRuntime:
                 self._sleep(_TARGET_POPUP_WAIT)
                 continue
 
+            # 技能点击生效校验（2026-12-26 实机：旋涡γ第一回合开局/第二回合
+            # 转场时点击技能被过场吞掉，日志却已记 done_skills+=1，导致孔明技能
+            # 被跳过、直接出卡或换人）。下一帧若仍是技能阶段且该技能图标仍可用，
+            # 说明这次点击没生效：回退 done_skills 并重新下发同一个技能，直到
+            # 看到它进入冷却/动画（或达到重试上限，避免感知异常死循环）。
+            if pending_skill is not None and state.phase == BattlePhase.SKILL:
+                pending_slot, pending_index = pending_skill
+                still_available = _skill_available_in(
+                    state, pending_slot, pending_index
+                )
+                if still_available is not True:
+                    # 已进入冷却或当前帧没有技能状态可校验：按已生效放行。
+                    pending_skill = None
+                    pending_skill_grace = 0
+                    if self._last_target is not None:
+                        self._last_target = None
+                        self._target_popup_waits = 0
+                        self._pending_target_delay_s = 0.0
+                else:
+                    # 无目标技能给一帧缓冲观察动画/冷却；目标技能已经过上面
+                    # 的遮罩等待守卫（阈值耗尽仍停在 SKILL）可直接判定被吞。
+                    if (
+                        self._last_target is None
+                        and pending_skill_grace < _SKILL_CONFIRM_GRACE_WAITS
+                    ):
+                        pending_skill_grace += 1
+                        self._emit(
+                            "wait_skill_confirm",
+                            f"{pending_slot}#{pending_index}",
+                            turn + 1,
+                        )
+                        self._sleep(_SKILL_CONFIRM_WAIT_S)
+                        continue
+                    if skill_retry_count >= _SKILL_RETRY_MAX:
+                        self._emit(
+                            "skill_confirm_giveup",
+                            f"{pending_slot}#{pending_index}",
+                            turn + 1,
+                        )
+                        pending_skill = None
+                        pending_skill_grace = 0
+                        self._last_target = None
+                        self._target_popup_waits = 0
+                        self._pending_target_delay_s = 0.0
+                    else:
+                        skill_retry_count += 1
+                        done_skills = max(0, done_skills - 1)
+                        pending_skill = None
+                        pending_skill_grace = 0
+                        self._last_target = None
+                        self._target_popup_waits = 0
+                        self._pending_target_delay_s = 0.0
+                        self._emit(
+                            "skill_retry",
+                            f"{pending_slot}#{pending_index}",
+                            turn + 1,
+                        )
+                        self._sleep(_SKILL_RETRY_SETTLE_S)
+                        continue
+
             if state.phase in (BattlePhase.SKILL, BattlePhase.CARD):
                 # 选满 3 张卡后若画面迟迟没切走（游戏应自动开打），用 OCR 校验
                 # 卡上是否真的出现「行动一/二/三」标签：0 张选中/不足 3 张说明
@@ -479,6 +583,17 @@ class BattleRuntime:
                     self._sleep(_WAIT_ANIMATION)
                     continue
                 self._sleep(_WAIT_IDLE)  # 点击间隔，避免叠点
+                skill_action: tuple[int, int] | None = None
+                if (
+                    len(plan.actions) == 1
+                    and getattr(plan.actions[0], "kind", "") == "skill"
+                    and getattr(plan.actions[0], "slot", None) is not None
+                    and getattr(plan.actions[0], "index", None) is not None
+                ):
+                    skill_action = (
+                        int(plan.actions[0].slot),
+                        int(plan.actions[0].index),
+                    )
                 for _a in plan.actions:
                     if getattr(_a, "kind", "") == "skill" and getattr(_a, "slot", None):
                         self._last_caster = int(_a.slot)
@@ -515,7 +630,21 @@ class BattleRuntime:
                     self._sleep(delay_s)
                 if plan.actions:
                     if state.phase == BattlePhase.SKILL:
+                        done_before_click = done_skills
                         done_skills += len(plan.actions)
+                        if skill_action is not None:
+                            # 从者技能点击需要下一帧校验是否真的生效。
+                            pending_skill = skill_action
+                            pending_skill_grace = 0
+                            retry_key = (
+                                turn,
+                                done_before_click,
+                                skill_action[0],
+                                skill_action[1],
+                            )
+                            if retry_key != skill_retry_key:
+                                skill_retry_key = retry_key
+                                skill_retry_count = 0
                         if any(
                             getattr(a, "kind", "") == "open_cards"
                             for a in plan.actions
