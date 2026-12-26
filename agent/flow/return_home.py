@@ -47,7 +47,11 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Protocol
 
-from agent.battle.end_screens import bond_levelup_tap_point, is_new_result_stage
+from agent.battle.end_screens import (
+    bond_levelup_tap_point,
+    concept_essence_close_point,
+    is_new_result_stage,
+)
 from agent.battle.perception import BattlePhase
 from agent.flow.daily_config import DEFAULT_FRUIT, normalize_fruit
 from agent.flow.refill_ap import TPL_RECOVER_TITLE, RefillAp, detect_recover_page
@@ -508,6 +512,14 @@ class ReturnHome:
         back = self._back_button(frame)
         if back is not None:
             return "back", back
+
+        # 战后满羁绊解锁专属概念礼装时可能插入「概念礼装详情页」（可选页）：
+        # 它左上角是「关闭」而不是「戻る」，上面各分支都认不出。命中时点关闭；
+        # 这个页面不是每次结算都有，没识别到直接跳过，不等待也不影响正常收尾。
+        if self._ocr is not None:
+            ce_close = concept_essence_close_point(self._ocr, frame)
+            if ce_close is not None:
+                return "concept_essence_close", ce_close
 
         # 认不出 → 不点（fail-closed）
         return "unknown", None

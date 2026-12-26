@@ -817,6 +817,64 @@ class TestDemonPillarFixtures(unittest.TestCase):
             es.BOND_LEVELUP_SAFE_TAP,
         )
 
+    def test_concept_essence_detail_page_is_closed_when_present(self):
+        """2026-12-26 20:41 实机：满羁绊解锁专属概念礼装后弹出礼装详情页，需点左上角关闭。
+
+        该页不是每场结算都有，识别不到时应返回 None 跳过，不阻塞正常收尾。
+        """
+        from agent.battle import end_screens as es
+        from agent.flow.return_home import ReturnHome
+
+        ce_page = self._frame("08_bond.jpg")  # 仅作无其它模板命中的占位帧
+        home = self._frame("01_home.jpg")
+        ce_boxes = {
+            id(ce_page): {
+                # 实机应用预览缩放帧 OCR：页签/技能标签正常，关闭按钮文字被读成「美间」
+                es.CE_DETAIL_TAB_ROI: [
+                    ("能力", (561, 105, 73, 36)),
+                    ("详细信息", (734, 104, 108, 37)),
+                ],
+                es.CE_DETAIL_SKILL_ROI: [("持有技能", (525, 444, 83, 24))],
+                es.CE_DETAIL_CLOSE_ROI: [("美间", (52, 19, 44, 23))],
+            }
+        }
+
+        def ocr(frame, roi):
+            return ce_boxes.get(id(frame), {}).get(tuple(roi), [])
+
+        # 页面特征成立时返回左上角关闭按钮 OCR 框中心
+        self.assertEqual(es.concept_essence_close_point(ocr, ce_page), (74, 30))
+        # 不是该页（无礼装页签/技能标签）时返回 None，跳过不误点
+        self.assertIsNone(es.concept_essence_close_point(ocr, home))
+
+        # 只有「能力/详细信息」页签但没有「持有技能」：结构不完整也不认
+        tabs_only = {
+            id(ce_page): {es.CE_DETAIL_TAB_ROI: ce_boxes[id(ce_page)][es.CE_DETAIL_TAB_ROI]}
+        }
+        self.assertIsNone(
+            es.concept_essence_close_point(
+                lambda frame, roi: tabs_only.get(id(frame), {}).get(tuple(roi), []),
+                ce_page,
+            )
+        )
+
+        # 收尾：遇到礼装详情页点关闭，下一帧主界面即收工
+        state = {"i": 0}
+        clicks: list[tuple[int, int]] = []
+
+        def grab():
+            return ce_page if state["i"] == 0 else home
+
+        def click(x, y):
+            clicks.append((x, y))
+            state["i"] += 1
+            return True
+
+        rh = ReturnHome(grab, click, self.lib, sleep=lambda _s: None, ocr=ocr)
+        result = rh.run()
+        self.assertTrue(result.ok, f"{result.reason} / {result.trace}")
+        self.assertEqual(clicks, [(74, 30)])
+
     def test_perceive_phase_uses_ocr_for_2_0_result(self):
         from agent.battle import end_screens as es
         from agent.battle.perception import BattlePhase, perceive_phase

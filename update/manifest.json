@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "channel": "stable",
-  "resource_version": 202612261950,
-  "min_app_version": "0.19.7",
-  "released_at": "2026-12-26T11:43:08+00:00",
+  "resource_version": 202612262100,
+  "min_app_version": "0.19.8",
+  "released_at": "2026-12-26T13:01:06+00:00",
   "rollout": 100,
   "rollout_salt": "maa-fgo",
-  "notes": "0.19.7：技能点击生效校验与重试（修复旋涡γ孔明技能被过场吞掉）",
+  "notes": "0.19.8：收尾识别并关闭可选的满羁绊概念礼装详情页",
   "files": {
     "resource/base/ce_names_cn.json": {
       "sha256": "9f87fbb63cafa8ba9a557d75d4e274ece7f4d5941c0dbe3a73a18b5684887664",

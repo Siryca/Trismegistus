@@ -173,6 +173,74 @@ def has_bond_levelup(ocr: Any, frame: Any) -> bool:
     return bond_levelup_tap_point(ocr, frame) is not None
 
 
+#: 「概念礼装详情页」识别 ROI（1280×720）。
+#: 满羁绊解锁专属概念礼装后，结算流程可能插入这个可选页面；页面特征为
+#: 顶部横排页签「能力 / 详细信息」+ 下半区「持有技能」+ 左上角「关闭」按钮。
+#: 2026-12-26 20:41 实机截图（应用预览缩放到 1280×720）实测 OCR：
+#: 「能力」(561,105,73,36)、「详细信息」(734,104,108,37)、「持有技能」(525,444,83,24)，
+#: 左上角按钮文字被读成「美间」(52,19,44,23)（低清预览误读，仍可定位点击）。
+CE_DETAIL_TAB_ROI = (480, 70, 460, 110)
+CE_DETAIL_SKILL_ROI = (480, 400, 760, 180)
+CE_DETAIL_CLOSE_ROI = (0, 0, 180, 85)
+#: 页面已确认但左上角「关闭」文字完全没读出来时的安全兜底点击点
+#: （左上角菱形关闭按钮中心，不是页面中央，不会点开礼装卡面）。
+CE_DETAIL_CLOSE_SAFE_POINT = (70, 30)
+
+
+def _is_concept_essence_close_text(text: str) -> bool:
+    """左上角关闭按钮文字 OCR 容错（正常读出「关闭」，也认繁体和常见误读）。"""
+    t = _norm(text)
+    if not t:
+        return False
+    return any(k in t for k in ("关闭", "关团", "关闸", "关", "閉"))
+
+
+def concept_essence_close_point(ocr: Any, frame: Any) -> tuple[int, int] | None:
+    """若是「概念礼装详情页」，返回左上角「关闭」按钮的点击坐标；否则 None。
+
+    该页是满羁绊解锁专属概念礼装时可能出现的**可选页面**（不是每次结算都有）：
+    识别不到直接返回 None，让收尾状态机按正常流程继续（不等待、不阻塞）。
+    识别依据用页面固定结构（「能力」+「详细信息」页签 + 「持有技能」标签），
+    不依赖礼装名称/技能描述这些会随从者变化的文字。
+
+    点击位置优先取左上角 OCR 框中心；OCR 把「关闭」读歪（例如低清预览的
+    「美间」）时取左上角 ROI 里最靠左上的文字框中心；完全读不到文字时退回
+    静态安全点 `CE_DETAIL_CLOSE_SAFE_POINT`。不点画面中央，避免点开礼装卡面。
+    """
+    if ocr is None:
+        return None
+    tab_texts = [_norm(text) for text, _box in _items(ocr, frame, CE_DETAIL_TAB_ROI)]
+    has_ability_tab = any("能力" in t or "能カ" in t for t in tab_texts)
+    has_detail_tab = any("详细" in t for t in tab_texts)
+    if not (has_ability_tab and has_detail_tab):
+        return None
+    skill_texts = [_norm(text) for text, _box in _items(ocr, frame, CE_DETAIL_SKILL_ROI)]
+    has_skill_label = any(
+        "持有技能" in t or ("持有" in t and "技能" in t) or "有技能" in t
+        for t in skill_texts
+    )
+    if not has_skill_label:
+        return None
+
+    close_items = _items(ocr, frame, CE_DETAIL_CLOSE_ROI)
+    for text, box in close_items:
+        if len(box) == 4 and _is_concept_essence_close_text(text):
+            x, y, w, h = box
+            return (int(x + w / 2), int(y + h / 2))
+    candidates: list[tuple[int, int]] = []
+    for _text, box in close_items:
+        if len(box) != 4:
+            continue
+        x, y, w, h = box
+        cx, cy = x + w / 2, y + h / 2
+        if 15 <= cx <= 140 and 5 <= cy <= 75 and 8 <= w <= 130 and 8 <= h <= 65:
+            candidates.append((int(cx), int(cy)))
+    if candidates:
+        # 左上角按钮区可能同时读进小图标噪声；取最靠左上的文字框。
+        return min(candidates, key=lambda p: (p[1], p[0]))
+    return CE_DETAIL_CLOSE_SAFE_POINT
+
+
 def is_new_result_stage(ocr: Any, frame: Any) -> bool:
     """是否处于 2.0 新结算推进画面（战斗结束 / 牵绊 / 经验值 / 牵绊等级提升）。
 
@@ -192,9 +260,14 @@ __all__ = [
     "BOND_LEVELUP_SAFE_TAP",
     "BOND_LEVELUP_TITLE_ROI",
     "BOND_ROI",
+    "CE_DETAIL_CLOSE_ROI",
+    "CE_DETAIL_CLOSE_SAFE_POINT",
+    "CE_DETAIL_SKILL_ROI",
+    "CE_DETAIL_TAB_ROI",
     "EXP_ROI",
     "RESULT_TITLE_ROI",
     "bond_levelup_tap_point",
+    "concept_essence_close_point",
     "has_battle_end_title",
     "has_bond_levelup",
     "has_bond_panel",
