@@ -3,10 +3,10 @@
   "meta": {
     "schema_version": 1,
     "source": "chaldea",
-    "data_version": "2026-12-25T09:07:09",
+    "data_version": "2026-12-25T18:51:22",
     "game": {
-      "timestamp": 1798189629,
-      "utc": "2026-12-25T09:07:09",
+      "timestamp": 1798224682,
+      "utc": "2026-12-25T18:51:22",
       "minimal_app": "2.5.22"
     },
     "source_files": {
@@ -42,7 +42,7 @@
       "questPhases.2.json": "8d92f4cc2de8f43ff5fec1d000256da9",
       "questPhases.3.json": "b31ae794abb3b5f1da4a7c70f1692691",
       "questPhases.4.json": "419e323ad4fe3d9a95b44f009e2d2d69",
-      "version.json": "72c51831f338b3e6f700acb94b4dfba5"
+      "version.json": "1b88406733bc7367a723b218bf2cc92a"
     },
     "counts": {
       "servant": 477,
@@ -53,8 +53,8 @@
       "quest": 343
     },
     "entry_count": 5850,
-    "built_at": "2026-12-25T11:29:58+00:00",
-    "checksum": "180fe05d014ef54926c839091de1a580ff02db7445f70c649d042ade5c0089e6"
+    "built_at": "2026-12-26T10:57:15+00:00",
+    "checksum": "9011e0e39129147add0215cb2c9a1dbae3f1d3130bbc9e3b3510e8386767ddb5"
   },
   "entries": {
     "servant": [
