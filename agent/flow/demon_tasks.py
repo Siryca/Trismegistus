@@ -1,10 +1,12 @@
 """终章 2.0 魔神柱任务的关卡规格注册表。
 
-项目里有两个共用同一套「归位 → 进终章 → 找魔神柱晶簇 → 读面板难度 → 选关 →
+项目里有三个共用同一套「归位 → 进终章 → 找魔神柱晶簇 → 读面板难度 → 选关 →
 助战 → 固定打法 → 收尾」流程、但目标关卡不同的任务：
 
 - 马亚尔·永恒 追忆战 δ（Lostbelt-No.3，旧任务「魔神柱战」）；
-- 旋涡·剃刀 追忆战 γ（Lostbelt-No.4，任务「魔神柱战·旋涡γ」，用户 2026-12-26 固化）。
+- 旋涡·剃刀 追忆战 γ（Lostbelt-No.4，任务「魔神柱战·旋涡γ」，用户 2026-12-26 固化）；
+- 阔边帽·默示录 追忆战 β（Lostbelt-No.2，该魔神柱第五个难度，任务
+  「魔神柱战·阔边帽β」，用户 2026-12-26 固化；战斗沿用旋涡 γ 的三回合脚本）。
 
 把差异集中到 :class:`DemonQuestSpec`，导航 / 选关 / 配置 / 队列 / GUI / 自定义
 动作都按 spec 取参数，避免在各处散落 ``if quest == "gamma"`` 以及写死关卡名。
@@ -67,6 +69,8 @@ class DemonQuestSpec:
 TASK_ENTRY_DELTA = "魔神柱-调度"
 #: 新任务「魔神柱战·旋涡γ」的入口节点名。
 TASK_ENTRY_GAMMA = "魔神柱γ-调度"
+#: 新任务「魔神柱战·阔边帽β」的入口节点名。
+TASK_ENTRY_BETA = "魔神柱β-调度"
 
 SPEC_DELTA = DemonQuestSpec(
     key="delta",
@@ -100,7 +104,28 @@ SPEC_GAMMA = DemonQuestSpec(
     scroll_directions=("down", "up"),
 )
 
-SPECS: tuple[DemonQuestSpec, ...] = (SPEC_DELTA, SPEC_GAMMA)
+SPEC_BETA = DemonQuestSpec(
+    key="beta",
+    entry=TASK_ENTRY_BETA,
+    task_name="魔神柱战·阔边帽β",
+    task_label="魔神柱战（终章 2.0 · 阔边帽·默示录 追忆战 β）",
+    quest_label="阔边帽·默示录 追忆战 β",
+    lostbelt_no=2,
+    title_all=("追忆战",),
+    # 实机面板 OCR 会把标题拆成两段（「阔边帽」/「·默示录追忆战β」），
+    # find_target_rows 会先合并同一行相邻 OCR 框再做关键词匹配；
+    # 关键词兼容「阔边帽」被 OCR 误读成「国边相 / 宽边帽」等残片。
+    title_any=("阔边帽", "阔边", "宽边帽", "国边", "默示录", "默示"),
+    difficulty="beta",
+    difficulty_symbol="β",
+    # 战斗沿用旋涡 γ 的三回合脚本，但脚本 id 独立（用于按任务读取自己的
+    # 果实/配置；auto_battle 会把该 id 映射到同一个 DemonPillarGammaBattle）。
+    battle_script="demon_pillar_beta",
+    config_filename="demon_pillar_beta.json",
+    scroll_directions=("down", "up"),
+)
+
+SPECS: tuple[DemonQuestSpec, ...] = (SPEC_DELTA, SPEC_GAMMA, SPEC_BETA)
 SPEC_BY_KEY: dict[str, DemonQuestSpec] = {spec.key: spec for spec in SPECS}
 SPEC_BY_ENTRY: dict[str, DemonQuestSpec] = {spec.entry: spec for spec in SPECS}
 DEMON_ENTRIES: tuple[str, ...] = tuple(spec.entry for spec in SPECS)
@@ -141,8 +166,10 @@ __all__ = [
     "SPEC_BY_KEY",
     "SPEC_DELTA",
     "SPEC_GAMMA",
+    "SPEC_BETA",
     "TASK_ENTRY_DELTA",
     "TASK_ENTRY_GAMMA",
+    "TASK_ENTRY_BETA",
     "DemonQuestSpec",
     "is_demon_entry",
     "resolve_demon_spec",

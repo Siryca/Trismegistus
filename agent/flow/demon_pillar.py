@@ -66,8 +66,9 @@ PAN_SWIPES: tuple[tuple[int, int, int, int, int], ...] = (
     (960, 540, 400, 300, 350),  # S2 第二次
     (400, 520, 720, 280, 350),  # S3
 )
-#: 目标为 Lostbelt-No.4 时的额外平移：旧序列滑完 No.3 居中、No.4 标签贴在左边缘
-#: 只剩半截（04 号夹具 OCR 为 ``Deit-No.4``，x=0）；继续向右拖动让 No.4 进入视野，
+#: 目标为 Lostbelt-No.4 / No.2 时的额外平移：旧序列滑完 No.3 居中、No.4 标签
+#: 贴在左边缘只剩半截（04 号夹具 OCR 为 ``Deit-No.4``，x=0）；No.2 位于地图
+#: 左下方，标准序列结束后也可能同样贴左边缘。继续向右拖动让标签进入视野，
 #: 每次拖动后仍重新 OCR，识别到完整标签就停止，不硬记最终坐标。
 PAN_SWIPES_NO4_EXTRA: tuple[tuple[int, int, int, int, int], ...] = (
     (360, 520, 760, 280, 350),
@@ -83,6 +84,10 @@ CLUSTER_RETRY_OFFSETS = (-70, -95, -50)
 ROW_CLICK_OFFSET_Y = 40
 #: 行点击横向位置：行内右侧空白处（用户录制时实际点击 x≈1060 命中 δ 行）。
 ROW_CLICK_X = 1040
+#: 同一行被 OCR 拆成多个文字框时（实机 β 行读成「阔边帽」+「·默示录追忆战β」
+#: 两个框），相邻框水平间隙不超过该值且垂直重叠 ≥50% 就合并成一个逻辑标题行。
+ROW_MERGE_GAP_PX = 60
+ROW_MERGE_MIN_OVERLAP_RATIO = 0.5
 
 #: 关卡标题尾部难度符号的 OCR 裁剪参数：`(从标题框右边缘往左的像素, 裁剪宽度)`。
 #: 2026-12-26 实机列表顶部新增「追忆战 5 / ε」后，δ 不再是最上方一行；整行 OCR
@@ -124,6 +129,13 @@ _DIFFICULTY_NOISE_TOKENS = (
     "漩涡",
     "剃刀",
     "刮刀",
+    "阔边帽",
+    "阔边",
+    "宽边帽",
+    "国边相",
+    "国边",
+    "默示录",
+    "默示",
     "追忆战",
     "忆战",
     "追忆",
@@ -162,6 +174,8 @@ def classify_difficulty_text(text: Any) -> str:
         return "gamma"
     if "Β" in token or "B" in token:
         return "beta"
+    if "Α" in token or "A" in token:
+        return "alpha"
     if any(ch in token for ch in ("5", "S", "V")):
         return "five"
     return "unknown"
@@ -190,13 +204,22 @@ def classify_row_difficulty(ocr: OcrFn | None, frame: Any, box: tuple[int, int, 
     return "unknown"
 
 
-#: 魔神柱面板里难度的固定上下顺序（截图实测：从上到下 5 → ε → δ → γ → β）。
-_DIFFICULTY_ORDER: tuple[str, ...] = ("five", "epsilon", "delta", "gamma", "beta")
+#: 魔神柱面板里难度的固定上下顺序（截图实测：从上到下 5 → ε → δ → γ → β → α；
+#: 2026-12-26 实机 Lostbelt-No.2「阔边帽·默示录」面板在 β 下方新增 α）。
+_DIFFICULTY_ORDER: tuple[str, ...] = (
+    "five",
+    "epsilon",
+    "delta",
+    "gamma",
+    "beta",
+    "alpha",
+)
 _DIFFICULTY_LABELS = {
     "delta": "δ",
     "epsilon": "ε",
     "gamma": "γ",
     "beta": "β",
+    "alpha": "α",
     "five": "5",
     "unknown": "?",
 }
@@ -235,10 +258,12 @@ def choose_target_row(
             return rows[index], f"尾部 OCR 识别到 {target_label}"
     if target in _DIFFICULTY_ORDER:
         target_pos = _DIFFICULTY_ORDER.index(target)
-        # 参考行优先级：旧 δ 保持历史顺序（ε → γ → 5），新 γ 用 δ → ε → 5 → β。
+        # 参考行优先级：旧 δ 保持历史顺序（ε → γ → 5），γ 用 δ → ε → 5 → β，
+        # β 用相邻的 γ / α（β 第五个难度，上邻 γ、下邻 α）。
         priority = {
-            "delta": ("epsilon", "gamma", "five", "beta"),
-            "gamma": ("delta", "epsilon", "five", "beta"),
+            "delta": ("epsilon", "gamma", "five", "beta", "alpha"),
+            "gamma": ("delta", "epsilon", "five", "beta", "alpha"),
+            "beta": ("gamma", "alpha", "delta", "epsilon", "five"),
         }.get(target, _DIFFICULTY_ORDER)
         for ref_kind in priority:
             for index, kind in enumerate(kinds):
@@ -342,6 +367,72 @@ def find_lostbelt_no3_label(
     return find_lostbelt_label(items, 3)
 
 
+def _merge_line_items(
+    items: list[tuple[str, tuple[int, int, int, int]]],
+) -> list[tuple[str, tuple[int, int, int, int]]]:
+    """把同一视觉行被 OCR 拆开的相邻文字框合并为一个逻辑标题框。
+
+    实机 2026-12-26 Lostbelt-No.2「阔边帽·默示录 追忆战 β」面板 OCR 输出：
+    ``("阔边帽", (777,260,63,20))`` 与 ``("·默示录追忆战β", (830,259,158,22))``
+    是两个独立框；不合并的话 ``title_matches``（要求同时含「追忆战」与标题关键词）
+    永远匹配不到 β 行。这里只合并**同一视觉行**且水平相邻（间隙 -30~60px）的
+    文字框，不把左侧「上次执行」、右侧「等级 / 推荐职阶 / 击破次数」并进标题。
+    """
+    parsed: list[tuple[str, [int, int, int, int]]] = []
+    for text, box in items:
+        try:
+            x, y, w, h = (int(v) for v in box)
+        except (TypeError, ValueError):
+            continue
+        if w <= 0 or h <= 0:
+            continue
+        parsed.append((str(text), [x, y, w, h]))
+    if not parsed:
+        return []
+    parsed.sort(key=lambda item: (item[1][1] + item[1][3] / 2.0, item[1][0]))
+
+    # 先按垂直重叠聚成视觉行（同一行各 OCR 框的中心 y 可能差几到十几像素）。
+    rows: list[list[tuple[str, [int, int, int, int]]]] = []
+    row_centers: list[float] = []
+    row_heights: list[float] = []
+    for text, box in parsed:
+        cy = box[1] + box[3] / 2.0
+        placed = False
+        for row_index, row in enumerate(rows):
+            tolerance = max(8.0, min(box[3], row_heights[row_index]) * 0.65)
+            if abs(cy - row_centers[row_index]) <= tolerance:
+                row.append((text, box))
+                row_heights[row_index] = max(row_heights[row_index], float(box[3]))
+                placed = True
+                break
+        if not placed:
+            rows.append([(text, box)])
+            row_centers.append(cy)
+            row_heights.append(float(box[3]))
+
+    merged: list[tuple[str, tuple[int, int, int, int]]] = []
+    for row in rows:
+        row.sort(key=lambda item: item[1][0])
+        current_text, current_box = row[0]
+        current_text = str(current_text)
+        current_box = list(current_box)
+        for text, box in row[1:]:
+            gap = box[0] - (current_box[0] + current_box[2])
+            if -30 <= gap <= ROW_MERGE_GAP_PX:
+                nx0 = min(current_box[0], box[0])
+                ny0 = min(current_box[1], box[1])
+                nx1 = max(current_box[0] + current_box[2], box[0] + box[2])
+                ny1 = max(current_box[1] + current_box[3], box[1] + box[3])
+                current_text = current_text + str(text)
+                current_box = [nx0, ny0, nx1 - nx0, ny1 - ny0]
+            else:
+                merged.append((current_text, tuple(current_box)))  # type: ignore[arg-type]
+                current_text = str(text)
+                current_box = list(box)
+        merged.append((current_text, tuple(current_box)))  # type: ignore[arg-type]
+    return merged
+
+
 def find_target_rows(
     items: list[tuple[str, tuple[int, int, int, int]]],
     spec: DemonQuestSpec | None = None,
@@ -349,13 +440,15 @@ def find_target_rows(
     """找出右侧列表面板里属于目标魔神柱的行标题框，按 y 从小到大排序。
 
     默认仍按旧任务「马亚尔·永恒 追忆战」筛选；新任务传 ``spec=SPEC_GAMMA``
-    则按「旋涡·剃刀 追忆战」的标题关键词筛选。列表顺序可能随活动增删，
+    则按「旋涡·剃刀 追忆战」的标题关键词筛选，``spec=SPEC_BETA`` 按
+    「阔边帽·默示录 追忆战」筛选。先把同一行被 OCR 拆开的相邻文字框合并
+    （见 ``_merge_line_items``），再匹配关键词。列表顺序可能随活动增删，
     这里只返回所有目标行，具体难度行由 ``choose_target_row`` 结合尾部 OCR
     与相邻行序确定，不能简单取最上方或最下方一行。
     """
     quest_spec = spec or SPEC_DELTA
-    rows: list[tuple[int, tuple[int, int, int, int]]] = []
-    for text, box in items:
+    rows: list[tuple[int, int, int, int]] = []
+    for text, box in _merge_line_items(items):
         if not quest_spec.title_matches(str(text)):
             continue
         try:
@@ -445,11 +538,12 @@ class GotoDemonPillar:
         self._unknown_wait_s = unknown_wait_s
         self._max_unknown = max_unknown
         self._spec = spec or SPEC_DELTA
-        # Lostbelt-No.4 在旧 4 段平移后仍贴在左边缘，需要额外向右拖动两段让
-        # 标签进入视野；旧 No.3 保持原来的 4 段序列，避免测试/旧行为漂移。
+        # Lostbelt-No.4 / No.2 在旧 4 段平移后可能仍贴在左边缘，需要额外向右拖动
+        # 让标签进入视野；旧 No.3 保持原来的 4 段序列，避免测试/旧行为漂移。
+        # 每滑一次都会先重新 OCR，若目标标签中途已经完整可见就提前停止，不硬记坐标。
         self._pan_swipes = (
             PAN_SWIPES + PAN_SWIPES_NO4_EXTRA
-            if self._spec.lostbelt_no >= 4
+            if self._spec.lostbelt_no in (2, 4)
             else PAN_SWIPES
         )
         self._lostbelt_label = f"Lostbelt-No.{self._spec.lostbelt_no}"

@@ -59,6 +59,10 @@ from agent.battle.perception import BattlePhase
 
 #: 进程级战斗脚本 id：选关动作写入、auto_battle 消费。
 BATTLE_SCRIPT_DEMON_PILLAR_GAMMA = "demon_pillar_gamma"
+#: 魔神柱战·阔边帽β 的脚本 id：战斗逻辑沿用旋涡 γ 的三回合流程（同一个
+#: :class:`DemonPillarGammaBattle`），但 id 独立，便于 auto_battle 按任务
+#: 找到 β 自己的果实/运行次数配置（spec_for_battle_script 要求脚本 id 唯一）。
+BATTLE_SCRIPT_DEMON_PILLAR_BETA = "demon_pillar_beta"
 
 #: 队伍槽位（换人前后）：助战奥尔加玛丽始终在 3 号位；2 号位先诸葛孔明、
 #: 换人后变所罗门；4 号位是所罗门初始位置。
@@ -403,6 +407,7 @@ class DemonPillarGammaBattle:
 
 
 __all__ = [
+    "BATTLE_SCRIPT_DEMON_PILLAR_BETA",
     "BATTLE_SCRIPT_DEMON_PILLAR_GAMMA",
     "NP_FULL_THRESHOLD",
     "ORDER_CHANGE_FROM",

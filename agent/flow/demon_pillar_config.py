@@ -1,8 +1,9 @@
 """终章 2.0「魔神柱战」任务设置：运行次数（1~99 或无限）与 AP 不足时自动吃的果实。
 
-支持多个魔神柱任务（马亚尔·永恒 追忆战 δ / 旋涡·剃刀 追忆战 γ），每个任务
-按 entry 单独读写自己的配置文件（旧 δ 仍是 ``config/demon_pillar.json``，
-新 γ 使用 ``config/demon_pillar_gamma.json``），互不影响。
+支持多个魔神柱任务（马亚尔·永恒 追忆战 δ / 旋涡·剃刀 追忆战 γ /
+阔边帽·默示录 追忆战 β），每个任务按 entry 单独读写自己的配置文件（旧 δ 仍是
+``config/demon_pillar.json``，γ 使用 ``config/demon_pillar_gamma.json``，β 使用
+``config/demon_pillar_beta.json``），互不影响。
 
 AP 不足时使用这里配置的果实自动补体力（默认黄金果实）。运行次数由客户端 /
 CLI 在任务外层展开：每轮都是完整的一遍归位 → 终章入口 → 目标 Lostbelt →
@@ -32,6 +33,7 @@ from agent.flow.daily_config import (
 from agent.flow.demon_tasks import (
     DEMON_ENTRIES,
     SPEC_DELTA,
+    TASK_ENTRY_BETA as _TASK_ENTRY_BETA,
     TASK_ENTRY_DELTA,
     TASK_ENTRY_GAMMA as _TASK_ENTRY_GAMMA,
     is_demon_entry,
@@ -44,6 +46,8 @@ from agent.infra.paths import paths as get_paths
 TASK_ENTRY = TASK_ENTRY_DELTA
 #: 新「魔神柱战·旋涡γ」任务入口节点名。
 TASK_ENTRY_GAMMA = _TASK_ENTRY_GAMMA
+#: 新「魔神柱战·阔边帽β」任务入口节点名。
+TASK_ENTRY_BETA = _TASK_ENTRY_BETA
 #: 所有魔神柱任务的入口节点名。
 TASK_ENTRIES = DEMON_ENTRIES
 SCHEMA_VERSION = 1
@@ -195,6 +199,7 @@ __all__ = [
     "DemonPillarConfigStore",
     "TASK_ENTRIES",
     "TASK_ENTRY",
+    "TASK_ENTRY_BETA",
     "TASK_ENTRY_GAMMA",
     "is_demon_entry",
     "is_infinite_for_entry",

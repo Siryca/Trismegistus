@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "channel": "stable",
-  "resource_version": 202612262100,
-  "min_app_version": "0.19.8",
-  "released_at": "2026-12-26T13:01:06+00:00",
+  "resource_version": 202612262135,
+  "min_app_version": "0.19.9",
+  "released_at": "2026-12-26T13:33:59+00:00",
   "rollout": 100,
   "rollout_salt": "maa-fgo",
-  "notes": "0.19.8：收尾识别并关闭可选的满羁绊概念礼装详情页",
+  "notes": "0.19.9：新增独立任务「魔神柱战·阔边帽β」（Lostbelt-No.2 第五难度，沿用旋涡γ三回合战斗）",
   "files": {
     "resource/base/ce_names_cn.json": {
       "sha256": "9f87fbb63cafa8ba9a557d75d4e274ece7f4d5941c0dbe3a73a18b5684887664",
@@ -63,6 +63,10 @@
     "resource/base/pipeline/85_demon_pillar_gamma.json": {
       "sha256": "a865a4bbe3f79eb1e775bf58af4d97a2f21448833ad3688389036cd43888d876",
       "size": 5464
+    },
+    "resource/base/pipeline/86_demon_pillar_beta.json": {
+      "sha256": "40670d9cbaac7f4014a2b7261ce9fb910f49d79ed6050a16c9c394efe541818f",
+      "size": 5631
     },
     "resource/base/servant_names_cn.json": {
       "sha256": "95a6f23a99f5b75ef4383a6e97502a0af63a7748ac70000877d8fbae4ec1a4e2",

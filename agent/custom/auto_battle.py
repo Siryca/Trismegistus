@@ -66,6 +66,7 @@ class AutoBattleAction(CustomAction):
             continue_fruit = None
             if battle_script:
                 from agent.battle.demon_pillar_gamma_script import (  # noqa: PLC0415
+                    BATTLE_SCRIPT_DEMON_PILLAR_BETA,
                     BATTLE_SCRIPT_DEMON_PILLAR_GAMMA,
                     DemonPillarGammaBattle,
                 )
@@ -94,6 +95,11 @@ class AutoBattleAction(CustomAction):
                 elif battle_script == BATTLE_SCRIPT_DEMON_PILLAR_GAMMA:
                     plan = DemonPillarGammaBattle()
                     log.info("本场启用魔神柱战固定打法脚本（旋涡γ · 三回合流程）")
+                elif battle_script == BATTLE_SCRIPT_DEMON_PILLAR_BETA:
+                    # 阔边帽β 沿用旋涡 γ 的整套三回合打法（队伍/技能链/配卡相同），
+                    # 仅任务入口、选关目标与配置文件独立。
+                    plan = DemonPillarGammaBattle()
+                    log.info("本场启用魔神柱战固定打法脚本（阔边帽β · 沿用旋涡γ三回合流程）")
                 else:
                     log.warning("未知的专用战斗脚本 %r，回退通用自动战斗", battle_script)
 

@@ -24,7 +24,7 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from agent.flow.demon_tasks import TASK_ENTRY_GAMMA
+from agent.flow.demon_tasks import TASK_ENTRY_BETA, TASK_ENTRY_GAMMA
 from agent.infra.fileio import atomic_write_json
 
 #: 「刷量子本」的 interface entry（任务页右侧栏的助战框绑到这个任务上）。
@@ -33,11 +33,14 @@ TASK_QP_ENTRY = "量子本-调度"
 TASK_DEMON_ENTRY = "魔神柱-调度"
 #: 「魔神柱战·旋涡γ」（旋涡·剃刀 追忆战 γ）的 interface entry。
 TASK_DEMON_GAMMA_ENTRY = TASK_ENTRY_GAMMA
+#: 「魔神柱战·阔边帽β」（阔边帽·默示录 追忆战 β）的 interface entry。
+TASK_DEMON_BETA_ENTRY = TASK_ENTRY_BETA
 #: 提供任务级助战设置框的任务（entry → 展示名）。
 TASK_SUPPORT_LABELS: dict[str, str] = {
     TASK_QP_ENTRY: "刷量子本（宝物库 极级 · 固定流程）",
     TASK_DEMON_ENTRY: "魔神柱战（终章 2.0 · 马亚尔·永恒 追忆战 δ）",
     TASK_DEMON_GAMMA_ENTRY: "魔神柱战（终章 2.0 · 旋涡·剃刀 追忆战 γ）",
+    TASK_DEMON_BETA_ENTRY: "魔神柱战（终章 2.0 · 阔边帽·默示录 追忆战 β）",
 }
 SCHEMA_VERSION = 1
 
@@ -240,7 +243,9 @@ class TaskSupportStore:
 
 __all__ = [
     "SCHEMA_VERSION",
+    "TASK_DEMON_BETA_ENTRY",
     "TASK_DEMON_ENTRY",
+    "TASK_DEMON_GAMMA_ENTRY",
     "TASK_QP_ENTRY",
     "TASK_SUPPORT_LABELS",
     "TaskSupportConfig",

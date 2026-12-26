@@ -84,13 +84,14 @@ from agent.flow.daily_config import (
 )
 from agent.flow.demon_pillar_config import (
     TASK_ENTRY as DEMON_TASK_ENTRY,
+    TASK_ENTRY_BETA as DEMON_TASK_ENTRY_BETA,
     TASK_ENTRY_GAMMA as DEMON_TASK_ENTRY_GAMMA,
     DemonPillarConfig,
     DemonPillarConfigStore,
     is_demon_entry,
     is_infinite_queue_label,
 )
-from agent.flow.demon_tasks import SPEC_DELTA, SPEC_GAMMA, spec_for_entry
+from agent.flow.demon_tasks import SPEC_DELTA, spec_for_entry
 from agent.flow.task_support import (
     TASK_QP_ENTRY,
     TaskSupportConfig,
@@ -1170,10 +1171,11 @@ class TaskPage(QWidget):
         self._connected = False
         self._support_store = TaskSupportStore()
         self._daily_store = DailyQuestConfigStore()
-        # 两个魔神柱任务各自独立保存运行次数/无限/果实与指定助战；
+        # 多个魔神柱任务各自独立保存运行次数/无限/果实与指定助战；
         # `_demon_store` 保持指向旧 δ 任务（兼容既有测试对它的替换）。
         self._demon_store = DemonPillarConfigStore()
         self._demon_gamma_store = DemonPillarConfigStore(entry=DEMON_TASK_ENTRY_GAMMA)
+        self._demon_beta_store = DemonPillarConfigStore(entry=DEMON_TASK_ENTRY_BETA)
         self._demon_current_entry = DEMON_TASK_ENTRY
         self._support_index = _build_index()
         self._support_entries = (
@@ -1292,7 +1294,7 @@ class TaskPage(QWidget):
         right_layout.addWidget(self._demon_box)
         self._demon_support_box, self._demon_support_fields = self._make_support_card(
             "魔神柱战 · 指定助战",
-            "仅用于当前魔神柱战任务（马亚尔 δ / 旋涡γ 各自独立保存）；三项均可留空——"
+            "仅用于当前魔神柱战任务（马亚尔 δ / 旋涡γ / 阔边帽β 各自独立保存）；三项均可留空——"
             "留空时按「设置 → 助战选择」的全局助战执行。",
             self._on_demon_support_changed,
         )
@@ -1460,7 +1462,7 @@ class TaskPage(QWidget):
         layout.addWidget(title)
 
         hint = QLabel(
-            "仅用于魔神柱战系列任务（马亚尔 δ / 旋涡γ 各自独立保存）；修改后自动保存。"
+            "仅用于魔神柱战系列任务（马亚尔 δ / 旋涡γ / 阔边帽β 各自独立保存）；修改后自动保存。"
             "每轮打一次对应终章 2.0 魔神柱关卡，使用各自固定打法脚本；AP 不足时"
             "自动吃指定果实，运行次数 > 1 或勾选「无限次数」时胜利后自动选择"
             "连续作战（连续出击时体力不足会自动吃果实后直接进入助战选择页）。"
@@ -1505,6 +1507,8 @@ class TaskPage(QWidget):
         key = str(entry or self._demon_current_entry or DEMON_TASK_ENTRY)
         if key == DEMON_TASK_ENTRY_GAMMA:
             return self._demon_gamma_store
+        if key == DEMON_TASK_ENTRY_BETA:
+            return self._demon_beta_store
         return self._demon_store
 
     def _load_demon(self) -> None:
