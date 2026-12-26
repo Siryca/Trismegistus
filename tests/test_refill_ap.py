@@ -258,6 +258,39 @@ class TestRefillAp(unittest.TestCase):
         self.assertIn("仍不足", result.reason)
         self.assertEqual(device.clicks.count(AP_PLUS), 2)
 
+    def test_reads_ap_when_wide_roi_drops_slash(self):
+        """2026-12-26 05:50 实机：宽 ROI OCR 丢斜杠也能识别 AP 并完成补体力。"""
+        device = _FakeDevice(ap=27)  # 黄金果实 +140 → 167
+        base = _make_ocr(device)
+
+        def ocr(frame, roi):
+            if (
+                roi == ROI_AP
+                and getattr(frame, "kind", "") == "main"
+                and frame.ap == 27
+            ):
+                return [
+                    ("行动力27140", (180, 663, 131, 20)),
+                    ("0/9", (345, 661, 39, 23)),
+                ]
+            return base(frame, roi)
+
+        refill = RefillAp(
+            device.screencap,
+            device.click,
+            _Library(),
+            ocr,
+            sleep=lambda _s: None,
+            fruit="黄金果实",
+            swipe=device.swipe,
+        )
+        result = refill.refill(40)
+        self.assertTrue(result.ok, result.reason)
+        self.assertEqual(result.ap_before, 27)
+        self.assertEqual(result.uses, 1)
+        self.assertEqual(result.ap_after, 167)
+        self.assertEqual(device.clicks[0], AP_PLUS)
+
     def test_missing_fruit_fails_closed_without_confirm(self):
         device = _FakeDevice(
             ap=10,

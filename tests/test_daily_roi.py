@@ -20,25 +20,45 @@ class TestParseAp(unittest.TestCase):
 
         self.assertEqual(parse_ap([("35/140", (0, 0, 10, 10))]), 35)
         self.assertEqual(parse_ap([("行动力35/140", (0, 0, 10, 10))]), 35)
+        # 2026-12-26 05:50 实机：宽 ROI OCR 丢斜杠「行动力27140」应还原为 27，
+        # 且不能被同一 ROI 里混入的噪声块「0/9」干扰。
+        self.assertEqual(
+            parse_ap(
+                [
+                    ("行动力27140", (180, 663, 131, 20)),
+                    ("0/9", (345, 661, 39, 23)),
+                ]
+            ),
+            27,
+        )
+        # 无斜杠但无法合法切分（714 超过上限 300 / 14|0200 首位 0 非法）→ fail-closed
+        self.assertIsNone(parse_ap([("行动力714200", (0, 0, 10, 10))]))
+        self.assertEqual(parse_ap([("行动力100140", (0, 0, 10, 10))]), 100)
         # 黄金果实溢出态（176/140）是合法的
         self.assertEqual(parse_ap([("176/140", (0, 0, 10, 10))]), 176)
+        self.assertEqual(parse_ap([("行动力176140", (0, 0, 10, 10))]), 176)
         self.assertIsNone(parse_ap([("AP10", (0, 0, 10, 10))]))
         self.assertIsNone(parse_ap([("140/35", (0, 0, 10, 10))]))
         self.assertIsNone(parse_ap([]))
 
-    def test_read_ap_falls_back_to_tight_roi(self):
-        from agent.flow.daily_roi import ROI_AP, ROI_AP_TIGHT, read_ap
+    def test_read_ap_falls_back_to_narrow_then_tight_roi(self):
+        from agent.flow.daily_roi import (
+            ROI_AP,
+            ROI_AP_NARROW,
+            ROI_AP_TIGHT,
+            read_ap,
+        )
 
         calls = []
 
         def ocr(_frame, roi):
             calls.append(roi)
-            if roi == ROI_AP:
-                return [("行云流水", (0, 0, 10, 10))]  # 宽 ROI 把标签读花
+            if roi in (ROI_AP, ROI_AP_NARROW):
+                return [("行云流水", (0, 0, 10, 10))]  # 宽/左侧窄 ROI 把标签读花
             return [("38/140", (0, 0, 10, 10))]
 
         self.assertEqual(read_ap(ocr, object()), 38)
-        self.assertEqual(calls, [ROI_AP, ROI_AP_TIGHT])
+        self.assertEqual(calls, [ROI_AP, ROI_AP_NARROW, ROI_AP_TIGHT])
 
     def test_read_ap_swallows_ocr_errors(self):
         from agent.flow.daily_roi import read_ap

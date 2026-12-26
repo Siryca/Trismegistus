@@ -127,28 +127,58 @@ def has_exp_panel(ocr: Any, frame: Any) -> bool:
     return False
 
 
-def has_bond_levelup(ocr: Any, frame: Any) -> bool:
-    """是否是战后「牵绊等级提升」全屏页（点击游戏界面任意处即可跳过）。
+#: 牵绊等级提升页的默认安全点击点（底部中央「请点击游戏界面」一带）。
+#: 不要点画面中央 (640,400)：当本次升级恰好奖励牵绊礼装时，页面中央是礼装
+#: 卡面，点中央会打开「概念礼装详情页」并卡死（2026-12-26 07:30 实机）。
+BOND_LEVELUP_SAFE_TAP = (640, 648)
 
-    兼容两种识别信号：
-    - 右上方金色大标题「牵绊等级提升」（实机 OCR 稳定命中）；
-    - 底部提示语「请点击游戏界面」（OCR 有时把「请」误读为「清」，只匹配
-      「点击游戏界面」）。
-    """
-    for text, _box in _items(ocr, frame, BOND_LEVELUP_TITLE_ROI):
-        t = _norm(text)
-        if "牵绊等级提升" in t:
-            return True
-        if "牵绊等级" in t and ("提升" in t or "升级" in t):
-            return True
-    for text, _box in _items(ocr, frame, BOND_LEVELUP_PROMPT_ROI):
-        if "点击游戏界面" in _norm(text):
-            return True
+
+def _is_bond_levelup_title_text(text: str) -> bool:
+    """标题 OCR 容错：实测会把「绊」读成「继/絆」（如「牵继等级提升」）。"""
+    t = _norm(text)
+    if "牵绊等级提升" in t or "絆等級提升" in t:
+        return True
+    if "等级提升" in t and ("牵" in t or "绊" in t or "絆" in t or "继" in t):
+        return True
     return False
 
 
+def _is_bond_levelup_prompt_text(text: str) -> bool:
+    """底部提示 OCR 容错：请→清、界面→思面 都出现过，只认「点击游戏」核心词。"""
+    t = _norm(text)
+    if "点击游戏" in t:
+        return True
+    return "点击" in t and ("界面" in t or "思面" in t or "画面" in t)
+
+
+def bond_levelup_tap_point(ocr: Any, frame: Any) -> tuple[int, int] | None:
+    """若是「牵绊等级提升」全屏页，返回安全的点击坐标；否则返回 None。
+
+    优先点底部提示文字「请点击游戏界面」的 OCR 框中心；只认出标题、没读出
+    提示时退到底部固定点 `BOND_LEVELUP_SAFE_TAP`。绝不返回画面中央，避免
+    点到奖励牵绊礼装的卡面打开详情页。
+    """
+    for text, box in _items(ocr, frame, BOND_LEVELUP_PROMPT_ROI):
+        if _is_bond_levelup_prompt_text(text) and len(box) == 4:
+            x, y, w, h = box
+            return (int(x + w / 2), int(y + h / 2))
+    for text, _box in _items(ocr, frame, BOND_LEVELUP_TITLE_ROI):
+        if _is_bond_levelup_title_text(text):
+            return BOND_LEVELUP_SAFE_TAP
+    return None
+
+
+def has_bond_levelup(ocr: Any, frame: Any) -> bool:
+    """是否是战后「牵绊等级提升」全屏页（点击底部提示一带跳过）。"""
+    return bond_levelup_tap_point(ocr, frame) is not None
+
+
 def is_new_result_stage(ocr: Any, frame: Any) -> bool:
-    """是否处于 2.0 新结算推进画面（战斗结束 / 牵绊 / 经验值 / 牵绊等级提升），都点中央推进。"""
+    """是否处于 2.0 新结算推进画面（战斗结束 / 牵绊 / 经验值 / 牵绊等级提升）。
+
+    战斗感知用它判 RESULT；收尾器会先用 `bond_levelup_tap_point` 单独处理
+    牵绊等级提升页（点底部安全区），其余前 3 段仍点画面中央推进。
+    """
     return (
         has_battle_end_title(ocr, frame)
         or has_bond_panel(ocr, frame)
@@ -159,10 +189,12 @@ def is_new_result_stage(ocr: Any, frame: Any) -> bool:
 
 __all__ = [
     "BOND_LEVELUP_PROMPT_ROI",
+    "BOND_LEVELUP_SAFE_TAP",
     "BOND_LEVELUP_TITLE_ROI",
     "BOND_ROI",
     "EXP_ROI",
     "RESULT_TITLE_ROI",
+    "bond_levelup_tap_point",
     "has_battle_end_title",
     "has_bond_levelup",
     "has_bond_panel",

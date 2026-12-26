@@ -47,7 +47,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Protocol
 
-from agent.battle.end_screens import is_new_result_stage
+from agent.battle.end_screens import bond_levelup_tap_point, is_new_result_stage
 from agent.battle.perception import BattlePhase
 from agent.infra.runtime_settings import (
     DEFAULT_FRIEND_REQUEST,
@@ -361,6 +361,13 @@ class ReturnHome:
         friend = self._friend_request_action(frame)
         if friend is not None:
             return friend
+
+        # 战后「牵绊等级提升」全屏页（含牵绊礼装奖励）：不能点画面中央，
+        # 否则会点到中间的礼装卡面打开概念礼装详情页卡死；只点底部提示区。
+        if self._ocr is not None:
+            bond_point = bond_levelup_tap_point(self._ocr, frame)
+            if bond_point is not None:
+                return "bond_levelup", bond_point
 
         # 终章 2.0 新结算前 3 段（战斗结束 / 与从者的牵绊 / 获得经验值）：
         # 没有固定模板可复用，用 OCR 识别后点画面中央推进。

@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Protocol, Sequence
 
 from agent.flow.daily_config import DEFAULT_FRUIT, normalize_fruit
-from agent.flow.daily_roi import ROI_AP, parse_ap
+from agent.flow.daily_roi import read_ap as read_ap_roi
 from agent.vision.matcher import TemplateLibrary
 
 #: 行动力条左侧的「+」
@@ -180,9 +180,14 @@ class RefillAp:
         return self._fruit
 
     def read_ap(self, frame: Any) -> int | None:
-        """读当前 AP（复用 daily_roi.parse_ap）；OCR 抛错或读不到返回 None。"""
+        """读当前 AP：宽 ROI → 左侧窄 ROI → 纯数字窄 ROI 依次兜底。
+
+        2026-12-26 05:50 实机：宽 ROI 把「行动力27/140」读成「行动力27140」
+        （丢斜杠）导致补体力前读 AP 失败而误停任务；统一走 daily_roi.read_ap
+        的多 ROI + 无斜杠唯一还原逻辑，OCR 异常时返回 None（fail-closed）。
+        """
         try:
-            return parse_ap(self._ocr(frame, ROI_AP))
+            return read_ap_roi(self._ocr, frame)
         except Exception:  # noqa: BLE001
             return None
 

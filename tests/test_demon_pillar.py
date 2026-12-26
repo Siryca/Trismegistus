@@ -763,7 +763,59 @@ class TestDemonPillarFixtures(unittest.TestCase):
         rh = ReturnHome(grab, click, self.lib, sleep=lambda _s: None, ocr=ocr)
         result = rh.run()
         self.assertTrue(result.ok, f"{result.reason} / {result.trace}")
-        self.assertEqual(clicks, [(640, 400)])
+        self.assertEqual(clicks, [(637, 646)])  # 点底部「请点击游戏界面」中心，不点画面中央
+
+    def test_bond_levelup_with_ce_reward_clicks_prompt_not_card(self):
+        """2026-12-26 07:30 实机：升级同时奖励牵绊礼装时，点画面中央会打开礼装详情页卡死。"""
+        from agent.battle import end_screens as es
+        from agent.flow.return_home import ReturnHome
+
+        loot = self._frame("10_loot.jpg")
+        home = self._frame("01_home.jpg")
+        reward_boxes = {
+            id(loot): {
+                # 实机 OCR：标题「绊」被读成「继」，提示正常
+                es.BOND_LEVELUP_TITLE_ROI: [("牵继等级提升", (487, 80, 757, 147))],
+                es.BOND_LEVELUP_PROMPT_ROI: [("请点击游戏界面", (505, 626, 269, 42))],
+                es.BOND_ROI: [("与从者", (117, 162, 96, 47))],
+            }
+        }
+
+        def ocr(frame, roi):
+            return reward_boxes.get(id(frame), {}).get(tuple(roi), [])
+
+        point = es.bond_levelup_tap_point(ocr, loot)
+        self.assertEqual(point, (639, 647))
+        self.assertNotEqual(point, (640, 400))
+        self.assertTrue(es.has_bond_levelup(ocr, loot))
+
+        state = {"i": 0}
+        clicks: list[tuple[int, int]] = []
+
+        def grab():
+            return loot if state["i"] == 0 else home
+
+        def click(x, y):
+            clicks.append((x, y))
+            state["i"] += 1
+            return True
+
+        rh = ReturnHome(grab, click, self.lib, sleep=lambda _s: None, ocr=ocr)
+        result = rh.run()
+        self.assertTrue(result.ok, f"{result.reason} / {result.trace}")
+        self.assertEqual(clicks, [(639, 647)])
+
+        # 只认出容错标题（没读出底部提示）时仍退到底部安全点，不点中央
+        title_only = {
+            id(loot): {es.BOND_LEVELUP_TITLE_ROI: [("牵继等级提升", (487, 80, 757, 147))]}
+        }
+        self.assertEqual(
+            es.bond_levelup_tap_point(
+                lambda frame, roi: title_only.get(id(frame), {}).get(tuple(roi), []),
+                loot,
+            ),
+            es.BOND_LEVELUP_SAFE_TAP,
+        )
 
     def test_perceive_phase_uses_ocr_for_2_0_result(self):
         from agent.battle import end_screens as es
