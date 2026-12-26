@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "description": "数值识别定义表。每个数值必须用「锚点图标 + 相对 ROI + 值域校验」三元组，禁止按区域+格式匹配。见 docs/05-战斗系统设计.md 3.6。",
+  "note": "offset 相对锚点框左上角，单位像素（1280x720 逻辑坐标）。标定来源 captures/20261108-143000/home.png（国服，主界面标准态）。跨图验证：同状态另一张 1.0000。",
+  "fields": {
+    "level": {
+      "label": "御主等级",
+      "anchor": "home/icon_level.png",
+      "offset": [
+        82,
+        -1,
+        125,
+        40
+      ],
+      "value_type": "ratio",
+      "value_range": [
+        1,
+        200
+      ],
+      "semantic": "level",
+      "state": "ready",
+      "calibrated": "2026-11-08 国服 1280x720；锚点 icon_level 命中 (166,605) 0.9345；值区 ROI (248,604,125,40)；7 张截图验证全对",
+      "glyph_size": "level_num ~17x28 / level_den ~14x24（右斜体，分母比分子小）"
+    },
+    "ap": {
+      "label": "行动力",
+      "anchor": "home/icon_level.png",
+      "offset": [
+        60,
+        56,
+        88,
+        26
+      ],
+      "value_type": "ratio",
+      "value_range": [
+        0,
+        200
+      ],
+      "semantic": "ap",
+      "state": "ready",
+      "calibrated": "2026-11-08 国服；AP 复用 icon_level 锚点向下偏移；值区 ROI (226,661,88,26)，右缘必须 ≤88px——再宽会蹭到礼盒红点的白字",
+      "glyph_size": "num ~17x22 / den ~12x20"
+    },
+    "quartz": {
+      "label": "圣晶石",
+      "anchor": "home/icon_quartz_fragment.png",
+      "offset": [
+        -56,
+        -8,
+        56,
+        28
+      ],
+      "value_type": "int",
+      "value_range": [
+        0,
+        99999
+      ],
+      "semantic": "paid_resource",
+      "state": "ready",
+      "calibrated": "2026-11-08 国服；锚点 icon_quartz 跨图只有 0.7269（背景是轮换立绘），改用碎片图标做顶行锚点，跨图 1.0000；值区 ROI (248,566,56,28)",
+      "glyph_size": "~10x12"
+    },
+    "quartz_fragment": {
+      "label": "圣晶石碎片",
+      "anchor": "home/icon_quartz_fragment.png",
+      "offset": [
+        26,
+        -8,
+        44,
+        28
+      ],
+      "value_type": "int",
+      "value_range": [
+        0,
+        99999
+      ],
+      "semantic": "paid_resource",
+      "state": "ready",
+      "calibrated": "2026-11-08 国服；值区 ROI (330,566,44,28)",
+      "glyph_size": "~10x12"
+    },
+    "friend_point": {
+      "label": "友情点",
+      "anchor": "summon/icon_friend_point.png",
+      "offset": [
+        26,
+        -4,
+        100,
+        26
+      ],
+      "value_type": "int",
+      "value_range": [
+        0,
+        99999999
+      ],
+      "semantic": "free_resource",
+      "state": "pending"
+    },
+    "qp": {
+      "label": "QP",
+      "anchor": "common/icon_qp.png",
+      "offset": [
+        26,
+        -4,
+        110,
+        26
+      ],
+      "value_type": "int",
+      "value_range": [
+        0,
+        999999999
+      ],
+      "semantic": "free_resource",
+      "state": "pending"
+    },
+    "ticket": {
+      "label": "呼符",
+      "anchor": "summon/icon_ticket.png",
+      "offset": [
+        26,
+        -4,
+        90,
+        26
+      ],
+      "value_type": "int",
+      "value_range": [
+        0,
+        9999
+      ],
+      "semantic": "paid_resource",
+      "state": "pending"
+    }
+  },
+  "pages": {
+    "home": {
+      "requires_state": "standard",
+      "description": "主界面有多个视觉状态，只有标准态可以读数。菜单展开态背景有遮罩、底部多一排按钮、数值区被挤压，**模板无法复用**。",
+      "states": {
+        "standard": "底部是 Lostbelt 章节横幅，右下角「菜单」按钮。可读数。",
+        "menu_open": "底部 7 个功能按钮横排（终端/编队/强化/召唤/商店/好友/个人空间），右下角「关闭」。**不可读数**，需先关闭。",
+        "dialog": "有活动/公告弹窗。**不可读数**，需先关闭。"
+      },
+      "normalize": "若识别到 menu_open 或 dialog，先点关闭回到 standard，再读数值。",
+      "icon_vs_page": "图标锚点只能定位元素，不能定位页面：icon_level 在 quest_list 页顶部同样存在（实测 0.9993）。页面判定必须用页面级特征（标题、独有按钮、布局），不能因为匹配到等级图标就认为在主界面。"
+    }
+  },
+  "cross_checks": [
+    {
+      "rule": "ap_upper_bound",
+      "fields": [
+        "ap"
+      ],
+      "expr": "value <= 200",
+      "on_fail": "reject_and_reread",
+      "comment": "AP 极少超过 200；若读到 136 这种值，很可能是把等级读成了 AP"
+    },
+    {
+      "rule": "level_min_bound",
+      "fields": [
+        "level"
+      ],
+      "expr": "value >= 1",
+      "on_fail": "reject_and_reread",
+      "comment": "等级不可能为 0；若读到 3，很可能是把 AP 读成了等级"
+    },
+    {
+      "rule": "paid_resource_not_decreasing_silently",
+      "fields": [
+        "quartz",
+        "quartz_fragment"
+      ],
+      "expr": "value <= previous_value or consent_logged",
+      "on_fail": "safety_stop",
+      "comment": "圣晶石数量无故减少说明发生了未授权消耗"
+    },
+    {
+      "rule": "denominator_stability",
+      "fields": [
+        "ap"
+      ],
+      "expr": "denominator == known_max",
+      "on_fail": "reject_and_reread",
+      "comment": "AP 的分母（当前上限）在同一等级下是稳定值。若读到 136/170 这类「等级串位」的值，分母 170 != 已知上限 139，拒绝采信并重读，不写入状态。首次读取时以连续 2 次一致的分母建档。"
+    }
+  ],
+  "digit_reader": {
+    "type": "patch_ncc",
+    "digits_root": "image/digits",
+    "min_score": 0.8,
+    "note": "字形补丁从真实截图裁剪（见 tools/extract_digits.py），原生尺寸 NCC。分子比分母大一号（右斜体），两套补丁都存了。PP-OCR 实测把 633/341 读成「二中」，不可用。"
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "收尾-调度": {
+    "doc": "M0-9 流程收尾：把界面送回主界面，让一次运行的起点和终点一致。FGO 战斗结束不是一屏，而是连续多段：战斗结果标题页 → 获得经验值 → 获得的战利品 → 「是否连续进行同一关卡？」确认 → 关卡列表 → 迦勒底之门 → 主界面。每段要点的地方不同，所以调度节点要同时挂着多个分支。循环上限由各分支自己的 max_hit 控制。",
+    "next": [
+      "收尾-连续待续",
+      "收尾-已在主界面",
+      "收尾-结算标题页",
+      "收尾-连续出击确认",
+      "收尾-战利品页",
+      "收尾-点返回"
+    ],
+    "max_hit": 20
+  },
+  "收尾-连续待续": {
+    "doc": "运行次数 > 1 的连续作战：非最终轮战斗胜利后，auto_battle 的收尾器已在连续出击弹窗选择「连续出击」并停在下一轮助战选择页。这里识别助战选择页右上角固定标记并直接结束本轮 pipeline（不退出、不回主界面），下一轮 queue 入口再由 demon_run_entry 直接接管助战选择。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "助战选择界面标记.png",
+        "roi": [
+          980,
+          0,
+          320,
+          75
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "focus": {
+      "Node.Recognition.Succeeded": "连续作战就绪：停在下一轮助战选择页"
+    },
+    "next": []
+  },
+  "收尾-已在主界面": {
+    "doc": "终止条件。主界面锚点 main_ui（实测 0.9931，噪声底 0.7045，阈值 0.95）。命中即收尾完成。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "main_ui.png",
+        "roi": [
+          40,
+          0,
+          140,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "focus": {
+      "Node.Recognition.Succeeded": "已回到主界面，流程闭环"
+    },
+    "next": []
+  },
+  "收尾-结算标题页": {
+    "doc": "结算前两段：「战斗结果」大标题页和「获得经验值」面板，标题都在（实测命中 1.000）。点画面中央推进——这两段都是「请点击游戏界面」的全屏可点提示。注意别点 (640,400) 以外的怪位置，实测中央最稳。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "battle/scene_result.png",
+        "threshold": 0.7
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          640,
+          400,
+          1,
+          1
+        ]
+      }
+    },
+    "post_delay": 1200,
+    "max_hit": 6,
+    "next": [
+      "收尾-调度"
+    ]
+  },
+  "收尾-战利品页": {
+    "doc": "结算第三段：「获得的战利品」面板，此时战斗结果标题已消失（实测降到 0.10）。点右下角中文「下一步 ▶」按钮（模板 battle/btn_next_zh.png，实测 1.000 vs 噪声 ≤0.485）。⚠ 仓库原有的 battle/scene_postbattle.png 是**日文「次へ」**，在中文 UI 下最高只有 0.561，判别力不够已实测，故另裁中文版模板。点击用识别结果中心。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "battle/btn_next_zh.png",
+        "roi": [
+          1000,
+          595,
+          280,
+          85
+        ],
+        "threshold": 0.85
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 1200,
+    "max_hit": 6,
+    "next": [
+      "收尾-调度"
+    ]
+  },
+  "收尾-点返回": {
+    "doc": "关卡列表等中间页面：点左上角「戻る」逐层退出。⚠ 这个模板不是箭头，是日文「戻る」（FGO 中文版左上角显示日文返回），实测在关卡列表页命中 0.970。ROI 限定左上角是安全属性：战斗内的返回按钮在右下角 (1135,656)，永远落不进这个 ROI，不可能误触撤退菜单。点击用识别结果中心，不写死坐标。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "back.png",
+        "roi": [
+          40,
+          0,
+          140,
+          80
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 800,
+    "max_hit": 12,
+    "next": [
+      "收尾-调度"
+    ]
+  },
+  "收尾-连续出击确认": {
+    "doc": "打完一关后 FGO 会问「是否连续进行同一关卡？」。收尾要退出这个弹窗，所以点左边的「关闭」而不是右边的「连续出击」。⚠ 用「连续出击」按钮（battle/btn_cont_zh.png，实测 1.000 vs 噪声 ≤0.706）定位弹窗，再按固定横向偏移点「关闭」——「关闭」二字在关卡列表/主界面等多处都有，实测判别力只有 0.808，达不到可用阈值，不能直接用来判定。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "battle/btn_cont_zh.png",
+        "roi": [
+          700,
+          530,
+          250,
+          60
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          340,
+          530,
+          180,
+          60
+        ]
+      }
+    },
+    "post_delay": 1000,
+    "max_hit": 4,
+    "next": [
+      "收尾-调度"
+    ]
+  }
+}

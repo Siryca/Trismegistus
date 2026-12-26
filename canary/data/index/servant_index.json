@@ -1,0 +1,9253 @@
+{
+  "schema_version": 2,
+  "meta": {
+    "schema_version": 2,
+    "game": {
+      "timestamp": 1798224682,
+      "utc": "2026-12-25T18:51:22",
+      "minimal_app": "2.5.22"
+    },
+    "source": "chaldea",
+    "source_files": {
+      "servants.1.json": "6ab29e8ad9dc2ccb246ac3bee33ef596",
+      "servants.2.json": "d9013e4b74a4da8e9004f92fbe20802f",
+      "servants.3.json": "3c8235c4e82299df3b8fc0b08d79ba58",
+      "servants.4.json": "d52603ecc386ccf84373e7f0b6627f69",
+      "servants.5.json": "5dd928075e82aa5f4a379c3bd048b1b0"
+    },
+    "cn_name_count": 477,
+    "servant_count": 477,
+    "class_counts": {
+      "Saber": 59,
+      "Archer": 52,
+      "Lancer": 57,
+      "Rider": 52,
+      "Caster": 54,
+      "Assassin": 48,
+      "Berserker": 49,
+      "Shielder": 1,
+      "Ruler": 18,
+      "Avenger": 22,
+      "AlterEgo": 20,
+      "MoonCancer": 12,
+      "Foreigner": 16,
+      "Pretender": 14,
+      "Beast": 3
+    },
+    "built_at": "2026-12-26T10:57:14+00:00",
+    "data_version": "2026-12-25T18:51:22",
+    "checksum": "d79bcc86275b99dc99f0a7ab7a64bd9f445317ad5067ad1cc47ae9a0f1dea0ce"
+  },
+  "servants": [
+    {
+      "id": 800100,
+      "no": 1,
+      "name": "マシュ・キリエライト",
+      "name_cn": "玛修·基列莱特",
+      "aliases": [
+        "玛修·基列莱特",
+        "基列莱特"
+      ],
+      "class": "Shielder",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7815
+    },
+    {
+      "id": 100100,
+      "no": 2,
+      "name": "アルトリア・ペンドラゴン",
+      "name_cn": "阿尔托莉雅·潘德拉贡",
+      "aliases": [
+        "阿尔托莉雅·潘德拉贡",
+        "阿尔托莉雅",
+        "潘德拉贡"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11221
+    },
+    {
+      "id": 100200,
+      "no": 3,
+      "name": "アルトリア・ペンドラゴン〔オルタ〕",
+      "name_cn": "阿尔托莉雅·潘德拉贡〔Alter〕",
+      "aliases": [
+        "阿尔托莉雅·潘德拉贡〔Alter〕",
+        "阿尔托莉雅·潘德拉贡",
+        "阿尔托莉雅",
+        "潘德拉贡〔Alter〕"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10248
+    },
+    {
+      "id": 100300,
+      "no": 4,
+      "name": "アルトリア・ペンドラゴン〔リリィ〕",
+      "name_cn": "阿尔托莉雅·潘德拉贡〔Lily〕",
+      "aliases": [
+        "阿尔托莉雅·潘德拉贡〔Lily〕",
+        "阿尔托莉雅·潘德拉贡",
+        "阿尔托莉雅",
+        "潘德拉贡〔Lily〕"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7726
+    },
+    {
+      "id": 100500,
+      "no": 5,
+      "name": "ネロ・クラウディウス",
+      "name_cn": "尼禄·克劳狄乌斯",
+      "aliases": [
+        "尼禄·克劳狄乌斯",
+        "克劳狄乌斯"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9449
+    },
+    {
+      "id": 100800,
+      "no": 6,
+      "name": "ジークフリート",
+      "name_cn": "齐格飞",
+      "aliases": [
+        "齐格飞"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8181
+    },
+    {
+      "id": 101300,
+      "no": 7,
+      "name": "ガイウス・ユリウス・カエサル",
+      "name_cn": "盖乌斯·尤利乌斯·恺撒",
+      "aliases": [
+        "盖乌斯·尤利乌斯·恺撒",
+        "尤利乌斯"
+      ],
+      "class": "Saber",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7497
+    },
+    {
+      "id": 101800,
+      "no": 8,
+      "name": "アルテラ",
+      "name_cn": "阿蒂拉",
+      "aliases": [
+        "阿蒂拉"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12343
+    },
+    {
+      "id": 102200,
+      "no": 9,
+      "name": "ジル・ド・レェ",
+      "name_cn": "吉尔·德·雷",
+      "aliases": [
+        "吉尔·德·雷"
+      ],
+      "class": "Saber",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6615
+    },
+    {
+      "id": 102600,
+      "no": 10,
+      "name": "シュヴァリエ・デオン",
+      "name_cn": "骑士迪昂",
+      "aliases": [
+        "骑士迪昂"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8765
+    },
+    {
+      "id": 200100,
+      "no": 11,
+      "name": "エミヤ",
+      "name_cn": "卫宫",
+      "aliases": [
+        "卫宫"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9398
+    },
+    {
+      "id": 200200,
+      "no": 12,
+      "name": "ギルガメッシュ",
+      "name_cn": "吉尔伽美什",
+      "aliases": [
+        "吉尔伽美什"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12280
+    },
+    {
+      "id": 200300,
+      "no": 13,
+      "name": "ロビンフッド",
+      "name_cn": "罗宾汉",
+      "aliases": [
+        "罗宾汉"
+      ],
+      "class": "Archer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6715
+    },
+    {
+      "id": 200500,
+      "no": 14,
+      "name": "アタランテ",
+      "name_cn": "阿塔兰忒",
+      "aliases": [
+        "阿塔兰忒"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8633
+    },
+    {
+      "id": 201200,
+      "no": 15,
+      "name": "エウリュアレ",
+      "name_cn": "尤瑞艾莉",
+      "aliases": [
+        "尤瑞艾莉"
+      ],
+      "class": "Archer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7032
+    },
+    {
+      "id": 201300,
+      "no": 16,
+      "name": "アーラシュ",
+      "name_cn": "阿拉什",
+      "aliases": [
+        "阿拉什"
+      ],
+      "class": "Archer",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 5816
+    },
+    {
+      "id": 300100,
+      "no": 17,
+      "name": "クー・フーリン",
+      "name_cn": "库·丘林",
+      "aliases": [
+        "库·丘林"
+      ],
+      "class": "Lancer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7239
+    },
+    {
+      "id": 300500,
+      "no": 18,
+      "name": "エリザベート・バートリー",
+      "name_cn": "伊丽莎白·巴托里",
+      "aliases": [
+        "伊丽莎白·巴托里",
+        "伊丽莎白"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9122
+    },
+    {
+      "id": 300600,
+      "no": 19,
+      "name": "武蔵坊弁慶",
+      "name_cn": "武藏坊弁庆",
+      "aliases": [
+        "武藏坊弁庆"
+      ],
+      "class": "Lancer",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5801
+    },
+    {
+      "id": 300700,
+      "no": 20,
+      "name": "クー・フーリン〔プロトタイプ〕",
+      "name_cn": "库·丘林〔Prototype〕",
+      "aliases": [
+        "库·丘林〔Prototype〕",
+        "库·丘林",
+        "丘林〔Prototype〕"
+      ],
+      "class": "Lancer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7082
+    },
+    {
+      "id": 300900,
+      "no": 21,
+      "name": "レオニダス一世",
+      "name_cn": "列奥尼达一世",
+      "aliases": [
+        "列奥尼达一世"
+      ],
+      "class": "Lancer",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6583
+    },
+    {
+      "id": 301000,
+      "no": 22,
+      "name": "ロムルス",
+      "name_cn": "罗穆路斯",
+      "aliases": [
+        "罗穆路斯"
+      ],
+      "class": "Lancer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7239
+    },
+    {
+      "id": 400100,
+      "no": 23,
+      "name": "メドゥーサ",
+      "name_cn": "美杜莎",
+      "aliases": [
+        "美杜莎"
+      ],
+      "class": "Rider",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7200
+    },
+    {
+      "id": 400600,
+      "no": 24,
+      "name": "ゲオルギウス",
+      "name_cn": "乔尔乔斯",
+      "aliases": [
+        "乔尔乔斯"
+      ],
+      "class": "Rider",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5236
+    },
+    {
+      "id": 400800,
+      "no": 25,
+      "name": "エドワード・ティーチ",
+      "name_cn": "爱德华·蒂奇",
+      "aliases": [
+        "爱德华·蒂奇"
+      ],
+      "class": "Rider",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6188
+    },
+    {
+      "id": 401100,
+      "no": 26,
+      "name": "ブーディカ",
+      "name_cn": "布狄卡",
+      "aliases": [
+        "布狄卡"
+      ],
+      "class": "Rider",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6289
+    },
+    {
+      "id": 401400,
+      "no": 27,
+      "name": "牛若丸",
+      "name_cn": "牛若丸",
+      "aliases": [
+        "牛若丸"
+      ],
+      "class": "Rider",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7076
+    },
+    {
+      "id": 401500,
+      "no": 28,
+      "name": "アレキサンダー",
+      "name_cn": "亚历山大",
+      "aliases": [
+        "亚历山大"
+      ],
+      "class": "Rider",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7356
+    },
+    {
+      "id": 401700,
+      "no": 29,
+      "name": "マリー・アントワネット",
+      "name_cn": "玛丽·安托瓦内特",
+      "aliases": [
+        "玛丽·安托瓦内特",
+        "安托瓦内特"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8293
+    },
+    {
+      "id": 401900,
+      "no": 30,
+      "name": "マルタ",
+      "name_cn": "玛尔达",
+      "aliases": [
+        "玛尔达"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8014
+    },
+    {
+      "id": 500100,
+      "no": 31,
+      "name": "メディア",
+      "name_cn": "美狄亚",
+      "aliases": [
+        "美狄亚"
+      ],
+      "class": "Caster",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7418
+    },
+    {
+      "id": 500200,
+      "no": 32,
+      "name": "ジル・ド・レェ",
+      "name_cn": "吉尔·德·雷",
+      "aliases": [
+        "吉尔·德·雷"
+      ],
+      "class": "Caster",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6514
+    },
+    {
+      "id": 500500,
+      "no": 33,
+      "name": "ハンス・クリスチャン・アンデルセン",
+      "name_cn": "汉斯·克里斯蒂安·安徒生",
+      "aliases": [
+        "汉斯·克里斯蒂安·安徒生",
+        "克里斯蒂安"
+      ],
+      "class": "Caster",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5758
+    },
+    {
+      "id": 500700,
+      "no": 34,
+      "name": "ウィリアム・シェイクスピア",
+      "name_cn": "威廉·莎士比亚",
+      "aliases": [
+        "威廉·莎士比亚",
+        "莎士比亚"
+      ],
+      "class": "Caster",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5798
+    },
+    {
+      "id": 501400,
+      "no": 35,
+      "name": "メフィストフェレス",
+      "name_cn": "梅菲斯托费勒斯",
+      "aliases": [
+        "梅菲斯托费勒斯"
+      ],
+      "class": "Caster",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6839
+    },
+    {
+      "id": 501500,
+      "no": 36,
+      "name": "ヴォルフガング・アマデウス・モーツァルト",
+      "name_cn": "沃尔夫冈·阿马德乌斯·莫扎特",
+      "aliases": [
+        "沃尔夫冈·阿马德乌斯·莫扎特",
+        "沃尔夫冈",
+        "阿马德乌斯"
+      ],
+      "class": "Caster",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5195
+    },
+    {
+      "id": 501900,
+      "no": 37,
+      "name": "諸葛孔明〔エルメロイⅡ世〕",
+      "name_cn": "诸葛孔明〔埃尔梅罗Ⅱ世〕",
+      "aliases": [
+        "诸葛孔明〔埃尔梅罗Ⅱ世〕",
+        "诸葛孔明"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10598
+    },
+    {
+      "id": 502100,
+      "no": 38,
+      "name": "クー・フーリン",
+      "name_cn": "库·丘林",
+      "aliases": [
+        "库·丘林"
+      ],
+      "class": "Caster",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6580
+    },
+    {
+      "id": 600100,
+      "no": 39,
+      "name": "佐々木小次郎",
+      "name_cn": "佐佐木小次郎",
+      "aliases": [
+        "佐佐木小次郎"
+      ],
+      "class": "Assassin",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5735
+    },
+    {
+      "id": 600200,
+      "no": 40,
+      "name": "呪腕のハサン",
+      "name_cn": "咒腕哈桑",
+      "aliases": [
+        "咒腕哈桑"
+      ],
+      "class": "Assassin",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6280
+    },
+    {
+      "id": 601000,
+      "no": 41,
+      "name": "ステンノ",
+      "name_cn": "斯忒诺",
+      "aliases": [
+        "斯忒诺"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8985
+    },
+    {
+      "id": 601100,
+      "no": 42,
+      "name": "荊軻",
+      "name_cn": "荆轲",
+      "aliases": [
+        "荆轲"
+      ],
+      "class": "Assassin",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7207
+    },
+    {
+      "id": 601200,
+      "no": 43,
+      "name": "シャルル＝アンリ・サンソン",
+      "name_cn": "夏尔·亨利·桑松",
+      "aliases": [
+        "夏尔·亨利·桑松"
+      ],
+      "class": "Assassin",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5456
+    },
+    {
+      "id": 601300,
+      "no": 44,
+      "name": "ファントム・オブ・ジ・オペラ",
+      "name_cn": "剧院魅影",
+      "aliases": [
+        "剧院魅影"
+      ],
+      "class": "Assassin",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5654
+    },
+    {
+      "id": 601400,
+      "no": 45,
+      "name": "マタ・ハリ",
+      "name_cn": "玛塔·哈丽",
+      "aliases": [
+        "玛塔·哈丽"
+      ],
+      "class": "Assassin",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5377
+    },
+    {
+      "id": 601700,
+      "no": 46,
+      "name": "カーミラ",
+      "name_cn": "卡米拉",
+      "aliases": [
+        "卡米拉"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9408
+    },
+    {
+      "id": 700100,
+      "no": 47,
+      "name": "ヘラクレス",
+      "name_cn": "赫拉克勒斯",
+      "aliases": [
+        "赫拉克勒斯"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10655
+    },
+    {
+      "id": 700200,
+      "no": 48,
+      "name": "ランスロット",
+      "name_cn": "兰斯洛特",
+      "aliases": [
+        "兰斯洛特"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10477
+    },
+    {
+      "id": 700300,
+      "no": 49,
+      "name": "呂布奉先",
+      "name_cn": "吕布奉先",
+      "aliases": [
+        "吕布奉先"
+      ],
+      "class": "Berserker",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8119
+    },
+    {
+      "id": 700500,
+      "no": 50,
+      "name": "スパルタクス",
+      "name_cn": "斯巴达克斯",
+      "aliases": [
+        "斯巴达克斯"
+      ],
+      "class": "Berserker",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 5073
+    },
+    {
+      "id": 700600,
+      "no": 51,
+      "name": "坂田金時",
+      "name_cn": "坂田金时",
+      "aliases": [
+        "坂田金时"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12712
+    },
+    {
+      "id": 700700,
+      "no": 52,
+      "name": "ヴラド三世",
+      "name_cn": "弗拉德三世",
+      "aliases": [
+        "弗拉德三世"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11499
+    },
+    {
+      "id": 700900,
+      "no": 53,
+      "name": "アステリオス",
+      "name_cn": "阿斯忒里俄斯",
+      "aliases": [
+        "阿斯忒里俄斯"
+      ],
+      "class": "Berserker",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6037
+    },
+    {
+      "id": 701000,
+      "no": 54,
+      "name": "カリギュラ",
+      "name_cn": "卡利古拉",
+      "aliases": [
+        "卡利古拉"
+      ],
+      "class": "Berserker",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6831
+    },
+    {
+      "id": 701100,
+      "no": 55,
+      "name": "ダレイオス三世",
+      "name_cn": "大流士三世",
+      "aliases": [
+        "大流士三世"
+      ],
+      "class": "Berserker",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7608
+    },
+    {
+      "id": 701300,
+      "no": 56,
+      "name": "清姫",
+      "name_cn": "清姬",
+      "aliases": [
+        "清姬"
+      ],
+      "class": "Berserker",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6644
+    },
+    {
+      "id": 701500,
+      "no": 57,
+      "name": "エイリーク・ブラッドアクス",
+      "name_cn": "血斧埃里克",
+      "aliases": [
+        "血斧埃里克"
+      ],
+      "class": "Berserker",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6290
+    },
+    {
+      "id": 701600,
+      "no": 58,
+      "name": "タマモキャット",
+      "name_cn": "玉藻猫",
+      "aliases": [
+        "玉藻猫"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9026
+    },
+    {
+      "id": 900100,
+      "no": 59,
+      "name": "ジャンヌ・ダルク",
+      "name_cn": "贞德",
+      "aliases": [
+        "贞德"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9593
+    },
+    {
+      "id": 200900,
+      "no": 60,
+      "name": "オリオン",
+      "name_cn": "俄里翁",
+      "aliases": [
+        "俄里翁"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11107
+    },
+    {
+      "id": 502600,
+      "no": 61,
+      "name": "エリザベート・バートリー〔ハロウィン〕",
+      "name_cn": "伊丽莎白·巴托里〔万圣节〕",
+      "aliases": [
+        "伊丽莎白·巴托里〔万圣节〕",
+        "伊丽莎白·巴托里",
+        "伊丽莎白",
+        "巴托里〔万圣节〕"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8616
+    },
+    {
+      "id": 500300,
+      "no": 62,
+      "name": "玉藻の前",
+      "name_cn": "玉藻前",
+      "aliases": [
+        "玉藻前"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10546
+    },
+    {
+      "id": 200600,
+      "no": 63,
+      "name": "ダビデ",
+      "name_cn": "大卫",
+      "aliases": [
+        "大卫"
+      ],
+      "class": "Archer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7736
+    },
+    {
+      "id": 301600,
+      "no": 64,
+      "name": "ヘクトール",
+      "name_cn": "赫克托耳",
+      "aliases": [
+        "赫克托耳"
+      ],
+      "class": "Lancer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6928
+    },
+    {
+      "id": 400300,
+      "no": 65,
+      "name": "フランシス・ドレイク",
+      "name_cn": "弗朗西斯·德雷克",
+      "aliases": [
+        "弗朗西斯·德雷克",
+        "弗朗西斯"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11326
+    },
+    {
+      "id": 400900,
+      "no": 66,
+      "name": "アン・ボニー＆メアリー・リード",
+      "name_cn": "安妮·伯妮＆玛莉·瑞德",
+      "aliases": [
+        "安妮·伯妮＆玛莉·瑞德",
+        "伯妮＆玛莉"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9029
+    },
+    {
+      "id": 501700,
+      "no": 67,
+      "name": "メディア〔リリィ〕",
+      "name_cn": "美狄亚〔Lily〕",
+      "aliases": [
+        "美狄亚〔Lily〕",
+        "美狄亚"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7766
+    },
+    {
+      "id": 102700,
+      "no": 68,
+      "name": "沖田総司",
+      "name_cn": "冲田总司",
+      "aliases": [
+        "冲田总司"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12068
+    },
+    {
+      "id": 202400,
+      "no": 69,
+      "name": "織田信長",
+      "name_cn": "织田信长",
+      "aliases": [
+        "织田信长"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9494
+    },
+    {
+      "id": 301300,
+      "no": 70,
+      "name": "スカサハ",
+      "name_cn": "斯卡哈",
+      "aliases": [
+        "斯卡哈"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11375
+    },
+    {
+      "id": 300200,
+      "no": 71,
+      "name": "ディルムッド・オディナ",
+      "name_cn": "迪尔姆德·奥迪那",
+      "aliases": [
+        "迪尔姆德·奥迪那",
+        "迪尔姆德"
+      ],
+      "class": "Lancer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6877
+    },
+    {
+      "id": 101400,
+      "no": 72,
+      "name": "フェルグス・マック・ロイ",
+      "name_cn": "弗格斯·马克·罗伊",
+      "aliases": [
+        "弗格斯·马克·罗伊"
+      ],
+      "class": "Saber",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7460
+    },
+    {
+      "id": 402200,
+      "no": 73,
+      "name": "アルトリア・ペンドラゴン〔サンタオルタ〕",
+      "name_cn": "阿尔托莉雅·潘德拉贡〔圣诞Alter〕",
+      "aliases": [
+        "阿尔托莉雅·潘德拉贡〔圣诞Alter〕",
+        "阿尔托莉雅·潘德拉贡",
+        "阿尔托莉雅",
+        "潘德拉贡〔圣诞Alter〕"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9258
+    },
+    {
+      "id": 500400,
+      "no": 74,
+      "name": "ナーサリー・ライム",
+      "name_cn": "童谣",
+      "aliases": [
+        "童谣"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8629
+    },
+    {
+      "id": 600500,
+      "no": 75,
+      "name": "ジャック・ザ・リッパー",
+      "name_cn": "开膛手杰克",
+      "aliases": [
+        "开膛手杰克"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11557
+    },
+    {
+      "id": 100900,
+      "no": 76,
+      "name": "モードレッド",
+      "name_cn": "莫德雷德",
+      "aliases": [
+        "莫德雷德"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11723
+    },
+    {
+      "id": 201100,
+      "no": 77,
+      "name": "ニコラ・テスラ",
+      "name_cn": "尼古拉·特斯拉",
+      "aliases": [
+        "尼古拉·特斯拉"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11781
+    },
+    {
+      "id": 301900,
+      "no": 78,
+      "name": "アルトリア・ペンドラゴン〔オルタ〕",
+      "name_cn": "阿尔托莉雅·潘德拉贡〔Alter〕",
+      "aliases": [
+        "阿尔托莉雅·潘德拉贡〔Alter〕",
+        "阿尔托莉雅·潘德拉贡",
+        "阿尔托莉雅",
+        "潘德拉贡〔Alter〕"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9968
+    },
+    {
+      "id": 501000,
+      "no": 79,
+      "name": "ヴァン・ホーエンハイム・パラケルスス",
+      "name_cn": "冯·霍恩海姆·帕拉塞尔苏斯",
+      "aliases": [
+        "冯·霍恩海姆·帕拉塞尔苏斯",
+        "霍恩海姆",
+        "帕拉塞尔苏斯"
+      ],
+      "class": "Caster",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6711
+    },
+    {
+      "id": 501100,
+      "no": 80,
+      "name": "チャールズ・バベッジ",
+      "name_cn": "查尔斯·巴贝奇",
+      "aliases": [
+        "查尔斯·巴贝奇"
+      ],
+      "class": "Caster",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 5996
+    },
+    {
+      "id": 600700,
+      "no": 81,
+      "name": "ヘンリー・ジキル＆ハイド",
+      "name_cn": "亨利·杰基尔＆海德",
+      "aliases": [
+        "亨利·杰基尔＆海德",
+        "杰基尔＆海德"
+      ],
+      "class": "Assassin",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6320
+    },
+    {
+      "id": 700400,
+      "no": 82,
+      "name": "フランケンシュタイン",
+      "name_cn": "弗兰肯斯坦",
+      "aliases": [
+        "弗兰肯斯坦"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9441
+    },
+    {
+      "id": 201500,
+      "no": 84,
+      "name": "アルジュナ",
+      "name_cn": "阿周那",
+      "aliases": [
+        "阿周那"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12342
+    },
+    {
+      "id": 300400,
+      "no": 85,
+      "name": "カルナ",
+      "name_cn": "迦尔纳",
+      "aliases": [
+        "迦尔纳"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11976
+    },
+    {
+      "id": 601800,
+      "no": 86,
+      "name": "謎のヒロインX",
+      "name_cn": "谜之女主角X",
+      "aliases": [
+        "谜之女主角X"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11761
+    },
+    {
+      "id": 301100,
+      "no": 87,
+      "name": "フィン・マックール",
+      "name_cn": "芬恩·麦克库尔",
+      "aliases": [
+        "芬恩·麦克库尔",
+        "麦克库尔"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8930
+    },
+    {
+      "id": 301200,
+      "no": 88,
+      "name": "ブリュンヒルデ",
+      "name_cn": "布伦希尔德",
+      "aliases": [
+        "布伦希尔德"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11432
+    },
+    {
+      "id": 700800,
+      "no": 89,
+      "name": "ベオウルフ",
+      "name_cn": "贝奥武夫",
+      "aliases": [
+        "贝奥武夫"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10247
+    },
+    {
+      "id": 100600,
+      "no": 90,
+      "name": "ネロ・クラウディウス〔ブライド〕",
+      "name_cn": "尼禄·克劳狄乌斯〔新娘〕",
+      "aliases": [
+        "尼禄·克劳狄乌斯〔新娘〕",
+        "尼禄·克劳狄乌斯",
+        "克劳狄乌斯〔新娘〕"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11607
+    },
+    {
+      "id": 102800,
+      "no": 91,
+      "name": "両儀式",
+      "name_cn": "两仪式",
+      "aliases": [
+        "两仪式"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10721
+    },
+    {
+      "id": 602300,
+      "no": 92,
+      "name": "両儀式",
+      "name_cn": "两仪式",
+      "aliases": [
+        "两仪式"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8867
+    },
+    {
+      "id": 900200,
+      "no": 93,
+      "name": "天草四郎",
+      "name_cn": "天草四郎",
+      "aliases": [
+        "天草四郎"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10972
+    },
+    {
+      "id": 400400,
+      "no": 94,
+      "name": "アストルフォ",
+      "name_cn": "阿斯托尔福",
+      "aliases": [
+        "阿斯托尔福"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8937
+    },
+    {
+      "id": 201800,
+      "no": 95,
+      "name": "子ギル",
+      "name_cn": "幼吉尔",
+      "aliases": [
+        "幼吉尔"
+      ],
+      "class": "Archer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7696
+    },
+    {
+      "id": 1100200,
+      "no": 96,
+      "name": "巌窟王",
+      "name_cn": "岩窟王",
+      "aliases": [
+        "岩窟王"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12641
+    },
+    {
+      "id": 701400,
+      "no": 97,
+      "name": "ナイチンゲール",
+      "name_cn": "南丁格尔",
+      "aliases": [
+        "南丁格尔"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10184
+    },
+    {
+      "id": 702000,
+      "no": 98,
+      "name": "クー・フーリン〔オルタ〕",
+      "name_cn": "库·丘林〔Alter〕",
+      "aliases": [
+        "库·丘林〔Alter〕",
+        "库·丘林",
+        "丘林〔Alter〕"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12805
+    },
+    {
+      "id": 401300,
+      "no": 99,
+      "name": "女王メイヴ",
+      "name_cn": "女王梅芙",
+      "aliases": [
+        "女王梅芙"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10296
+    },
+    {
+      "id": 502300,
+      "no": 100,
+      "name": "エレナ・ブラヴァツキー",
+      "name_cn": "海伦娜·布拉瓦茨基",
+      "aliases": [
+        "海伦娜·布拉瓦茨基",
+        "布拉瓦茨基"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8629
+    },
+    {
+      "id": 101900,
+      "no": 101,
+      "name": "ラーマ",
+      "name_cn": "罗摩",
+      "aliases": [
+        "罗摩"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9854
+    },
+    {
+      "id": 301700,
+      "no": 102,
+      "name": "李書文",
+      "name_cn": "李书文",
+      "aliases": [
+        "李书文"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9653
+    },
+    {
+      "id": 502500,
+      "no": 103,
+      "name": "トーマス・エジソン",
+      "name_cn": "托马斯·爱迪生",
+      "aliases": [
+        "托马斯·爱迪生"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7952
+    },
+    {
+      "id": 501600,
+      "no": 104,
+      "name": "ジェロニモ",
+      "name_cn": "杰罗尼莫",
+      "aliases": [
+        "杰罗尼莫"
+      ],
+      "class": "Caster",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6857
+    },
+    {
+      "id": 201000,
+      "no": 105,
+      "name": "ビリー・ザ・キッド",
+      "name_cn": "比利小子",
+      "aliases": [
+        "比利小子"
+      ],
+      "class": "Archer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6890
+    },
+    {
+      "id": 1100300,
+      "no": 106,
+      "name": "ジャンヌ・ダルク〔オルタ〕",
+      "name_cn": "贞德〔Alter〕",
+      "aliases": [
+        "贞德〔Alter〕",
+        "贞德"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 13244
+    },
+    {
+      "id": 1100100,
+      "no": 107,
+      "name": "アンリマユ",
+      "name_cn": "安哥拉曼纽",
+      "aliases": [
+        "安哥拉曼纽"
+      ],
+      "class": "Avenger",
+      "rarity": 0,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5683
+    },
+    {
+      "id": 400200,
+      "no": 108,
+      "name": "イスカンダル",
+      "name_cn": "伊斯坎达尔",
+      "aliases": [
+        "伊斯坎达尔"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11560
+    },
+    {
+      "id": 601500,
+      "no": 109,
+      "name": "エミヤ〔アサシン〕",
+      "name_cn": "卫宫〔Assassin〕",
+      "aliases": [
+        "卫宫〔Assassin〕",
+        "卫宫"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8958
+    },
+    {
+      "id": 600300,
+      "no": 110,
+      "name": "百貌のハサン",
+      "name_cn": "百貌哈桑",
+      "aliases": [
+        "百貌哈桑"
+      ],
+      "class": "Assassin",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6686
+    },
+    {
+      "id": 502000,
+      "no": 111,
+      "name": "アイリスフィール〔天の衣〕",
+      "name_cn": "爱丽丝菲尔〔天之衣〕",
+      "aliases": [
+        "爱丽丝菲尔〔天之衣〕",
+        "爱丽丝菲尔"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8237
+    },
+    {
+      "id": 602100,
+      "no": 112,
+      "name": "酒呑童子",
+      "name_cn": "酒吞童子",
+      "aliases": [
+        "酒吞童子"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11993
+    },
+    {
+      "id": 502200,
+      "no": 113,
+      "name": "玄奘三蔵",
+      "name_cn": "玄奘三藏",
+      "aliases": [
+        "玄奘三藏"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11658
+    },
+    {
+      "id": 702300,
+      "no": 114,
+      "name": "源頼光",
+      "name_cn": "源赖光",
+      "aliases": [
+        "源赖光"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11556
+    },
+    {
+      "id": 402300,
+      "no": 115,
+      "name": "坂田金時",
+      "name_cn": "坂田金时",
+      "aliases": [
+        "坂田金时"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9819
+    },
+    {
+      "id": 702200,
+      "no": 116,
+      "name": "茨木童子",
+      "name_cn": "茨木童子",
+      "aliases": [
+        "茨木童子"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9636
+    },
+    {
+      "id": 601900,
+      "no": 117,
+      "name": "風魔小太郎",
+      "name_cn": "风魔小太郎",
+      "aliases": [
+        "风魔小太郎"
+      ],
+      "class": "Assassin",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7091
+    },
+    {
+      "id": 401200,
+      "no": 118,
+      "name": "オジマンディアス",
+      "name_cn": "奥斯曼狄斯",
+      "aliases": [
+        "奥斯曼狄斯"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11971
+    },
+    {
+      "id": 302000,
+      "no": 119,
+      "name": "アルトリア・ペンドラゴン",
+      "name_cn": "阿尔托莉雅·潘德拉贡",
+      "aliases": [
+        "阿尔托莉雅·潘德拉贡",
+        "阿尔托莉雅",
+        "潘德拉贡"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10995
+    },
+    {
+      "id": 501200,
+      "no": 120,
+      "name": "ニトクリス",
+      "name_cn": "尼托克丽丝",
+      "aliases": [
+        "尼托克丽丝"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9060
+    },
+    {
+      "id": 102000,
+      "no": 121,
+      "name": "ランスロット",
+      "name_cn": "兰斯洛特",
+      "aliases": [
+        "兰斯洛特"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9949
+    },
+    {
+      "id": 200800,
+      "no": 122,
+      "name": "トリスタン",
+      "name_cn": "崔斯坦",
+      "aliases": [
+        "崔斯坦"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9735
+    },
+    {
+      "id": 100700,
+      "no": 123,
+      "name": "ガウェイン",
+      "name_cn": "高文",
+      "aliases": [
+        "高文"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10173
+    },
+    {
+      "id": 600900,
+      "no": 124,
+      "name": "静謐のハサン",
+      "name_cn": "静谧哈桑",
+      "aliases": [
+        "静谧哈桑"
+      ],
+      "class": "Assassin",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6636
+    },
+    {
+      "id": 201400,
+      "no": 125,
+      "name": "俵藤太",
+      "name_cn": "俵藤太",
+      "aliases": [
+        "俵藤太"
+      ],
+      "class": "Archer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7032
+    },
+    {
+      "id": 101200,
+      "no": 126,
+      "name": "ベディヴィエール",
+      "name_cn": "贝德维尔",
+      "aliases": [
+        "贝德维尔"
+      ],
+      "class": "Saber",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7627
+    },
+    {
+      "id": 500900,
+      "no": 127,
+      "name": "レオナルド・ダ・ヴィンチ",
+      "name_cn": "莱昂纳多·达·芬奇",
+      "aliases": [
+        "莱昂纳多·达·芬奇",
+        "莱昂纳多"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10598
+    },
+    {
+      "id": 302400,
+      "no": 128,
+      "name": "玉藻の前",
+      "name_cn": "玉藻前",
+      "aliases": [
+        "玉藻前"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10726
+    },
+    {
+      "id": 202600,
+      "no": 129,
+      "name": "アルトリア・ペンドラゴン",
+      "name_cn": "阿尔托莉雅·潘德拉贡",
+      "aliases": [
+        "阿尔托莉雅·潘德拉贡",
+        "阿尔托莉雅",
+        "潘德拉贡"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11276
+    },
+    {
+      "id": 502700,
+      "no": 130,
+      "name": "マリー・アントワネット",
+      "name_cn": "玛丽·安托瓦内特",
+      "aliases": [
+        "玛丽·安托瓦内特",
+        "安托瓦内特"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9060
+    },
+    {
+      "id": 202500,
+      "no": 131,
+      "name": "アン・ボニー＆メアリー・リード",
+      "name_cn": "安妮·伯妮＆玛莉·瑞德",
+      "aliases": [
+        "安妮·伯妮＆玛莉·瑞德",
+        "伯妮＆玛莉"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9446
+    },
+    {
+      "id": 402400,
+      "no": 132,
+      "name": "モードレッド",
+      "name_cn": "莫德雷德",
+      "aliases": [
+        "莫德雷德"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9212
+    },
+    {
+      "id": 602400,
+      "no": 133,
+      "name": "スカサハ",
+      "name_cn": "斯卡哈",
+      "aliases": [
+        "斯卡哈"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9049
+    },
+    {
+      "id": 302500,
+      "no": 134,
+      "name": "清姫",
+      "name_cn": "清姬",
+      "aliases": [
+        "清姬"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8936
+    },
+    {
+      "id": 900400,
+      "no": 135,
+      "name": "マルタ",
+      "name_cn": "玛尔达",
+      "aliases": [
+        "玛尔达"
+      ],
+      "class": "Ruler",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9546
+    },
+    {
+      "id": 502800,
+      "no": 136,
+      "name": "イリヤスフィール・フォン・アインツベルン",
+      "name_cn": "伊莉雅丝菲尔·冯·爱因兹贝伦",
+      "aliases": [
+        "伊莉雅丝菲尔·冯·爱因兹贝伦",
+        "伊莉雅丝菲尔",
+        "爱因兹贝伦"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10857
+    },
+    {
+      "id": 202700,
+      "no": 137,
+      "name": "クロエ・フォン・アインツベルン",
+      "name_cn": "克洛伊·冯·爱因兹贝伦",
+      "aliases": [
+        "克洛伊·冯·爱因兹贝伦",
+        "爱因兹贝伦"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9845
+    },
+    {
+      "id": 101000,
+      "no": 138,
+      "name": "エリザベート・バートリー〔ブレイブ〕",
+      "name_cn": "伊丽莎白·巴托里〔勇者〕",
+      "aliases": [
+        "伊丽莎白·巴托里〔勇者〕",
+        "伊丽莎白·巴托里",
+        "伊丽莎白",
+        "巴托里〔勇者〕"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9899
+    },
+    {
+      "id": 600800,
+      "no": 139,
+      "name": "クレオパトラ",
+      "name_cn": "克娄巴特拉",
+      "aliases": [
+        "克娄巴特拉"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11088
+    },
+    {
+      "id": 300300,
+      "no": 140,
+      "name": "ヴラド三世〔EXTRA〕",
+      "name_cn": "弗拉德三世〔EXTRA〕",
+      "aliases": [
+        "弗拉德三世〔EXTRA〕",
+        "弗拉德三世"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8775
+    },
+    {
+      "id": 302600,
+      "no": 141,
+      "name": "ジャンヌ・ダルク・オルタ・サンタ・リリィ",
+      "name_cn": "贞德·Alter·Santa·Lily",
+      "aliases": [
+        "贞德·Alter·Santa·Lily",
+        "Alter",
+        "Santa",
+        "Lily"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9261
+    },
+    {
+      "id": 202000,
+      "no": 142,
+      "name": "イシュタル",
+      "name_cn": "伊什塔尔",
+      "aliases": [
+        "伊什塔尔"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12252
+    },
+    {
+      "id": 300800,
+      "no": 143,
+      "name": "エルキドゥ",
+      "name_cn": "恩奇都",
+      "aliases": [
+        "恩奇都"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10780
+    },
+    {
+      "id": 401800,
+      "no": 144,
+      "name": "ケツァル・コアトル",
+      "name_cn": "魁札尔·科亚特尔",
+      "aliases": [
+        "魁札尔·科亚特尔",
+        "科亚特尔"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12001
+    },
+    {
+      "id": 501800,
+      "no": 145,
+      "name": "ギルガメッシュ",
+      "name_cn": "吉尔伽美什",
+      "aliases": [
+        "吉尔伽美什"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8460
+    },
+    {
+      "id": 302700,
+      "no": 146,
+      "name": "メドゥーサ",
+      "name_cn": "美杜莎",
+      "aliases": [
+        "美杜莎"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8253
+    },
+    {
+      "id": 1100400,
+      "no": 147,
+      "name": "ゴルゴーン",
+      "name_cn": "戈耳工",
+      "aliases": [
+        "戈耳工"
+      ],
+      "class": "Avenger",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10706
+    },
+    {
+      "id": 302800,
+      "no": 148,
+      "name": "ジャガーマン",
+      "name_cn": "豹人",
+      "aliases": [
+        "豹人"
+      ],
+      "class": "Lancer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7022
+    },
+    {
+      "id": 500800,
+      "no": 150,
+      "name": "マーリン",
+      "name_cn": "梅林",
+      "aliases": [
+        "梅林"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10546
+    },
+    {
+      "id": 101700,
+      "no": 153,
+      "name": "宮本武蔵",
+      "name_cn": "宫本武藏",
+      "aliases": [
+        "宫本武藏"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12037
+    },
+    {
+      "id": 602500,
+      "no": 154,
+      "name": "“山の翁”",
+      "name_cn": "“山中老人”",
+      "aliases": [
+        "“山中老人”"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11848
+    },
+    {
+      "id": 702400,
+      "no": 155,
+      "name": "謎のヒロインX〔オルタ〕",
+      "name_cn": "谜之女主角X〔Alter〕",
+      "aliases": [
+        "谜之女主角X〔Alter〕",
+        "谜之女主角X"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11113
+    },
+    {
+      "id": 202300,
+      "no": 156,
+      "name": "ジェームズ・モリアーティ",
+      "name_cn": "詹姆斯·莫里亚蒂",
+      "aliases": [
+        "詹姆斯·莫里亚蒂",
+        "莫里亚蒂"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11781
+    },
+    {
+      "id": 201600,
+      "no": 157,
+      "name": "エミヤ〔オルタ〕",
+      "name_cn": "卫宫〔Alter〕",
+      "aliases": [
+        "卫宫〔Alter〕",
+        "卫宫"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8996
+    },
+    {
+      "id": 1100500,
+      "no": 158,
+      "name": "ヘシアン・ロボ",
+      "name_cn": "黑森·罗伯",
+      "aliases": [
+        "黑森·罗伯"
+      ],
+      "class": "Avenger",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10628
+    },
+    {
+      "id": 602600,
+      "no": 159,
+      "name": "燕青",
+      "name_cn": "燕青",
+      "aliases": [
+        "燕青"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8661
+    },
+    {
+      "id": 102900,
+      "no": 160,
+      "name": "アーサー・ペンドラゴン〔プロトタイプ〕",
+      "name_cn": "亚瑟·潘德拉贡〔Prototype〕",
+      "aliases": [
+        "亚瑟·潘德拉贡〔Prototype〕",
+        "亚瑟·潘德拉贡",
+        "潘德拉贡〔Prototype〕"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12465
+    },
+    {
+      "id": 702500,
+      "no": 161,
+      "name": "土方歳三",
+      "name_cn": "土方岁三",
+      "aliases": [
+        "土方岁三"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12089
+    },
+    {
+      "id": 702600,
+      "no": 162,
+      "name": "茶々",
+      "name_cn": "茶茶",
+      "aliases": [
+        "茶茶"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8945
+    },
+    {
+      "id": 1000200,
+      "no": 163,
+      "name": "メルトリリス",
+      "name_cn": "Meltryllis",
+      "aliases": [
+        "Meltryllis"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11692
+    },
+    {
+      "id": 1000100,
+      "no": 164,
+      "name": "パッションリップ",
+      "name_cn": "Passionlip",
+      "aliases": [
+        "Passionlip"
+      ],
+      "class": "AlterEgo",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10299
+    },
+    {
+      "id": 103000,
+      "no": 165,
+      "name": "鈴鹿御前",
+      "name_cn": "铃鹿御前",
+      "aliases": [
+        "铃鹿御前"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9544
+    },
+    {
+      "id": 2300100,
+      "no": 166,
+      "name": "ＢＢ",
+      "name_cn": "BB",
+      "aliases": [
+        "BB"
+      ],
+      "class": "MoonCancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8197
+    },
+    {
+      "id": 1000300,
+      "no": 167,
+      "name": "殺生院キアラ",
+      "name_cn": "杀生院祈荒",
+      "aliases": [
+        "杀生院祈荒"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11668
+    },
+    {
+      "id": 503000,
+      "no": 169,
+      "name": "シェヘラザード",
+      "name_cn": "山鲁佐德",
+      "aliases": [
+        "山鲁佐德"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9212
+    },
+    {
+      "id": 602700,
+      "no": 170,
+      "name": "武則天",
+      "name_cn": "武则天",
+      "aliases": [
+        "武则天"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8981
+    },
+    {
+      "id": 702700,
+      "no": 171,
+      "name": "ペンテシレイア",
+      "name_cn": "彭忒西勒亚",
+      "aliases": [
+        "彭忒西勒亚"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10502
+    },
+    {
+      "id": 402500,
+      "no": 172,
+      "name": "クリストファー・コロンブス",
+      "name_cn": "克里斯托弗·哥伦布",
+      "aliases": [
+        "克里斯托弗·哥伦布",
+        "克里斯托弗"
+      ],
+      "class": "Rider",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6552
+    },
+    {
+      "id": 900500,
+      "no": 173,
+      "name": "シャーロック・ホームズ",
+      "name_cn": "夏洛克·福尔摩斯",
+      "aliases": [
+        "夏洛克·福尔摩斯",
+        "福尔摩斯"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11495
+    },
+    {
+      "id": 702800,
+      "no": 174,
+      "name": "ポール・バニヤン",
+      "name_cn": "保罗·班扬",
+      "aliases": [
+        "保罗·班扬"
+      ],
+      "class": "Berserker",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6044
+    },
+    {
+      "id": 503200,
+      "no": 175,
+      "name": "ネロ・クラウディウス",
+      "name_cn": "尼禄·克劳狄乌斯",
+      "aliases": [
+        "尼禄·克劳狄乌斯",
+        "克劳狄乌斯"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10857
+    },
+    {
+      "id": 103100,
+      "no": 176,
+      "name": "フランケンシュタイン",
+      "name_cn": "弗兰肯斯坦",
+      "aliases": [
+        "弗兰肯斯坦"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9353
+    },
+    {
+      "id": 602800,
+      "no": 177,
+      "name": "ニトクリス",
+      "name_cn": "尼托克丽丝",
+      "aliases": [
+        "尼托克丽丝"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8812
+    },
+    {
+      "id": 702900,
+      "no": 178,
+      "name": "織田信長",
+      "name_cn": "织田信长",
+      "aliases": [
+        "织田信长"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10146
+    },
+    {
+      "id": 402700,
+      "no": 179,
+      "name": "アルトリア・ペンドラゴン〔オルタ〕",
+      "name_cn": "阿尔托莉雅·潘德拉贡〔Alter〕",
+      "aliases": [
+        "阿尔托莉雅·潘德拉贡〔Alter〕",
+        "阿尔托莉雅·潘德拉贡",
+        "阿尔托莉雅",
+        "潘德拉贡〔Alter〕"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10776
+    },
+    {
+      "id": 202800,
+      "no": 180,
+      "name": "エレナ・ブラヴァツキー",
+      "name_cn": "海伦娜·布拉瓦茨基",
+      "aliases": [
+        "海伦娜·布拉瓦茨基",
+        "布拉瓦茨基"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9446
+    },
+    {
+      "id": 302900,
+      "no": 181,
+      "name": "源頼光",
+      "name_cn": "源赖光",
+      "aliases": [
+        "源赖光"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9168
+    },
+    {
+      "id": 402600,
+      "no": 182,
+      "name": "イシュタル",
+      "name_cn": "伊什塔尔",
+      "aliases": [
+        "伊什塔尔"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9603
+    },
+    {
+      "id": 303000,
+      "no": 183,
+      "name": "パールヴァティー",
+      "name_cn": "帕尔瓦蒂",
+      "aliases": [
+        "帕尔瓦蒂"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8127
+    },
+    {
+      "id": 202100,
+      "no": 184,
+      "name": "巴御前",
+      "name_cn": "巴御前",
+      "aliases": [
+        "巴御前"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9946
+    },
+    {
+      "id": 602900,
+      "no": 185,
+      "name": "望月千代女",
+      "name_cn": "望月千代女",
+      "aliases": [
+        "望月千代女"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8510
+    },
+    {
+      "id": 301400,
+      "no": 186,
+      "name": "宝蔵院胤舜",
+      "name_cn": "宝藏院胤舜",
+      "aliases": [
+        "宝藏院胤舜"
+      ],
+      "class": "Lancer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6791
+    },
+    {
+      "id": 103200,
+      "no": 187,
+      "name": "柳生但馬守宗矩",
+      "name_cn": "柳生但马守宗矩",
+      "aliases": [
+        "柳生但马守宗矩"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9999
+    },
+    {
+      "id": 603000,
+      "no": 188,
+      "name": "加藤段蔵",
+      "name_cn": "加藤段藏",
+      "aliases": [
+        "加藤段藏"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8935
+    },
+    {
+      "id": 603100,
+      "no": 189,
+      "name": "刑部姫",
+      "name_cn": "刑部姬",
+      "aliases": [
+        "刑部姬"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10824
+    },
+    {
+      "id": 1000400,
+      "no": 190,
+      "name": "メカエリチャン",
+      "name_cn": "机械伊丽亲",
+      "aliases": [
+        "机械伊丽亲"
+      ],
+      "class": "AlterEgo",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9997
+    },
+    {
+      "id": 1000500,
+      "no": 191,
+      "name": "メカエリチャンⅡ号機",
+      "name_cn": "机械伊丽亲Ⅱ号机",
+      "aliases": [
+        "机械伊丽亲Ⅱ号机"
+      ],
+      "class": "AlterEgo",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9997
+    },
+    {
+      "id": 503300,
+      "no": 192,
+      "name": "キルケー",
+      "name_cn": "喀耳刻",
+      "aliases": [
+        "喀耳刻"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8671
+    },
+    {
+      "id": 303100,
+      "no": 193,
+      "name": "哪吒",
+      "name_cn": "哪吒",
+      "aliases": [
+        "哪吒"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9284
+    },
+    {
+      "id": 503400,
+      "no": 194,
+      "name": "シバの女王",
+      "name_cn": "示巴女王",
+      "aliases": [
+        "示巴女王"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8629
+    },
+    {
+      "id": 2500100,
+      "no": 195,
+      "name": "アビゲイル・ウィリアムズ",
+      "name_cn": "阿比盖尔·威廉姆斯",
+      "aliases": [
+        "阿比盖尔·威廉姆斯",
+        "阿比盖尔",
+        "威廉姆斯"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12100
+    },
+    {
+      "id": 303200,
+      "no": 196,
+      "name": "エレシュキガル",
+      "name_cn": "埃列什基伽勒",
+      "aliases": [
+        "埃列什基伽勒"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10343
+    },
+    {
+      "id": 202200,
+      "no": 197,
+      "name": "アルテラ・ザ・サン〔タ〕",
+      "name_cn": "阿蒂拉·the·San〔ta〕",
+      "aliases": [
+        "阿蒂拉·the·San〔ta〕",
+        "阿蒂拉·the·San",
+        "San〔ta〕"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9759
+    },
+    {
+      "id": 2500200,
+      "no": 198,
+      "name": "葛飾北斎",
+      "name_cn": "葛饰北斋",
+      "aliases": [
+        "葛饰北斋"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12100
+    },
+    {
+      "id": 603200,
+      "no": 199,
+      "name": "セミラミス",
+      "name_cn": "塞弥拉弥斯",
+      "aliases": [
+        "塞弥拉弥斯"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11309
+    },
+    {
+      "id": 202900,
+      "no": 200,
+      "name": "浅上藤乃",
+      "name_cn": "浅上藤乃",
+      "aliases": [
+        "浅上藤乃"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10299
+    },
+    {
+      "id": 503500,
+      "no": 201,
+      "name": "アナスタシア",
+      "name_cn": "阿纳斯塔西娅",
+      "aliases": [
+        "阿纳斯塔西娅"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10546
+    },
+    {
+      "id": 703000,
+      "no": 202,
+      "name": "アタランテ〔オルタ〕",
+      "name_cn": "阿塔兰忒〔Alter〕",
+      "aliases": [
+        "阿塔兰忒〔Alter〕",
+        "阿塔兰忒"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9806
+    },
+    {
+      "id": 503600,
+      "no": 203,
+      "name": "アヴィケブロン",
+      "name_cn": "阿维斯布隆",
+      "aliases": [
+        "阿维斯布隆"
+      ],
+      "class": "Caster",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6376
+    },
+    {
+      "id": 1100600,
+      "no": 204,
+      "name": "アントニオ・サリエリ",
+      "name_cn": "安东尼奥·萨列里",
+      "aliases": [
+        "安东尼奥·萨列里",
+        "安东尼奥"
+      ],
+      "class": "Avenger",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8125
+    },
+    {
+      "id": 402800,
+      "no": 205,
+      "name": "イヴァン雷帝",
+      "name_cn": "伊凡雷帝",
+      "aliases": [
+        "伊凡雷帝"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11619
+    },
+    {
+      "id": 402900,
+      "no": 206,
+      "name": "アキレウス",
+      "name_cn": "阿喀琉斯",
+      "aliases": [
+        "阿喀琉斯"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11883
+    },
+    {
+      "id": 203000,
+      "no": 207,
+      "name": "ケイローン",
+      "name_cn": "喀戎",
+      "aliases": [
+        "喀戎"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9294
+    },
+    {
+      "id": 503800,
+      "no": 208,
+      "name": "ジーク",
+      "name_cn": "齐格",
+      "aliases": [
+        "齐格"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8394
+    },
+    {
+      "id": 1000700,
+      "no": 209,
+      "name": "沖田総司〔オルタ〕",
+      "name_cn": "冲田总司〔Alter〕",
+      "aliases": [
+        "冲田总司〔Alter〕",
+        "冲田总司"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12465
+    },
+    {
+      "id": 603300,
+      "no": 210,
+      "name": "岡田以蔵",
+      "name_cn": "冈田以藏",
+      "aliases": [
+        "冈田以藏"
+      ],
+      "class": "Assassin",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6879
+    },
+    {
+      "id": 403000,
+      "no": 211,
+      "name": "坂本龍馬",
+      "name_cn": "坂本龙马",
+      "aliases": [
+        "坂本龙马"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8555
+    },
+    {
+      "id": 203100,
+      "no": 212,
+      "name": "ナポレオン",
+      "name_cn": "拿破仑",
+      "aliases": [
+        "拿破仑"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12033
+    },
+    {
+      "id": 103300,
+      "no": 213,
+      "name": "シグルド",
+      "name_cn": "齐格鲁德",
+      "aliases": [
+        "齐格鲁德"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12465
+    },
+    {
+      "id": 303300,
+      "no": 214,
+      "name": "ワルキューレ",
+      "name_cn": "瓦尔基里",
+      "aliases": [
+        "瓦尔基里"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8037
+    },
+    {
+      "id": 503900,
+      "no": 215,
+      "name": "スカサハ＝スカディ",
+      "name_cn": "斯卡哈·斯卡蒂",
+      "aliases": [
+        "斯卡哈·斯卡蒂"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10753
+    },
+    {
+      "id": 203200,
+      "no": 216,
+      "name": "ジャンヌ・ダルク",
+      "name_cn": "贞德",
+      "aliases": [
+        "贞德"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10525
+    },
+    {
+      "id": 303400,
+      "no": 217,
+      "name": "茨木童子",
+      "name_cn": "茨木童子",
+      "aliases": [
+        "茨木童子"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9133
+    },
+    {
+      "id": 603400,
+      "no": 218,
+      "name": "牛若丸",
+      "name_cn": "牛若丸",
+      "aliases": [
+        "牛若丸"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9456
+    },
+    {
+      "id": 703100,
+      "no": 219,
+      "name": "ジャンヌ・ダルク〔オルタ〕",
+      "name_cn": "贞德〔Alter〕",
+      "aliases": [
+        "贞德〔Alter〕",
+        "贞德"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10298
+    },
+    {
+      "id": 2300200,
+      "no": 220,
+      "name": "ＢＢ",
+      "name_cn": "BB",
+      "aliases": [
+        "BB"
+      ],
+      "class": "MoonCancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11182
+    },
+    {
+      "id": 103400,
+      "no": 221,
+      "name": "女王メイヴ",
+      "name_cn": "女王梅芙",
+      "aliases": [
+        "女王梅芙"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8017
+    },
+    {
+      "id": 2500300,
+      "no": 222,
+      "name": "謎のヒロインXX",
+      "name_cn": "谜之女主角XX",
+      "aliases": [
+        "谜之女主角XX"
+      ],
+      "class": "Foreigner",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9751
+    },
+    {
+      "id": 103500,
+      "no": 223,
+      "name": "ディルムッド・オディナ",
+      "name_cn": "迪尔姆德·奥迪那",
+      "aliases": [
+        "迪尔姆德·奥迪那",
+        "迪尔姆德"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10048
+    },
+    {
+      "id": 1000800,
+      "no": 224,
+      "name": "シトナイ",
+      "name_cn": "志度内",
+      "aliases": [
+        "志度内"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11668
+    },
+    {
+      "id": 504000,
+      "no": 225,
+      "name": "酒呑童子",
+      "name_cn": "酒吞童子",
+      "aliases": [
+        "酒吞童子"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9538
+    },
+    {
+      "id": 703200,
+      "no": 226,
+      "name": "項羽",
+      "name_cn": "项羽",
+      "aliases": [
+        "项羽"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11613
+    },
+    {
+      "id": 103600,
+      "no": 227,
+      "name": "蘭陵王",
+      "name_cn": "兰陵王",
+      "aliases": [
+        "兰陵王"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9112
+    },
+    {
+      "id": 303500,
+      "no": 228,
+      "name": "秦良玉",
+      "name_cn": "秦良玉",
+      "aliases": [
+        "秦良玉"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8295
+    },
+    {
+      "id": 900600,
+      "no": 229,
+      "name": "始皇帝",
+      "name_cn": "始皇帝",
+      "aliases": [
+        "始皇帝"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9977
+    },
+    {
+      "id": 603500,
+      "no": 230,
+      "name": "虞美人",
+      "name_cn": "虞美人",
+      "aliases": [
+        "虞美人"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7970
+    },
+    {
+      "id": 403100,
+      "no": 231,
+      "name": "赤兎馬",
+      "name_cn": "赤兔马",
+      "aliases": [
+        "赤兔马"
+      ],
+      "class": "Rider",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6434
+    },
+    {
+      "id": 303600,
+      "no": 232,
+      "name": "ブラダマンテ",
+      "name_cn": "布拉达曼特",
+      "aliases": [
+        "布拉达曼特"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10833
+    },
+    {
+      "id": 900700,
+      "no": 233,
+      "name": "ケツァル・コアトル〔サンバ／サンタ〕",
+      "name_cn": "魁札尔·科亚特尔〔桑巴／圣诞〕",
+      "aliases": [
+        "魁札尔·科亚特尔〔桑巴／圣诞〕",
+        "魁札尔·科亚特尔",
+        "科亚特尔〔桑巴／圣诞〕"
+      ],
+      "class": "Ruler",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9687
+    },
+    {
+      "id": 103700,
+      "no": 234,
+      "name": "紅閻魔",
+      "name_cn": "红阎魔",
+      "aliases": [
+        "红阎魔"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11607
+    },
+    {
+      "id": 603600,
+      "no": 235,
+      "name": "李書文",
+      "name_cn": "李书文",
+      "aliases": [
+        "李书文"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11470
+    },
+    {
+      "id": 504100,
+      "no": 236,
+      "name": "美遊・エーデルフェルト",
+      "name_cn": "美游·艾德费尔特",
+      "aliases": [
+        "美游·艾德费尔特",
+        "艾德费尔特"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8629
+    },
+    {
+      "id": 504200,
+      "no": 237,
+      "name": "紫式部",
+      "name_cn": "紫式部",
+      "aliases": [
+        "紫式部"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11374
+    },
+    {
+      "id": 1000900,
+      "no": 238,
+      "name": "キングプロテア",
+      "name_cn": "Kingprotea",
+      "aliases": [
+        "Kingprotea"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12835
+    },
+    {
+      "id": 603700,
+      "no": 239,
+      "name": "カーマ",
+      "name_cn": "迦摩",
+      "aliases": [
+        "迦摩"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11528
+    },
+    {
+      "id": 403200,
+      "no": 241,
+      "name": "司馬懿〔ライネス〕",
+      "name_cn": "司马懿〔莱妮丝〕",
+      "aliases": [
+        "司马懿〔莱妮丝〕",
+        "司马懿"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11427
+    },
+    {
+      "id": 900800,
+      "no": 242,
+      "name": "アストライア",
+      "name_cn": "阿斯特赖亚",
+      "aliases": [
+        "阿斯特赖亚"
+      ],
+      "class": "Ruler",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9734
+    },
+    {
+      "id": 603900,
+      "no": 243,
+      "name": "グレイ",
+      "name_cn": "格蕾",
+      "aliases": [
+        "格蕾"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9456
+    },
+    {
+      "id": 2300300,
+      "no": 244,
+      "name": "ジナコ＝カリギリ",
+      "name_cn": "吉娜可·加里吉利",
+      "aliases": [
+        "吉娜可·加里吉利",
+        "加里吉利"
+      ],
+      "class": "MoonCancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9166
+    },
+    {
+      "id": 103900,
+      "no": 245,
+      "name": "ラクシュミー・バーイー",
+      "name_cn": "拉克什米·芭伊",
+      "aliases": [
+        "拉克什米·芭伊",
+        "拉克什米"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9949
+    },
+    {
+      "id": 203400,
+      "no": 246,
+      "name": "ウィリアム・テル",
+      "name_cn": "威廉·退尔",
+      "aliases": [
+        "威廉·退尔"
+      ],
+      "class": "Archer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7384
+    },
+    {
+      "id": 703300,
+      "no": 247,
+      "name": "アルジュナ〔オルタ〕",
+      "name_cn": "阿周那〔Alter〕",
+      "aliases": [
+        "阿周那〔Alter〕",
+        "阿周那"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11669
+    },
+    {
+      "id": 203300,
+      "no": 248,
+      "name": "アシュヴァッターマン",
+      "name_cn": "马嘶",
+      "aliases": [
+        "马嘶"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10249
+    },
+    {
+      "id": 504300,
+      "no": 249,
+      "name": "アスクレピオス",
+      "name_cn": "阿斯克勒庇俄斯",
+      "aliases": [
+        "阿斯克勒庇俄斯"
+      ],
+      "class": "Caster",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6376
+    },
+    {
+      "id": 1100700,
+      "no": 250,
+      "name": "魔王信長",
+      "name_cn": "魔王信长",
+      "aliases": [
+        "魔王信长"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12641
+    },
+    {
+      "id": 703500,
+      "no": 251,
+      "name": "森長可",
+      "name_cn": "森长可",
+      "aliases": [
+        "森长可"
+      ],
+      "class": "Berserker",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7732
+    },
+    {
+      "id": 303800,
+      "no": 252,
+      "name": "長尾景虎",
+      "name_cn": "长尾景虎",
+      "aliases": [
+        "长尾景虎"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9617
+    },
+    {
+      "id": 403500,
+      "no": 253,
+      "name": "レオナルド・ダ・ヴィンチ",
+      "name_cn": "莱昂纳多·达·芬奇",
+      "aliases": [
+        "莱昂纳多·达·芬奇",
+        "莱昂纳多"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10883
+    },
+    {
+      "id": 103800,
+      "no": 254,
+      "name": "イアソン",
+      "name_cn": "伊阿宋",
+      "aliases": [
+        "伊阿宋"
+      ],
+      "class": "Saber",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 5457
+    },
+    {
+      "id": 203500,
+      "no": 255,
+      "name": "パリス",
+      "name_cn": "帕里斯",
+      "aliases": [
+        "帕里斯"
+      ],
+      "class": "Archer",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6523
+    },
+    {
+      "id": 303900,
+      "no": 256,
+      "name": "ガレス",
+      "name_cn": "加雷斯",
+      "aliases": [
+        "加雷斯"
+      ],
+      "class": "Lancer",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 5413
+    },
+    {
+      "id": 403400,
+      "no": 257,
+      "name": "バーソロミュー・ロバーツ",
+      "name_cn": "巴沙洛缪·罗伯茨",
+      "aliases": [
+        "巴沙洛缪·罗伯茨",
+        "巴沙洛缪"
+      ],
+      "class": "Rider",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5461
+    },
+    {
+      "id": 504400,
+      "no": 258,
+      "name": "陳宮",
+      "name_cn": "陈宫",
+      "aliases": [
+        "陈宫"
+      ],
+      "class": "Caster",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6119
+    },
+    {
+      "id": 603800,
+      "no": 259,
+      "name": "シャルロット・コルデー",
+      "name_cn": "夏洛特·科黛",
+      "aliases": [
+        "夏洛特·科黛"
+      ],
+      "class": "Assassin",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 5488
+    },
+    {
+      "id": 703400,
+      "no": 260,
+      "name": "サロメ",
+      "name_cn": "莎乐美",
+      "aliases": [
+        "莎乐美"
+      ],
+      "class": "Berserker",
+      "rarity": 2,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 6884
+    },
+    {
+      "id": 703600,
+      "no": 261,
+      "name": "宮本武蔵",
+      "name_cn": "宫本武藏",
+      "aliases": [
+        "宫本武藏"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12712
+    },
+    {
+      "id": 203600,
+      "no": 262,
+      "name": "刑部姫",
+      "name_cn": "刑部姬",
+      "aliases": [
+        "刑部姬"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8895
+    },
+    {
+      "id": 403600,
+      "no": 263,
+      "name": "カーミラ",
+      "name_cn": "卡米拉",
+      "aliases": [
+        "卡米拉"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9651
+    },
+    {
+      "id": 104000,
+      "no": 264,
+      "name": "葛飾北斎",
+      "name_cn": "葛饰北斋",
+      "aliases": [
+        "葛饰北斋"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9389
+    },
+    {
+      "id": 900900,
+      "no": 265,
+      "name": "アルトリア・ペンドラゴン",
+      "name_cn": "阿尔托莉雅·潘德拉贡",
+      "aliases": [
+        "阿尔托莉雅·潘德拉贡",
+        "阿尔托莉雅",
+        "潘德拉贡"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9593
+    },
+    {
+      "id": 304000,
+      "no": 266,
+      "name": "謎のアルターエゴ・Λ",
+      "name_cn": "谜之Alterego·Λ",
+      "aliases": [
+        "谜之Alterego·Λ",
+        "谜之Alterego"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9261
+    },
+    {
+      "id": 604000,
+      "no": 267,
+      "name": "沖田総司",
+      "name_cn": "冲田总司",
+      "aliases": [
+        "冲田总司"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9337
+    },
+    {
+      "id": 1100900,
+      "no": 268,
+      "name": "スペース・イシュタル",
+      "name_cn": "太空伊什塔尔",
+      "aliases": [
+        "太空伊什塔尔"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12612
+    },
+    {
+      "id": 203700,
+      "no": 269,
+      "name": "カラミティ・ジェーン",
+      "name_cn": "灾星简",
+      "aliases": [
+        "灾星简"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8996
+    },
+    {
+      "id": 104100,
+      "no": 270,
+      "name": "アストルフォ",
+      "name_cn": "阿斯托尔福",
+      "aliases": [
+        "阿斯托尔福"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11694
+    },
+    {
+      "id": 203900,
+      "no": 271,
+      "name": "ナイチンゲール〔サンタ〕",
+      "name_cn": "南丁格尔〔圣诞〕",
+      "aliases": [
+        "南丁格尔〔圣诞〕",
+        "南丁格尔"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9858
+    },
+    {
+      "id": 203800,
+      "no": 272,
+      "name": "超人オリオン",
+      "name_cn": "超人俄里翁",
+      "aliases": [
+        "超人俄里翁"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12557
+    },
+    {
+      "id": 403900,
+      "no": 273,
+      "name": "マンドリカルド",
+      "name_cn": "曼迪卡尔多",
+      "aliases": [
+        "曼迪卡尔多"
+      ],
+      "class": "Rider",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6756
+    },
+    {
+      "id": 404000,
+      "no": 274,
+      "name": "エウロペ",
+      "name_cn": "欧罗巴",
+      "aliases": [
+        "欧罗巴"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11737
+    },
+    {
+      "id": 2500400,
+      "no": 275,
+      "name": "楊貴妃",
+      "name_cn": "杨贵妃",
+      "aliases": [
+        "杨贵妃"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12342
+    },
+    {
+      "id": 204000,
+      "no": 276,
+      "name": "清少納言",
+      "name_cn": "清少纳言",
+      "aliases": [
+        "清少纳言"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12218
+    },
+    {
+      "id": 403800,
+      "no": 277,
+      "name": "オデュッセウス",
+      "name_cn": "奥德修斯",
+      "aliases": [
+        "奥德修斯"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11795
+    },
+    {
+      "id": 104200,
+      "no": 278,
+      "name": "ディオスクロイ",
+      "name_cn": "狄俄斯库里",
+      "aliases": [
+        "狄俄斯库里"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11840
+    },
+    {
+      "id": 304100,
+      "no": 279,
+      "name": "カイニス",
+      "name_cn": "凯妮斯",
+      "aliases": [
+        "凯妮斯"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9896
+    },
+    {
+      "id": 304200,
+      "no": 280,
+      "name": "ロムルス＝クィリヌス",
+      "name_cn": "罗穆路斯·奎里努斯",
+      "aliases": [
+        "罗穆路斯·奎里努斯",
+        "罗穆路斯",
+        "奎里努斯"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12273
+    },
+    {
+      "id": 2500500,
+      "no": 281,
+      "name": "ボイジャー",
+      "name_cn": "旅行者",
+      "aliases": [
+        "旅行者"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10450
+    },
+    {
+      "id": 703700,
+      "no": 282,
+      "name": "鬼女紅葉",
+      "name_cn": "鬼女红叶",
+      "aliases": [
+        "鬼女红叶"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9177
+    },
+    {
+      "id": 304300,
+      "no": 283,
+      "name": "宇津見エリセ",
+      "name_cn": "宇津见绘里濑",
+      "aliases": [
+        "宇津见绘里濑"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9122
+    },
+    {
+      "id": 504500,
+      "no": 284,
+      "name": "アルトリア・キャスター",
+      "name_cn": "阿尔托莉雅·卡斯特",
+      "aliases": [
+        "阿尔托莉雅·卡斯特",
+        "阿尔托莉雅"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10546
+    },
+    {
+      "id": 2300400,
+      "no": 285,
+      "name": "殺生院キアラ",
+      "name_cn": "杀生院祈荒",
+      "aliases": [
+        "杀生院祈荒"
+      ],
+      "class": "MoonCancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11128
+    },
+    {
+      "id": 204200,
+      "no": 286,
+      "name": "イリヤスフィール・フォン・アインツベルン",
+      "name_cn": "伊莉雅丝菲尔·冯·爱因兹贝伦",
+      "aliases": [
+        "伊莉雅丝菲尔·冯·爱因兹贝伦",
+        "伊莉雅丝菲尔",
+        "爱因兹贝伦"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10098
+    },
+    {
+      "id": 703800,
+      "no": 287,
+      "name": "ブリュンヒルデ",
+      "name_cn": "布伦希尔德",
+      "aliases": [
+        "布伦希尔德"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10197
+    },
+    {
+      "id": 304400,
+      "no": 288,
+      "name": "虞美人",
+      "name_cn": "虞美人",
+      "aliases": [
+        "虞美人"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9896
+    },
+    {
+      "id": 2500700,
+      "no": 289,
+      "name": "アビゲイル・ウィリアムズ〔夏〕",
+      "name_cn": "阿比盖尔·威廉姆斯〔夏〕",
+      "aliases": [
+        "阿比盖尔·威廉姆斯〔夏〕",
+        "阿比盖尔·威廉姆斯",
+        "阿比盖尔",
+        "威廉姆斯〔夏〕"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11781
+    },
+    {
+      "id": 104500,
+      "no": 290,
+      "name": "巴御前",
+      "name_cn": "巴御前",
+      "aliases": [
+        "巴御前"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9544
+    },
+    {
+      "id": 404100,
+      "no": 291,
+      "name": "紫式部",
+      "name_cn": "紫式部",
+      "aliases": [
+        "紫式部"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8730
+    },
+    {
+      "id": 901000,
+      "no": 292,
+      "name": "卑弥呼",
+      "name_cn": "卑弥呼",
+      "aliases": [
+        "卑弥呼"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10659
+    },
+    {
+      "id": 104400,
+      "no": 293,
+      "name": "斎藤一",
+      "name_cn": "斋藤一",
+      "aliases": [
+        "斋藤一"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9425
+    },
+    {
+      "id": 204100,
+      "no": 294,
+      "name": "織田信勝",
+      "name_cn": "织田信胜",
+      "aliases": [
+        "织田信胜"
+      ],
+      "class": "Archer",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 5116
+    },
+    {
+      "id": 2500600,
+      "no": 295,
+      "name": "ヴァン・ゴッホ",
+      "name_cn": "梵高",
+      "aliases": [
+        "梵高"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11220
+    },
+    {
+      "id": 403700,
+      "no": 296,
+      "name": "ネモ",
+      "name_cn": "尼莫",
+      "aliases": [
+        "尼莫"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11427
+    },
+    {
+      "id": 1001000,
+      "no": 297,
+      "name": "蘆屋道満",
+      "name_cn": "芦屋道满",
+      "aliases": [
+        "芦屋道满"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12252
+    },
+    {
+      "id": 104700,
+      "no": 298,
+      "name": "渡辺綱",
+      "name_cn": "渡边纲",
+      "aliases": [
+        "渡边纲"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10123
+    },
+    {
+      "id": 104600,
+      "no": 299,
+      "name": "伊吹童子",
+      "name_cn": "伊吹童子",
+      "aliases": [
+        "伊吹童子"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12709
+    },
+    {
+      "id": 304600,
+      "no": 300,
+      "name": "ヴリトラ",
+      "name_cn": "弗栗多",
+      "aliases": [
+        "弗栗多"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12332
+    },
+    {
+      "id": 104800,
+      "no": 301,
+      "name": "カルナ〔サンタ〕",
+      "name_cn": "迦尔纳〔圣诞〕",
+      "aliases": [
+        "迦尔纳〔圣诞〕",
+        "迦尔纳"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9180
+    },
+    {
+      "id": 104900,
+      "no": 302,
+      "name": "千子村正",
+      "name_cn": "千子村正",
+      "aliases": [
+        "千子村正"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11373
+    },
+    {
+      "id": 1101000,
+      "no": 303,
+      "name": "平景清",
+      "name_cn": "平景清",
+      "aliases": [
+        "平景清"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12705
+    },
+    {
+      "id": 604100,
+      "no": 304,
+      "name": "鬼一法眼",
+      "name_cn": "鬼一法眼",
+      "aliases": [
+        "鬼一法眼"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9434
+    },
+    {
+      "id": 901100,
+      "no": 305,
+      "name": "アムール〔カレン〕",
+      "name_cn": "阿摩耳〔卡莲〕",
+      "aliases": [
+        "阿摩耳〔卡莲〕",
+        "阿摩耳"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11351
+    },
+    {
+      "id": 703900,
+      "no": 306,
+      "name": "ガラテア",
+      "name_cn": "伽拉忒亚",
+      "aliases": [
+        "伽拉忒亚"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11414
+    },
+    {
+      "id": 504600,
+      "no": 307,
+      "name": "ミス・クレーン",
+      "name_cn": "克莱恩小姐",
+      "aliases": [
+        "克莱恩小姐"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9749
+    },
+    {
+      "id": 2500800,
+      "no": 308,
+      "name": "謎のアイドルX〔オルタ〕",
+      "name_cn": "谜之偶像X〔Alter〕",
+      "aliases": [
+        "谜之偶像X〔Alter〕",
+        "谜之偶像X"
+      ],
+      "class": "Foreigner",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9045
+    },
+    {
+      "id": 704000,
+      "no": 309,
+      "name": "モルガン",
+      "name_cn": "摩根",
+      "aliases": [
+        "摩根"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12193
+    },
+    {
+      "id": 105000,
+      "no": 310,
+      "name": "バーゲスト",
+      "name_cn": "巴格斯特",
+      "aliases": [
+        "巴格斯特"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8721
+    },
+    {
+      "id": 204300,
+      "no": 311,
+      "name": "バーヴァン・シー",
+      "name_cn": "芭万·希",
+      "aliases": [
+        "芭万·希"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9455
+    },
+    {
+      "id": 304800,
+      "no": 312,
+      "name": "メリュジーヌ",
+      "name_cn": "梅柳齐娜",
+      "aliases": [
+        "梅柳齐娜"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12154
+    },
+    {
+      "id": 304700,
+      "no": 313,
+      "name": "パーシヴァル",
+      "name_cn": "珀西瓦尔",
+      "aliases": [
+        "珀西瓦尔"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9168
+    },
+    {
+      "id": 604200,
+      "no": 314,
+      "name": "光のコヤンスカヤ",
+      "name_cn": "光之高扬斯卡娅",
+      "aliases": [
+        "光之高扬斯卡娅"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11616
+    },
+    {
+      "id": 404200,
+      "no": 315,
+      "name": "ハベトロット",
+      "name_cn": "哈贝特洛特",
+      "aliases": [
+        "哈贝特洛特"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8642
+    },
+    {
+      "id": 2800100,
+      "no": 316,
+      "name": "オベロン",
+      "name_cn": "奥伯龙",
+      "aliases": [
+        "奥伯龙"
+      ],
+      "class": "Pretender",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11810
+    },
+    {
+      "id": 105100,
+      "no": 317,
+      "name": "沖田総司〔オルタ〕",
+      "name_cn": "冲田总司〔Alter〕",
+      "aliases": [
+        "冲田总司〔Alter〕",
+        "冲田总司"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12465
+    },
+    {
+      "id": 204400,
+      "no": 318,
+      "name": "アナスタシア＆ヴィイ",
+      "name_cn": "阿纳斯塔西娅＆维",
+      "aliases": [
+        "阿纳斯塔西娅＆维"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9542
+    },
+    {
+      "id": 504800,
+      "no": 319,
+      "name": "シャルロット・コルデー",
+      "name_cn": "夏洛特·科黛",
+      "aliases": [
+        "夏洛特·科黛"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8417
+    },
+    {
+      "id": 901200,
+      "no": 320,
+      "name": "レオナルド・ダ・ヴィンチ",
+      "name_cn": "莱昂纳多·达·芬奇",
+      "aliases": [
+        "莱昂纳多·达·芬奇",
+        "莱昂纳多"
+      ],
+      "class": "Ruler",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9157
+    },
+    {
+      "id": 1101100,
+      "no": 321,
+      "name": "カーマ",
+      "name_cn": "迦摩",
+      "aliases": [
+        "迦摩"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 13213
+    },
+    {
+      "id": 404500,
+      "no": 322,
+      "name": "カイニス",
+      "name_cn": "凯妮斯",
+      "aliases": [
+        "凯妮斯"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9506
+    },
+    {
+      "id": 704100,
+      "no": 323,
+      "name": "清少納言",
+      "name_cn": "清少纳言",
+      "aliases": [
+        "清少纳言"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9942
+    },
+    {
+      "id": 2501000,
+      "no": 324,
+      "name": "ジャック・ド・モレー",
+      "name_cn": "雅克·德·莫莱",
+      "aliases": [
+        "雅克·德·莫莱"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10868
+    },
+    {
+      "id": 204500,
+      "no": 325,
+      "name": "ゼノビア",
+      "name_cn": "芝诺比阿",
+      "aliases": [
+        "芝诺比阿"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9831
+    },
+    {
+      "id": 404600,
+      "no": 326,
+      "name": "エリザベート・バートリー〔シンデレラ〕",
+      "name_cn": "伊丽莎白·巴托里〔灰姑娘〕",
+      "aliases": [
+        "伊丽莎白·巴托里〔灰姑娘〕",
+        "伊丽莎白·巴托里",
+        "伊丽莎白",
+        "巴托里〔灰姑娘〕"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9166
+    },
+    {
+      "id": 504900,
+      "no": 327,
+      "name": "出雲阿国",
+      "name_cn": "出云阿国",
+      "aliases": [
+        "出云阿国"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11374
+    },
+    {
+      "id": 1101200,
+      "no": 328,
+      "name": "謎の蘭丸X",
+      "name_cn": "谜之兰丸X",
+      "aliases": [
+        "谜之兰丸X"
+      ],
+      "class": "Avenger",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9872
+    },
+    {
+      "id": 305000,
+      "no": 329,
+      "name": "坂本龍馬",
+      "name_cn": "坂本龙马",
+      "aliases": [
+        "坂本龙马"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10753
+    },
+    {
+      "id": 505000,
+      "no": 330,
+      "name": "マルタ〔サンタ〕",
+      "name_cn": "玛尔达〔圣诞〕",
+      "aliases": [
+        "玛尔达〔圣诞〕",
+        "玛尔达"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8197
+    },
+    {
+      "id": 404300,
+      "no": 331,
+      "name": "太公望",
+      "name_cn": "太公望",
+      "aliases": [
+        "太公望"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11651
+    },
+    {
+      "id": 404400,
+      "no": 332,
+      "name": "ドブルイニャ・ニキチッチ",
+      "name_cn": "多布雷尼亚·尼基季奇",
+      "aliases": [
+        "多布雷尼亚·尼基季奇",
+        "多布雷尼亚",
+        "尼基季奇"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9795
+    },
+    {
+      "id": 2500900,
+      "no": 334,
+      "name": "闇のコヤンスカヤ",
+      "name_cn": "暗之高扬斯卡娅",
+      "aliases": [
+        "暗之高扬斯卡娅"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11220
+    },
+    {
+      "id": 2800200,
+      "no": 335,
+      "name": "ヘファイスティオン",
+      "name_cn": "赫费斯提翁",
+      "aliases": [
+        "赫费斯提翁"
+      ],
+      "class": "Pretender",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9879
+    },
+    {
+      "id": 1001100,
+      "no": 336,
+      "name": "マナナン・マク・リール〔バゼット〕",
+      "name_cn": "马纳南·麦克·利尔〔巴泽特〕",
+      "aliases": [
+        "马纳南·麦克·利尔〔巴泽特〕",
+        "马纳南·麦克·利尔",
+        "利尔〔巴泽特〕"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12835
+    },
+    {
+      "id": 105300,
+      "no": 337,
+      "name": "徴姉妹",
+      "name_cn": "征氏姐妹",
+      "aliases": [
+        "征氏姐妹"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11898
+    },
+    {
+      "id": 1001200,
+      "no": 338,
+      "name": "太歳星君",
+      "name_cn": "太岁星君",
+      "aliases": [
+        "太岁星君"
+      ],
+      "class": "AlterEgo",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9271
+    },
+    {
+      "id": 1001300,
+      "no": 339,
+      "name": "スーパーバニヤン",
+      "name_cn": "超级班扬",
+      "aliases": [
+        "超级班扬"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11545
+    },
+    {
+      "id": 504700,
+      "no": 340,
+      "name": "大黒天",
+      "name_cn": "大黑天",
+      "aliases": [
+        "大黑天"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8629
+    },
+    {
+      "id": 304900,
+      "no": 341,
+      "name": "メアリー・アニング",
+      "name_cn": "玛丽·安宁",
+      "aliases": [
+        "玛丽·安宁"
+      ],
+      "class": "Lancer",
+      "rarity": 1,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 5574
+    },
+    {
+      "id": 404700,
+      "no": 342,
+      "name": "コンスタンティノス11世",
+      "name_cn": "君士坦丁十一世",
+      "aliases": [
+        "君士坦丁十一世"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10923
+    },
+    {
+      "id": 105200,
+      "no": 343,
+      "name": "シャルルマーニュ",
+      "name_cn": "查理曼",
+      "aliases": [
+        "查理曼"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12015
+    },
+    {
+      "id": 104300,
+      "no": 344,
+      "name": "ローラン",
+      "name_cn": "罗兰",
+      "aliases": [
+        "罗兰"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9687
+    },
+    {
+      "id": 704200,
+      "no": 345,
+      "name": "クリームヒルト",
+      "name_cn": "克里姆希尔德",
+      "aliases": [
+        "克里姆希尔德"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10400
+    },
+    {
+      "id": 901300,
+      "no": 346,
+      "name": "ジェームズ・モリアーティ",
+      "name_cn": "詹姆斯·莫里亚蒂",
+      "aliases": [
+        "詹姆斯·莫里亚蒂",
+        "莫里亚蒂"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10450
+    },
+    {
+      "id": 305100,
+      "no": 347,
+      "name": "ドン・キホーテ",
+      "name_cn": "堂·吉诃德",
+      "aliases": [
+        "堂·吉诃德"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8643
+    },
+    {
+      "id": 505100,
+      "no": 348,
+      "name": "張角",
+      "name_cn": "张角",
+      "aliases": [
+        "张角"
+      ],
+      "class": "Caster",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 6744
+    },
+    {
+      "id": 404800,
+      "no": 349,
+      "name": "曲亭馬琴",
+      "name_cn": "曲亭马琴",
+      "aliases": [
+        "曲亭马琴"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10723
+    },
+    {
+      "id": 204600,
+      "no": 350,
+      "name": "源為朝",
+      "name_cn": "源为朝",
+      "aliases": [
+        "源为朝"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12465
+    },
+    {
+      "id": 2300500,
+      "no": 351,
+      "name": "アーキタイプ：アース",
+      "name_cn": "Archetype：Earth",
+      "aliases": [
+        "Archetype：Earth"
+      ],
+      "class": "MoonCancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11601
+    },
+    {
+      "id": 1001400,
+      "no": 352,
+      "name": "徐福",
+      "name_cn": "徐福",
+      "aliases": [
+        "徐福"
+      ],
+      "class": "AlterEgo",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7318
+    },
+    {
+      "id": 2800300,
+      "no": 353,
+      "name": "レディ・アヴァロン",
+      "name_cn": "阿瓦隆女士",
+      "aliases": [
+        "阿瓦隆女士"
+      ],
+      "class": "Pretender",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11556
+    },
+    {
+      "id": 105400,
+      "no": 354,
+      "name": "ガレス",
+      "name_cn": "加雷斯",
+      "aliases": [
+        "加雷斯"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8119
+    },
+    {
+      "id": 704300,
+      "no": 355,
+      "name": "伊吹童子",
+      "name_cn": "伊吹童子",
+      "aliases": [
+        "伊吹童子"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12961
+    },
+    {
+      "id": 1101400,
+      "no": 356,
+      "name": "宇津見エリセ",
+      "name_cn": "宇津见绘里濑",
+      "aliases": [
+        "宇津见绘里濑"
+      ],
+      "class": "Avenger",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10239
+    },
+    {
+      "id": 901400,
+      "no": 357,
+      "name": "スカサハ＝スカディ",
+      "name_cn": "斯卡哈·斯卡蒂",
+      "aliases": [
+        "斯卡哈·斯卡蒂"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10868
+    },
+    {
+      "id": 505200,
+      "no": 358,
+      "name": "武則天",
+      "name_cn": "武则天",
+      "aliases": [
+        "武则天"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9492
+    },
+    {
+      "id": 604500,
+      "no": 359,
+      "name": "スルーズ",
+      "name_cn": "斯露德",
+      "aliases": [
+        "斯露德"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9741
+    },
+    {
+      "id": 604400,
+      "no": 360,
+      "name": "ヒルド",
+      "name_cn": "希露德",
+      "aliases": [
+        "希露德"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9741
+    },
+    {
+      "id": 604300,
+      "no": 361,
+      "name": "オルトリンデ",
+      "name_cn": "奥特琳德",
+      "aliases": [
+        "奥特琳德"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9741
+    },
+    {
+      "id": 704400,
+      "no": 362,
+      "name": "千利休",
+      "name_cn": "千利休",
+      "aliases": [
+        "千利休"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12463
+    },
+    {
+      "id": 105500,
+      "no": 363,
+      "name": "山南敬助",
+      "name_cn": "山南敬助",
+      "aliases": [
+        "山南敬助"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8726
+    },
+    {
+      "id": 901500,
+      "no": 364,
+      "name": "壱与",
+      "name_cn": "壹与",
+      "aliases": [
+        "壹与"
+      ],
+      "class": "Ruler",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8977
+    },
+    {
+      "id": 604600,
+      "no": 365,
+      "name": "呼延灼",
+      "name_cn": "呼延灼",
+      "aliases": [
+        "呼延灼"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11004
+    },
+    {
+      "id": 404900,
+      "no": 366,
+      "name": "黄飛虎",
+      "name_cn": "黄飞虎",
+      "aliases": [
+        "黄飞虎"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8817
+    },
+    {
+      "id": 2800400,
+      "no": 367,
+      "name": "九紋竜エリザ",
+      "name_cn": "九纹龙伊丽莎",
+      "aliases": [
+        "九纹龙伊丽莎"
+      ],
+      "class": "Pretender",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9639
+    },
+    {
+      "id": 305300,
+      "no": 368,
+      "name": "ブリトマート",
+      "name_cn": "布里托玛特",
+      "aliases": [
+        "布里托玛特"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11858
+    },
+    {
+      "id": 1001500,
+      "no": 369,
+      "name": "言峰綺礼",
+      "name_cn": "言峰绮礼",
+      "aliases": [
+        "言峰绮礼"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11107
+    },
+    {
+      "id": 1101500,
+      "no": 370,
+      "name": "ニトクリス〔オルタ〕",
+      "name_cn": "尼托克丽丝〔Alter〕",
+      "aliases": [
+        "尼托克丽丝〔Alter〕",
+        "尼托克丽丝"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12612
+    },
+    {
+      "id": 604700,
+      "no": 371,
+      "name": "テスカトリポカ",
+      "name_cn": "特斯卡特利波卡",
+      "aliases": [
+        "特斯卡特利波卡"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10982
+    },
+    {
+      "id": 2800500,
+      "no": 372,
+      "name": "テノチティトラン",
+      "name_cn": "特诺奇蒂特兰",
+      "aliases": [
+        "特诺奇蒂特兰"
+      ],
+      "class": "Pretender",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8721
+    },
+    {
+      "id": 2501100,
+      "no": 373,
+      "name": "ククルカン",
+      "name_cn": "库库尔坎",
+      "aliases": [
+        "库库尔坎"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12584
+    },
+    {
+      "id": 901600,
+      "no": 374,
+      "name": "女教皇ヨハンナ",
+      "name_cn": "女教皇若安",
+      "aliases": [
+        "女教皇若安"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10126
+    },
+    {
+      "id": 204700,
+      "no": 375,
+      "name": "高杉晋作",
+      "name_cn": "高杉晋作",
+      "aliases": [
+        "高杉晋作"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12218
+    },
+    {
+      "id": 1001600,
+      "no": 376,
+      "name": "ラーヴァ／ティアマト",
+      "name_cn": "幼体／提亚马特",
+      "aliases": [
+        "幼体／提亚马特"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11444
+    },
+    {
+      "id": 3300100,
+      "no": 377,
+      "name": "ソドムズビースト／ドラコー",
+      "name_cn": "所多玛之兽／德拉科",
+      "aliases": [
+        "所多玛之兽／德拉科"
+      ],
+      "class": "Beast",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12712
+    },
+    {
+      "id": 604800,
+      "no": 378,
+      "name": "ロクスタ",
+      "name_cn": "洛库斯塔",
+      "aliases": [
+        "洛库斯塔"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8890
+    },
+    {
+      "id": 105700,
+      "no": 379,
+      "name": "セタンタ",
+      "name_cn": "瑟坦特",
+      "aliases": [
+        "瑟坦特"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9999
+    },
+    {
+      "id": 604900,
+      "no": 380,
+      "name": "果心居士",
+      "name_cn": "果心居士",
+      "aliases": [
+        "果心居士"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11674
+    },
+    {
+      "id": 305400,
+      "no": 381,
+      "name": "ビーマ",
+      "name_cn": "怖军",
+      "aliases": [
+        "怖军"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12302
+    },
+    {
+      "id": 704600,
+      "no": 382,
+      "name": "ドゥリーヨダナ",
+      "name_cn": "难敌",
+      "aliases": [
+        "难敌"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9409
+    },
+    {
+      "id": 204800,
+      "no": 383,
+      "name": "ドゥルガー",
+      "name_cn": "杜尔伽",
+      "aliases": [
+        "杜尔伽"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12835
+    },
+    {
+      "id": 105600,
+      "no": 384,
+      "name": "メドゥーサ",
+      "name_cn": "美杜莎",
+      "aliases": [
+        "美杜莎"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12015
+    },
+    {
+      "id": 505300,
+      "no": 385,
+      "name": "雨の魔女トネリコ",
+      "name_cn": "雨之魔女梣",
+      "aliases": [
+        "雨之魔女梣"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11828
+    },
+    {
+      "id": 704700,
+      "no": 386,
+      "name": "アルトリア・キャスター",
+      "name_cn": "阿尔托莉雅·卡斯特",
+      "aliases": [
+        "阿尔托莉雅·卡斯特",
+        "阿尔托莉雅"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12134
+    },
+    {
+      "id": 405000,
+      "no": 387,
+      "name": "鈴鹿御前〔サマバケ〕",
+      "name_cn": "铃鹿御前〔暑假〕",
+      "aliases": [
+        "铃鹿御前〔暑假〕",
+        "铃鹿御前"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9349
+    },
+    {
+      "id": 1101600,
+      "no": 388,
+      "name": "クロエ・フォン・アインツベルン",
+      "name_cn": "克洛伊·冯·爱因兹贝伦",
+      "aliases": [
+        "克洛伊·冯·爱因兹贝伦",
+        "爱因兹贝伦"
+      ],
+      "class": "Avenger",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9823
+    },
+    {
+      "id": 2501200,
+      "no": 389,
+      "name": "ノクナレア・ヤラアーンドゥ",
+      "name_cn": "诺克娜蕾·雅兰杜",
+      "aliases": [
+        "诺克娜蕾·雅兰杜",
+        "诺克娜蕾"
+      ],
+      "class": "Foreigner",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9225
+    },
+    {
+      "id": 901700,
+      "no": 390,
+      "name": "メリュジーヌ",
+      "name_cn": "梅柳齐娜",
+      "aliases": [
+        "梅柳齐娜"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11495
+    },
+    {
+      "id": 204900,
+      "no": 391,
+      "name": "ＵＤＫ－バーゲスト",
+      "name_cn": "ＵＤＫ－巴格斯特",
+      "aliases": [
+        "ＵＤＫ－巴格斯特"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8851
+    },
+    {
+      "id": 2800600,
+      "no": 392,
+      "name": "ケット・クー・ミコケル",
+      "name_cn": "凯特·库·米可科尔",
+      "aliases": [
+        "凯特·库·米可科尔",
+        "米可科尔"
+      ],
+      "class": "Pretender",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9831
+    },
+    {
+      "id": 2501300,
+      "no": 393,
+      "name": "ワンジナ",
+      "name_cn": "旺吉娜",
+      "aliases": [
+        "旺吉娜"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12523
+    },
+    {
+      "id": 205000,
+      "no": 394,
+      "name": "プトレマイオス",
+      "name_cn": "托勒密",
+      "aliases": [
+        "托勒密"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12016
+    },
+    {
+      "id": 205100,
+      "no": 395,
+      "name": "杉谷善住坊",
+      "name_cn": "杉谷善住坊",
+      "aliases": [
+        "杉谷善住坊"
+      ],
+      "class": "Archer",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7347
+    },
+    {
+      "id": 105800,
+      "no": 396,
+      "name": "テセウス",
+      "name_cn": "忒修斯",
+      "aliases": [
+        "忒修斯"
+      ],
+      "class": "Saber",
+      "rarity": 3,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 7105
+    },
+    {
+      "id": 405200,
+      "no": 397,
+      "name": "武田晴信",
+      "name_cn": "武田晴信",
+      "aliases": [
+        "武田晴信"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11175
+    },
+    {
+      "id": 704800,
+      "no": 398,
+      "name": "永倉新八",
+      "name_cn": "永仓新八",
+      "aliases": [
+        "永仓新八"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10044
+    },
+    {
+      "id": 205200,
+      "no": 399,
+      "name": "雑賀孫一",
+      "name_cn": "杂贺孙一",
+      "aliases": [
+        "杂贺孙一"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8996
+    },
+    {
+      "id": 901800,
+      "no": 400,
+      "name": "上杉謙信",
+      "name_cn": "上杉谦信",
+      "aliases": [
+        "上杉谦信"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11495
+    },
+    {
+      "id": 405300,
+      "no": 401,
+      "name": "ネモ〔サンタ〕",
+      "name_cn": "尼莫〔圣诞〕",
+      "aliases": [
+        "尼莫〔圣诞〕",
+        "尼莫"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 8730
+    },
+    {
+      "id": 105900,
+      "no": 402,
+      "name": "ヤマトタケル",
+      "name_cn": "大和武尊",
+      "aliases": [
+        "大和武尊"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12526
+    },
+    {
+      "id": 1101800,
+      "no": 403,
+      "name": "源頼光／丑御前",
+      "name_cn": "源赖光／丑御前",
+      "aliases": [
+        "源赖光／丑御前"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12430
+    },
+    {
+      "id": 505400,
+      "no": 404,
+      "name": "由井正雪",
+      "name_cn": "由井正雪",
+      "aliases": [
+        "由井正雪"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 7766
+    },
+    {
+      "id": 106000,
+      "no": 405,
+      "name": "宮本伊織",
+      "name_cn": "宫本伊织",
+      "aliases": [
+        "宫本伊织"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9999
+    },
+    {
+      "id": 405500,
+      "no": 406,
+      "name": "アンドロメダ",
+      "name_cn": "安德洛墨达",
+      "aliases": [
+        "安德洛墨达"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10085
+    },
+    {
+      "id": 1101300,
+      "no": 407,
+      "name": "マリー・アントワネット〔オルタ〕",
+      "name_cn": "玛丽·安托瓦内特〔Alter〕",
+      "aliases": [
+        "玛丽·安托瓦内特〔Alter〕",
+        "玛丽·安托瓦内特",
+        "安托瓦内特〔Alter〕"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12705
+    },
+    {
+      "id": 605000,
+      "no": 408,
+      "name": "耀星のハサン",
+      "name_cn": "耀星哈桑",
+      "aliases": [
+        "耀星哈桑"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9049
+    },
+    {
+      "id": 1101700,
+      "no": 409,
+      "name": "巌窟王　モンテ・クリスト",
+      "name_cn": "岩窟王　基督山",
+      "aliases": [
+        "岩窟王　基督山"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12705
+    },
+    {
+      "id": 2800700,
+      "no": 410,
+      "name": "アレッサンドロ・ディ・カリオストロ",
+      "name_cn": "亞歷山德羅．卡廖斯特羅",
+      "aliases": [
+        "亞歷山德羅．卡廖斯特羅"
+      ],
+      "class": "Pretender",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9687
+    },
+    {
+      "id": 2501400,
+      "no": 413,
+      "name": "蒼崎青子",
+      "name_cn": "苍崎青子",
+      "aliases": [
+        "苍崎青子"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11319
+    },
+    {
+      "id": 704900,
+      "no": 414,
+      "name": "静希草十郎",
+      "name_cn": "静希草十郎",
+      "aliases": [
+        "静希草十郎"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9954
+    },
+    {
+      "id": 505500,
+      "no": 415,
+      "name": "久遠寺有珠",
+      "name_cn": "久远寺有珠",
+      "aliases": [
+        "久远寺有珠"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10650
+    },
+    {
+      "id": 1001700,
+      "no": 416,
+      "name": "ひびき＆千鍵",
+      "name_cn": "响＆千键",
+      "aliases": [
+        "响＆千键"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12252
+    },
+    {
+      "id": 3300200,
+      "no": 417,
+      "name": "エレシュキガル",
+      "name_cn": "埃列什基伽勒",
+      "aliases": [
+        "埃列什基伽勒"
+      ],
+      "class": "Beast",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11427
+    },
+    {
+      "id": 2300900,
+      "no": 418,
+      "name": "謎の代行者C.I.E.L",
+      "name_cn": "谜之代行者C.I.E.L",
+      "aliases": [
+        "谜之代行者C.I.E.L"
+      ],
+      "class": "MoonCancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11658
+    },
+    {
+      "id": 305500,
+      "no": 419,
+      "name": "ドブルイニャ・ニキチッチ",
+      "name_cn": "多布雷尼亚·尼基季奇",
+      "aliases": [
+        "多布雷尼亚·尼基季奇",
+        "多布雷尼亚",
+        "尼基季奇"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9726
+    },
+    {
+      "id": 1101900,
+      "no": 420,
+      "name": "徐福",
+      "name_cn": "徐福",
+      "aliases": [
+        "徐福"
+      ],
+      "class": "Avenger",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9686
+    },
+    {
+      "id": 2300600,
+      "no": 421,
+      "name": "ＢＢドバイ",
+      "name_cn": "ＢＢ迪拜",
+      "aliases": [
+        "ＢＢ迪拜"
+      ],
+      "class": "MoonCancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10753
+    },
+    {
+      "id": 2301000,
+      "no": 422,
+      "name": "テノチティトラン",
+      "name_cn": "特诺奇蒂特兰",
+      "aliases": [
+        "特诺奇蒂特兰"
+      ],
+      "class": "MoonCancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8971
+    },
+    {
+      "id": 2501600,
+      "no": 423,
+      "name": "謎のヒロインXX〔オルタ〕",
+      "name_cn": "谜之女主角XX〔Alter〕",
+      "aliases": [
+        "谜之女主角XX〔Alter〕",
+        "谜之女主角XX"
+      ],
+      "class": "Foreigner",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9603
+    },
+    {
+      "id": 2300700,
+      "no": 424,
+      "name": "岸波白野",
+      "name_cn": "岸波白野",
+      "aliases": [
+        "岸波白野"
+      ],
+      "class": "MoonCancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8502
+    },
+    {
+      "id": 2300800,
+      "no": 425,
+      "name": "岸波白野",
+      "name_cn": "岸波白野",
+      "aliases": [
+        "岸波白野"
+      ],
+      "class": "MoonCancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8502
+    },
+    {
+      "id": 1001800,
+      "no": 426,
+      "name": "カズラドロップ",
+      "name_cn": "Kazuradrop",
+      "aliases": [
+        "Kazuradrop"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11220
+    },
+    {
+      "id": 205300,
+      "no": 427,
+      "name": "ツタンカーメン",
+      "name_cn": "图坦卡蒙",
+      "aliases": [
+        "图坦卡蒙"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11276
+    },
+    {
+      "id": 305600,
+      "no": 428,
+      "name": "ヴァン・ゴッホ〔マイナー〕",
+      "name_cn": "梵高〔矿工〕",
+      "aliases": [
+        "梵高〔矿工〕",
+        "梵高"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9261
+    },
+    {
+      "id": 705000,
+      "no": 429,
+      "name": "ロウヒ",
+      "name_cn": "娄希",
+      "aliases": [
+        "娄希"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12836
+    },
+    {
+      "id": 2800800,
+      "no": 430,
+      "name": "アビゲイル・ウィリアムズ〔サンタ〕",
+      "name_cn": "阿比盖尔·威廉姆斯〔圣诞〕",
+      "aliases": [
+        "阿比盖尔·威廉姆斯〔圣诞〕",
+        "阿比盖尔·威廉姆斯",
+        "阿比盖尔",
+        "威廉姆斯〔圣诞〕"
+      ],
+      "class": "Pretender",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9088
+    },
+    {
+      "id": 2800900,
+      "no": 431,
+      "name": "ファンタズムーン",
+      "name_cn": "Phantasmoon",
+      "aliases": [
+        "Phantasmoon"
+      ],
+      "class": "Pretender",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12465
+    },
+    {
+      "id": 106100,
+      "no": 432,
+      "name": "リチャードⅠ世",
+      "name_cn": "理查一世",
+      "aliases": [
+        "理查一世"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12465
+    },
+    {
+      "id": 305700,
+      "no": 433,
+      "name": "ビショーネ",
+      "name_cn": "比肖内",
+      "aliases": [
+        "比肖内"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10995
+    },
+    {
+      "id": 106200,
+      "no": 434,
+      "name": "黒姫",
+      "name_cn": "黑姬",
+      "aliases": [
+        "黑姬"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9735
+    },
+    {
+      "id": 505800,
+      "no": 435,
+      "name": "小野小町",
+      "name_cn": "小野小町",
+      "aliases": [
+        "小野小町"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11430
+    },
+    {
+      "id": 2801000,
+      "no": 437,
+      "name": "ダンテ・アリギエーリ",
+      "name_cn": "但丁．阿利吉耶里",
+      "aliases": [
+        "但丁．阿利吉耶里"
+      ],
+      "class": "Pretender",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11332
+    },
+    {
+      "id": 901900,
+      "no": 438,
+      "name": "メタトロン・ジャンヌ",
+      "name_cn": "梅塔特隆．貞德",
+      "aliases": [
+        "梅塔特隆．貞德"
+      ],
+      "class": "Ruler",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11954
+    },
+    {
+      "id": 305800,
+      "no": 439,
+      "name": "アショカ王",
+      "name_cn": "阿育王",
+      "aliases": [
+        "阿育王"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9653
+    },
+    {
+      "id": 705100,
+      "no": 440,
+      "name": "リリス",
+      "name_cn": "莉莉丝",
+      "aliases": [
+        "莉莉丝"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12774
+    },
+    {
+      "id": 2801100,
+      "no": 441,
+      "name": "テュフォン・エフェメロス",
+      "name_cn": "堤丰·厄斐墨洛斯",
+      "aliases": [
+        "堤丰·厄斐墨洛斯",
+        "厄斐墨洛斯"
+      ],
+      "class": "Pretender",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12835
+    },
+    {
+      "id": 305900,
+      "no": 442,
+      "name": "インドラ",
+      "name_cn": "因陀罗",
+      "aliases": [
+        "因陀罗"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12302
+    },
+    {
+      "id": 4000100,
+      "no": 444,
+      "name": "Ｕ－オルガマリー",
+      "name_cn": "Ｕ－奥尔加玛丽",
+      "aliases": [
+        "Ｕ－奥尔加玛丽"
+      ],
+      "class": "Beast",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10815
+    },
+    {
+      "id": 106300,
+      "no": 445,
+      "name": "パッションリップ",
+      "name_cn": "Passionlip",
+      "aliases": [
+        "Passionlip"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11782
+    },
+    {
+      "id": 405800,
+      "no": 446,
+      "name": "クリームヒルト",
+      "name_cn": "克里姆希尔德",
+      "aliases": [
+        "克里姆希尔德"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9166
+    },
+    {
+      "id": 705200,
+      "no": 447,
+      "name": "呼延灼",
+      "name_cn": "呼延灼",
+      "aliases": [
+        "呼延灼"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10197
+    },
+    {
+      "id": 2301100,
+      "no": 448,
+      "name": "玉兎",
+      "name_cn": "玉兔",
+      "aliases": [
+        "玉兔"
+      ],
+      "class": "MoonCancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10391
+    },
+    {
+      "id": 306000,
+      "no": 449,
+      "name": "美遊・エーデルフェルト",
+      "name_cn": "美游·艾德费尔特",
+      "aliases": [
+        "美游·艾德费尔特",
+        "艾德费尔特"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9944
+    },
+    {
+      "id": 205400,
+      "no": 450,
+      "name": "ラーヴァ／ティアマト",
+      "name_cn": "幼体／提亚马特",
+      "aliases": [
+        "幼体／提亚马特"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12016
+    },
+    {
+      "id": 1001900,
+      "no": 451,
+      "name": "ジュネス・クレーン",
+      "name_cn": "热内斯·克莱恩",
+      "aliases": [
+        "热内斯·克莱恩"
+      ],
+      "class": "AlterEgo",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9896
+    },
+    {
+      "id": 405700,
+      "no": 452,
+      "name": "ネモ／ノア",
+      "name_cn": "尼莫／诺亚",
+      "aliases": [
+        "尼莫／诺亚"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11619
+    },
+    {
+      "id": 605100,
+      "no": 453,
+      "name": "河上彦斎",
+      "name_cn": "河上彦斋",
+      "aliases": [
+        "河上彦斋"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11586
+    },
+    {
+      "id": 1102100,
+      "no": 454,
+      "name": "藤堂平助",
+      "name_cn": "藤堂平助",
+      "aliases": [
+        "藤堂平助"
+      ],
+      "class": "Avenger",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9284
+    },
+    {
+      "id": 306100,
+      "no": 455,
+      "name": "原田左之助",
+      "name_cn": "原田左之助",
+      "aliases": [
+        "原田左之助"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8295
+    },
+    {
+      "id": 106400,
+      "no": 456,
+      "name": "近藤勇",
+      "name_cn": "近藤勇",
+      "aliases": [
+        "近藤勇"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11782
+    },
+    {
+      "id": 306200,
+      "no": 457,
+      "name": "エリザベート・バートリー",
+      "name_cn": "伊丽莎白·巴托里",
+      "aliases": [
+        "伊丽莎白·巴托里",
+        "伊丽莎白"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12154
+    },
+    {
+      "id": 1102200,
+      "no": 458,
+      "name": "終わりのエリザベート",
+      "name_cn": "终结的伊丽莎白",
+      "aliases": [
+        "终结的伊丽莎白"
+      ],
+      "class": "Avenger",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9828
+    },
+    {
+      "id": 2801200,
+      "no": 459,
+      "name": "ソロモン",
+      "name_cn": "所罗门",
+      "aliases": [
+        "所罗门"
+      ],
+      "class": "Pretender",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11444
+    },
+    {
+      "id": 106500,
+      "no": 461,
+      "name": "ロード・ログレス",
+      "name_cn": "领主洛格雷斯",
+      "aliases": [
+        "领主洛格雷斯"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12709
+    },
+    {
+      "id": 505900,
+      "no": 462,
+      "name": "花咲翁",
+      "name_cn": "花咲翁",
+      "aliases": [
+        "花咲翁"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11128
+    },
+    {
+      "id": 605200,
+      "no": 463,
+      "name": "蛇女房",
+      "name_cn": "蛇女房",
+      "aliases": [
+        "蛇女房"
+      ],
+      "class": "Assassin",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8372
+    },
+    {
+      "id": 1002000,
+      "no": 464,
+      "name": "フローラ",
+      "name_cn": "芙萝拉",
+      "aliases": [
+        "芙萝拉"
+      ],
+      "class": "AlterEgo",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "quick",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9363
+    },
+    {
+      "id": 306400,
+      "no": 465,
+      "name": "デメテル",
+      "name_cn": "得墨忒耳",
+      "aliases": [
+        "得墨忒耳"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12332
+    },
+    {
+      "id": 106600,
+      "no": 466,
+      "name": "ジャック・ド・モレー",
+      "name_cn": "雅克·德·莫莱",
+      "aliases": [
+        "雅克·德·莫莱"
+      ],
+      "class": "Saber",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11782
+    },
+    {
+      "id": 505600,
+      "no": 467,
+      "name": "フランソワ・プレラーティ",
+      "name_cn": "弗朗索瓦·普勒拉蒂",
+      "aliases": [
+        "弗朗索瓦·普勒拉蒂",
+        "弗朗索瓦",
+        "普勒拉蒂"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11601
+    },
+    {
+      "id": 405600,
+      "no": 468,
+      "name": "ヒッポリュテ",
+      "name_cn": "希波吕忒",
+      "aliases": [
+        "希波吕忒"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8773
+    },
+    {
+      "id": 1102000,
+      "no": 469,
+      "name": "ジョン・ラックランド",
+      "name_cn": "无地王约翰",
+      "aliases": [
+        "无地王约翰"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10654
+    },
+    {
+      "id": 205500,
+      "no": 470,
+      "name": "ウルズ",
+      "name_cn": "乌尔德",
+      "aliases": [
+        "乌尔德"
+      ],
+      "class": "Archer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11668
+    },
+    {
+      "id": 1002200,
+      "no": 471,
+      "name": "アスカラポス",
+      "name_cn": "阿斯卡拉福斯",
+      "aliases": [
+        "阿斯卡拉福斯"
+      ],
+      "class": "AlterEgo",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 12134
+    },
+    {
+      "id": 106700,
+      "no": 472,
+      "name": "グレイ・リリィ",
+      "name_cn": "格蕾·Lily",
+      "aliases": [
+        "格蕾·Lily",
+        "Lily"
+      ],
+      "class": "Saber",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9949
+    },
+    {
+      "id": 306300,
+      "no": 473,
+      "name": "グレイ・リリィ",
+      "name_cn": "格蕾·Lily",
+      "aliases": [
+        "格蕾·Lily",
+        "Lily"
+      ],
+      "class": "Lancer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8731
+    },
+    {
+      "id": 605300,
+      "no": 474,
+      "name": "ハサン・サッバーハ",
+      "name_cn": "哈桑·萨巴赫",
+      "aliases": [
+        "哈桑·萨巴赫"
+      ],
+      "class": "Assassin",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11848
+    },
+    {
+      "id": 705300,
+      "no": 475,
+      "name": "紅閻魔",
+      "name_cn": "红阎魔",
+      "aliases": [
+        "红阎魔"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11955
+    },
+    {
+      "id": 2301200,
+      "no": 476,
+      "name": "キングプロテア",
+      "name_cn": "Kingprotea",
+      "aliases": [
+        "Kingprotea"
+      ],
+      "class": "MoonCancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 11128
+    },
+    {
+      "id": 506000,
+      "no": 477,
+      "name": "ビショーネ",
+      "name_cn": "比肖内",
+      "aliases": [
+        "比肖内"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9105
+    },
+    {
+      "id": 405900,
+      "no": 478,
+      "name": "リリス",
+      "name_cn": "莉莉丝",
+      "aliases": [
+        "莉莉丝"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11971
+    },
+    {
+      "id": 1102300,
+      "no": 479,
+      "name": "キングプロテア・オルタ",
+      "name_cn": "Kingprotea·Alter",
+      "aliases": [
+        "Kingprotea·Alter",
+        "Kingprotea",
+        "Alter"
+      ],
+      "class": "Avenger",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12959
+    },
+    {
+      "id": 205600,
+      "no": 480,
+      "name": "小野小町",
+      "name_cn": "小野小町",
+      "aliases": [
+        "小野小町"
+      ],
+      "class": "Archer",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10148
+    },
+    {
+      "id": 2801300,
+      "no": 481,
+      "name": "ハベトロット",
+      "name_cn": "哈贝特洛特",
+      "aliases": [
+        "哈贝特洛特"
+      ],
+      "class": "Pretender",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 9065
+    },
+    {
+      "id": 705400,
+      "no": 482,
+      "name": "ダイダロス",
+      "name_cn": "代达罗斯",
+      "aliases": [
+        "代达罗斯"
+      ],
+      "class": "Berserker",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12213
+    },
+    {
+      "id": 406000,
+      "no": 483,
+      "name": "タマモアリア",
+      "name_cn": "玉藻艾莉亚",
+      "aliases": [
+        "玉藻艾莉亚"
+      ],
+      "class": "Rider",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 10883
+    },
+    {
+      "id": 2801400,
+      "no": 484,
+      "name": "卑弥呼＆壱与",
+      "name_cn": "卑弥呼＆壹与",
+      "aliases": [
+        "卑弥呼＆壹与"
+      ],
+      "class": "Pretender",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12016
+    },
+    {
+      "id": 406100,
+      "no": 485,
+      "name": "雑賀孫一",
+      "name_cn": "杂贺孙一",
+      "aliases": [
+        "杂贺孙一"
+      ],
+      "class": "Rider",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 9074
+    },
+    {
+      "id": 705500,
+      "no": 486,
+      "name": "松永久秀",
+      "name_cn": "松永久秀",
+      "aliases": [
+        "松永久秀"
+      ],
+      "class": "Berserker",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10197
+    },
+    {
+      "id": 2501700,
+      "no": 487,
+      "name": "ダイナマイト利休",
+      "name_cn": "炸药利休",
+      "aliases": [
+        "炸药利休"
+      ],
+      "class": "Foreigner",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "busters",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 12281
+    },
+    {
+      "id": 306500,
+      "no": 488,
+      "name": "ジャンヌ・ダルク・オルタ・サンタ",
+      "name_cn": "贞德·Alter·Santa",
+      "aliases": [
+        "贞德·Alter·Santa",
+        "Alter",
+        "Santa"
+      ],
+      "class": "Lancer",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "quick",
+        "arts",
+        "arts",
+        "busters"
+      ],
+      "atk_max": 11545
+    },
+    {
+      "id": 506100,
+      "no": 489,
+      "name": "天草四郎〔サンタ〕",
+      "name_cn": "天草四郎〔圣诞〕",
+      "aliases": [
+        "天草四郎〔圣诞〕",
+        "天草四郎"
+      ],
+      "class": "Caster",
+      "rarity": 4,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 8544
+    }
+  ]
+}

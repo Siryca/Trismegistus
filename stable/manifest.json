@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "channel": "stable",
+  "resource_version": 202612261057,
+  "min_app_version": "0.19.4",
+  "released_at": "2026-12-26T10:57:17+00:00",
+  "rollout": 20,
+  "rollout_salt": "maa-fgo",
+  "notes": "stable: chaldea 数据自动更新",
+  "files": {
+    "resource/base/ce_names_cn.json": {
+      "sha256": "9f87fbb63cafa8ba9a557d75d4e274ece7f4d5941c0dbe3a73a18b5684887664",
+      "size": 96836
+    },
+    "resource/base/np_types.json": {
+      "sha256": "2ab7952d4281adb3a62788e37865e3fb9745313e4eb7fdff8523265e9e50e453",
+      "size": 51785
+    },
+    "resource/base/numeric.json": {
+      "sha256": "9f1fcad3aa0335d17d99f4af692907f994e8c6352447b603294db18177d5f700",
+      "size": 6049
+    },
+    "resource/base/pipeline/00_common.json": {
+      "sha256": "1e40153e84b44c438844f1da40f9b4cb0447eb1038c2580347e64a618def342e",
+      "size": 8139
+    },
+    "resource/base/pipeline/05_main.json": {
+      "sha256": "df6fe4554722a0ba941dce1b323c959265885740b8900a5274353d1bf0f12ee0",
+      "size": 4272
+    },
+    "resource/base/pipeline/10_login.json": {
+      "sha256": "fa4e66ab48750a0b907809c65e98066c6fa3e9108a7be3e11ce48539e6f12887",
+      "size": 6549
+    },
+    "resource/base/pipeline/20_battle.json": {
+      "sha256": "da2eb8641b3cd084953537312041fe591e0ff4b90e52d6a355d09629719f3397",
+      "size": 6532
+    },
+    "resource/base/pipeline/30_daily.json": {
+      "sha256": "14ba92816439c0d599bc60670056427e516ece38af9fdd88785793061eaf9289",
+      "size": 6043
+    },
+    "resource/base/pipeline/40_return_home.json": {
+      "sha256": "af6526ac2b681fb5338f3b8070f915d82509dc720037ca319a935a9019e18dbb",
+      "size": 5447
+    },
+    "resource/base/pipeline/50_stamina.json": {
+      "sha256": "91ec326624f02568bbbfe6041c3c530b45dac1a65a4293faebea6153fde899df",
+      "size": 8321
+    },
+    "resource/base/pipeline/60_qp_quest.json": {
+      "sha256": "4d9fabcab612d26e059fc11014500247982c5229b8cd3e2f7b80df94d41adc14",
+      "size": 5342
+    },
+    "resource/base/pipeline/70_launch.json": {
+      "sha256": "adb3d1085b387d82b8d7d78c194696827a80ec409c0efd75e1e5ce153e509594",
+      "size": 3996
+    },
+    "resource/base/pipeline/80_demon_pillar.json": {
+      "sha256": "efc5a1d4c7bcfd34d8731118404adeb2fa1face1fd97865fb0d7655efe62382b",
+      "size": 5175
+    },
+    "resource/base/servant_names_cn.json": {
+      "sha256": "95a6f23a99f5b75ef4383a6e97502a0af63a7748ac70000877d8fbae4ec1a4e2",
+      "size": 15013
+    },
+    "resource/base/templates.json": {
+      "sha256": "c54bb54862ce66f08a8c0e57b998172677809cd90b33b99a135de9de3a32e8b9",
+      "size": 63820
+    },
+    "resource/base/treasure_names_cn.json": {
+      "sha256": "1878192ea4f22d4e14458226e2db11a649e4e51d71dc2eec7917f547865b772c",
+      "size": 37471
+    },
+    "data/index/servant_index.json": {
+      "sha256": "3573bb7c4d5429192219f5b5280a5ca13850f12a418b9c71b1378145512887d2",
+      "size": 175866
+    },
+    "data/index/atlas_index.json": {
+      "sha256": "7216438591b1c563d90091d16212b43587cf7204fc1ef796404a21a5bb111780",
+      "size": 6512938
+    },
+    "data/index/ce_face_index.npz": {
+      "sha256": "4c66ceff50020b6c13831547f6667ab7b0ea49fc2e3fdd3b5a3a2c67dcbe0a26",
+      "size": 7876425
+    }
+  }
+}

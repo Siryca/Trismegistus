@@ -1,0 +1,181 @@
+{
+  "通用-打开菜单": {
+    "doc": "打开右下角菜单。菜单按钮在多页同坐标出现（主界面/迦勒底之门/每日任务），是共享 UI，不是页面锚点。该模板是绿幕抠图（35% 纯绿背景），必须 green_mask=true——漏写会让分值从 0.9987 掉到 0.4189，表现为「永远点不到菜单」。阈值 0.99 是因为它在战斗画面也能蹭到 0.9464。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "菜单.png",
+        "roi": [
+          1080,
+          590,
+          190,
+          100
+        ],
+        "threshold": 0.99,
+        "green_mask": true
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 600,
+    "next": []
+  },
+  "回主界面": {
+    "doc": "M0-8 通用兜底：从任意非战斗页面退回主界面。只点击左上角的返回/管理室按钮，不使用 ESC 键——ESC 在战斗内会打开撤退菜单，属于硬停区域。循环上限由各点击分支的 max_hit 控制。",
+    "next": [
+      "回主界面-已到达",
+      "回主界面-返回中文",
+      "回主界面-管理室",
+      "回主界面-管理室-终章",
+      "回主界面-点返回"
+    ],
+    "max_hit": 30
+  },
+  "回主界面-已到达": {
+    "doc": "主界面判定：左上角「通知」标签。实测 home 两种滚动状态均为 0.9931，噪声底 0.7045，阈值 0.95。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "main_ui.png",
+        "roi": [
+          40,
+          0,
+          140,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "focus": {
+      "Node.Recognition.Succeeded": "已回到主界面"
+    },
+    "next": []
+  },
+  "回主界面-点返回": {
+    "doc": "左上角返回按钮。ROI 限定在左上角是关键安全属性：战斗内的返回按钮位于右下角 (1135,656)，永远落不进这个 ROI，因此本节点不可能误触战斗撤退菜单。点击用识别结果中心，不写死坐标。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "back.png",
+        "roi": [
+          40,
+          0,
+          140,
+          80
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 600,
+    "max_hit": 15,
+    "next": [
+      "回主界面"
+    ]
+  },
+  "回主界面-返回中文": {
+    "doc": "中文「◀ 返回」按钮：终章/主线地图、编队页、助战选择页左上角都是它。2026-12-12 实测终章入口（南极海上空区域）上 back_zh.png 命中 0.9999，而 back.png 只有 0.454，旧版「回主界面」在这种情况下同样会空转。ROI 限定左上角，不会碰到战斗右下角的撤退按钮。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "back_zh.png",
+        "roi": [
+          40,
+          0,
+          140,
+          80
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 600,
+    "max_hit": 15,
+    "next": [
+      "回主界面"
+    ]
+  },
+  "回主界面-管理室": {
+    "doc": "剧情章节地图（如 Traum）左上角是「管理室」而不是「返回」：2026-12-12 实测 back.png 在此页最高 0.542、main_ui 0.802，旧版「回主界面」因此空转到 20s 超时。点「管理室」会经加载页回主界面；阈值 0.92 与主界面「通知」按钮（0.757）留足间隔。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "btn_myroom_zh.png",
+        "roi": [
+          0,
+          0,
+          280,
+          110
+        ],
+        "threshold": 0.92
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 1200,
+    "max_hit": 6,
+    "next": [
+      "回主界面"
+    ]
+  },
+  "回主界面-管理室-终章": {
+    "doc": "终章 Ordeal Call 地球地图上的「管理室」按钮是第二个视觉变体：2026-12-12 实测 `btn_myroom_zh.png` 在这张图上只有 0.8976（低于 0.92），而 `btn_myroom_oc_zh.png` 命中 1.0000。两个变体互补（各自在对方地图上 0.8976），所以保留两个节点，不靠降低阈值迁就背景。点击后经加载页回主界面。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "btn_myroom_oc_zh.png",
+        "roi": [
+          0,
+          0,
+          280,
+          110
+        ],
+        "threshold": 0.92
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 1200,
+    "max_hit": 6,
+    "next": [
+      "回主界面"
+    ]
+  },
+  "日常-选择可用难度": {
+    "doc": "按任务页右侧栏「每日任务设置」选关（Custom Action select_daily_quest，逻辑在 agent/flow/daily_config.py + agent/flow/select_fixed_quest.py）。设置存 config/daily.json：副本类别 经验本（每日替换 搜集种火）/ 材料本（每日替换 X之修炼场，职阶每日轮换）/ 量子本（打开宝物库之门）；副本选择（按类别筛选副本名，如 搜集种火<骑·剑篇> / 术之修炼场 / 打开宝物库之门，自动项只按类别关键字）；难度 初级/中级/上级/超级/极级（AP 10/20/30/40/40）；指定果实（黄金 / 白银 / 青铜 / 赤铜果实，AP 不足时自动吃，一次没补满继续吃到 AP ≥ 关卡消耗）；指定助战（从者 / 礼装 / 好友，均可留空）；运行次数 1~99 由客户端在任务外层按次数重复执行整轮流程（不在本节点里循环）。动作先用 OCR 读行动力（公共 ROI/解析在 agent/flow/daily_roi.py），AP 不足时按指定果实在行动力回复页 OCR 名称定位那一行（当前屏没有就下滚）并补到够用（RefillAp，不碰圣晶石）；再 OCR 读右侧列表找同时含「副本关键字 + 副本名关键词 + 难度（+ 轮换职阶）」的行，当前屏没有就下滚一屏、滚到底（帧不再变化）再反向滚回上方找，各最多 40 屏（滚到帧不再变化会提前结束）；找到就点标题下方（整行可点区）。认不出/找不到就失败，不在列表上乱点。材料本的「周几→职阶」轮换表暂时留空（尚未逐日记录），自动项只按「修炼场」+ 难度匹配。选关成功后把设置里的「指定助战」（从者 / 礼装 / 好友，三项均可为空）写入进程级提示，紧随其后的「助战-选择」节点会把它插到候选链最前（找不到仍回退全局设置/兜底）。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "select_daily_quest"
+      }
+    },
+    "post_delay": 1500,
+    "next": [
+      "助战-选择",
+      "战斗-识别出战从者"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "页面回退": {
+    "doc": "导航类节点的 on_error 兜底（Custom page_recover，逻辑在 agent/custom/page_recover.py + agent/flow/page_gate.py）：上一个节点入口「页面校验」没通过——当前画面不是这一步该在的页面（用户手动点走 / 游戏卡顿 / 延迟弹窗）——或者它的 next 超时没等到下一屏时，由本节点接手：用 override_next 把本节点的 next 动态指到本次任务的「重来起点」（page_gate.TASK_RESTART_NODE：主线调度 → 主线-确保主界面、量子本-调度 → 量子本-归位、日常调度 → 日常-归位、体力合成 → 体力合成-归位、启动游戏 → 启动游戏-归位），即回主界面后重新走一遍任务流程。同一任务一次运行最多自动回退 2 次（计数在 agent.custom.context，每次任务开跑前清零）；页面校验结论是「认不出」（fail-closed）时不会回退，直接失败交人工。next 留空：实际指向由 page_recover 在运行时用 override_next 覆盖（override 失败就返回 False 直接失败，不会空转）。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "page_recover"
+      }
+    },
+    "next": []
+  }
+}

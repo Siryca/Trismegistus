@@ -1,0 +1,69 @@
+{
+  "启动游戏": {
+    "doc": "「启动游戏」的任务入口（interface.json 的 entry 指向这里）：把游戏从关闭/后台状态拉起来，走完「从者信息页 → FGO 标题页 → 公告/推荐弹窗 → 终端主界面」。\n\n链路：启动游戏-拉起（Custom launch_game：force-stop 后 post_start_app com.bilibili.fatego）→ 启动游戏-归位（Custom ensure_home：点从者信息页/标题页/公告×/居中弹窗，走到主界面为止）→ 启动游戏-确认主界面（main_ui.png 模板确认）。终点=终端主界面，可以接在任务队列里的刷本任务前面。\n\n实机依据（2026-12-17 MuMu 12 实例 2 127.0.0.1:16448）：stop_app → start_app → ensure_home 26 步 / 44.4s 到主界面（白加载 13 帧未识别 → 从者信息页 → 标题页 ×5 → 黑加载 ×4 → 公告「×」→ 网页活动弹窗「×」→ 主界面），无软停/硬停/盲点。\n\n为什么用 ensure_home 而不是 10_login.json 的登录调度：ensure_home 一条状态机同时覆盖白加载等待、从者信息页/标题页、公告/推荐弹窗、居中关闭按钮和子页面返回，失败时还会把停止档位交给安全守卫；登录调度是静态节点图，只管登录页与公告。\n\n想「唤回前台」而不是冷启动：把「启动游戏-拉起」的 custom_action_param.restart 改成 false（默认 true：先 force-stop 再启动，保证走完整冷启动流程）。\n\n2026-12-19 14:51 实机：主界面出现约 0.5s 后游戏才弹出「游戏公告」，旧版归位看到一帧主界面就返回 → 启动游戏-确认主界面 20s 全 miss（公告页 main_ui 0.31）失败。现在归位看到主界面要隔 1.5s 复核（连续 2 次仍在主界面才算完成），期间弹出公告/弹窗会继续关掉；公告页只认顶部固定标题「游戏公告」（login/公告标题.png）+ 右上角「×」，不匹配天天换的轮播图/正文。",
+    "next": [
+      "启动游戏-拉起"
+    ],
+    "max_hit": 1
+  },
+  "启动游戏-拉起": {
+    "doc": "Custom Action launch_game：先 post_stop_app 强杀 com.bilibili.fatego（失败只记日志，不阻断后续启动），等 2s 再 post_start_app，再等 2s 把画面交给归位。包名/开关/等待秒数都可经 custom_action_param 覆盖（package / restart / wait_before_launch_s / wait_after_launch_s）。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "launch_game",
+        "custom_action_param": {
+          "package": "com.bilibili.fatego",
+          "restart": true
+        }
+      }
+    },
+    "post_delay": 1000,
+    "focus": {
+      "Node.Action.Succeeded": "已拉起游戏",
+      "Node.Action.Failed": "拉起游戏失败"
+    },
+    "next": [
+      "启动游戏-归位"
+    ]
+  },
+  "启动游戏-归位": {
+    "doc": "把界面从启动后的任意画面（白加载/从者信息页/标题页/公告弹窗）归位到终端主界面（Custom Action ensure_home）。与主线/体力合成/量子本同一条归位链；认不出的画面不点只等下一帧。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "ensure_home"
+      }
+    },
+    "post_delay": 500,
+    "focus": {
+      "Node.Action.Succeeded": "已归位到主界面"
+    },
+    "next": [
+      "启动游戏-确认主界面"
+    ]
+  },
+  "启动游戏-确认主界面": {
+    "doc": "显式确认主界面锚点（左上「通知」标签）。识别不到说明没归位成功，直接失败而不是在状态不明时往下走。终点节点，next 为空。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "main_ui.png",
+        "roi": [
+          40,
+          0,
+          140,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "focus": {
+      "Node.Recognition.Succeeded": "已到终端主界面，启动游戏完成"
+    },
+    "next": []
+  }
+}

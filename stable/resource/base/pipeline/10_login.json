@@ -1,0 +1,211 @@
+{
+  "登录调度": {
+    "doc": "M1-1 登录入口：从冷启动一路点到主界面。通用弹窗关闭循环——不是固定「公告→登录奖励→主界面」序列，因为公告内容天天变、奖励页随版本变（回归奖励/补偿/活动通知），唯一稳定的是「点击继续」提示、右上角关闭按钮、主界面锚点。max_hit 60 覆盖两次标题 + 多个弹窗。⚠ 原「登录-断线重连」节点已移除：断网重连由 MaaFW 内置处理，而断网截图模板从未标定（threshold=null），留着只会是一个永不生效的死节点。",
+    "next": [
+      "登录-关居中弹窗",
+      "登录-已到主界面",
+      "登录-关公告",
+      "登录-从者信息页",
+      "登录-标题页",
+      "登录-标题页-点击屏幕2OCR",
+      "登录-标题页-点击屏幕2模板",
+      "登录-标题页-清除缓存"
+    ],
+    "max_hit": 60
+  },
+  "登录-关居中弹窗": {
+    "doc": "终端居中弹窗（登录奖励 / 风暴罐上限提示……）：盖在终端上，但左上「通知」仍可见 → main_ui 会命中 0.993，必须先于「已到主界面」判掉（2026-12-17 实机冷启动踩到）。只认底部中央固定的白色胶囊「关闭」按钮（login/弹窗关闭_底部.png，5 个变体实测 0.9999~1.0，其余页面 ≤0.46，职阶相性帮助弹窗 0.9348 低于阈值 0.95）。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "login/弹窗关闭_底部.png",
+        "roi": [
+          470,
+          510,
+          340,
+          120
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 800,
+    "next": [
+      "登录调度"
+    ]
+  },
+  "登录-已到主界面": {
+    "doc": "终止条件。主界面锚点 main_ui（已标定 0.95）。命中即登录完成。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "main_ui.png",
+        "roi": [
+          40,
+          0,
+          140,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "focus": {
+      "Node.Recognition.Succeeded": "已到主界面，登录完成"
+    },
+    "next": []
+  },
+  "登录-关公告": {
+    "doc": "关闭公告/弹窗：点右上角 × 按钮（login/公告关闭.png，实测 1.0 vs 噪声 0.564，阈值 0.90）。公告内容天天变，但 × 按钮固定，所以识别按钮不识别内容。回归奖励、补偿等未知弹窗若也用 × 关闭，会被此节点一并兜住。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "login/公告关闭.png",
+        "roi": [
+          1180,
+          0,
+          100,
+          80
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 600,
+    "next": [
+      "登录调度"
+    ]
+  },
+  "登录-从者信息页": {
+    "doc": "冷启动第一页（蓝色从者信息页）：点画面任意处继续。识别底部「请点击游戏界面」提示（实测 1.0 vs 噪声 0.616）。页面从者立绘/介绍每次不同，提示文字固定。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "login/请点击游戏界面.png",
+        "roi": [
+          300,
+          520,
+          680,
+          190
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 800,
+    "next": [
+      "登录调度"
+    ]
+  },
+  "登录-标题页": {
+    "doc": "FGO 标题页：点画面继续。识别底部「点击屏幕」提示（实测 1.0 vs 噪声 0.384）。注意：标题页背景/副标题会随剧情推进变化（打完 Lostbelt No.6 后换成「Cosmos in the Lostbelt」主题），但「点击屏幕」提示是白字蓝描边，位置固定在 y585-620。与从者信息页的「请点击游戏界面」是两句不同文案。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "login/点击屏幕.png",
+        "roi": [
+          480,
+          555,
+          320,
+          100
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 800,
+    "next": [
+      "登录调度"
+    ]
+  },
+  "登录-标题页-点击屏幕2OCR": {
+    "doc": "终章 2.0 起标题页改为白底灰字小字号；背景会随主线章节推进变化，但「点击屏幕」文案不变。用 OCR 紧 ROI 只认这四个字推进（不匹配背景/FGO logo），换肤或文字颜色变化也不影响。ROI 覆盖 y515-575，比当前文字包围框四周留约 15px 余量。",
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": [
+          "点击屏幕"
+        ],
+        "roi": [
+          570,
+          515,
+          150,
+          60
+        ],
+        "threshold": 0.8,
+        "only_rec": true
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 800,
+    "next": [
+      "登录调度"
+    ]
+  },
+  "登录-标题页-点击屏幕2模板": {
+    "doc": "终章 2.0 标题页的模板兜底：`login/点击屏幕_2.0.png` 只紧裁「点击屏幕」字形（94×32），ROI 限在中心偏下；与 OCR 节点双保险，避免 OCR 模型异常时卡标题页。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "login/点击屏幕_2.0.png",
+        "roi": [
+          560,
+          510,
+          160,
+          70
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 800,
+    "next": [
+      "登录调度"
+    ]
+  },
+  "登录-标题页-清除缓存": {
+    "doc": "标题页备用锚点：左下「清除缓存」按钮（永久 UI，不随剧情/背景变化）。命中即说明在标题页，但点击要避开「清除缓存」按钮本身——用 target 指定点屏幕中央推进（整屏可点）。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "login/清除缓存.png",
+        "roi": [
+          0,
+          540,
+          240,
+          90
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          640,
+          600,
+          1,
+          1
+        ]
+      }
+    },
+    "post_wait_freezes": 800,
+    "next": [
+      "登录调度"
+    ]
+  }
+}
