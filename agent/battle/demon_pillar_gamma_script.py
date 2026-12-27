@@ -34,8 +34,13 @@
 
 **第三回合**
 1. 2 号位所罗门（换人后）3 技能 → 进入出卡。
-2. 出卡：优先助战奥尔加玛丽宝具卡 + 助战奥尔加玛丽指令卡（红 > 蓝 > 绿），
-   不足 3 张再补其它卡。
+2. 出卡：**固定使用所罗门宝具卡**（2 号位满槽时）+ 两张指令卡；
+   指令卡优先级为：
+   支援位奥尔加玛丽三色卡（红 > 蓝 > 绿）
+   > 一号位奥尔加玛丽三色卡（红 > 蓝 > 绿）
+   > 其他指令卡（红 > 蓝 > 绿）。
+   不再选支援位奥尔加玛丽宝具卡；若所罗门宝具未满/OCR 读不到满槽，
+   不盲点宝具卡，直接按上述优先级选 3 张指令卡。
 
 **第四回合起（收尾）**
 不在放技能，直接开卡；出卡规则为「三红卡 > 其他」：能凑出 3 张红卡时优先
@@ -46,6 +51,9 @@
 --------
 - 助战奥尔加玛丽与玩家奥尔加玛丽同名，用指令卡右上角「+ 助战」标签
   （``Card.is_support``）区分；宝具卡同样只点 3 号位（``Action(kind="np")``）。
+- 第三回合「一号位奥尔加玛丽指令卡」与「所罗门指令卡」都不带助战标签，
+  需要 ``Card.owner_sid``：由 ``CommandCardLibrary`` 用 ``CommandCards``
+  透明立绘做 SIFT 头像匹配写入；归属不确定的卡按「其他」处理。
 - ``auto_battle`` 按进程级脚本 id ``demon_pillar_gamma`` 构造本脚本作为 plan。
 """
 
@@ -114,6 +122,10 @@ TURN3_STEPS: tuple[Action, ...] = (
     Action(kind="skill", slot=SOLOMON_SLOT, index=3, target="self"),
 )
 
+#: 1 号位 U-奥尔加玛丽的从者 ID（与助战位奥尔加玛丽同 ID；助战用
+#: ``Card.is_support`` 区分，非助战且 owner_sid 等于此值的卡才算一号位）。
+PLAYER_OLGA_SID = "4000100"
+
 #: 出卡卡色优先级：红(Buster) > 蓝(Arts) > 绿(Quick)。
 _BUSTER_FIRST_RANK = {
     CardColor.BUSTER: 0,
@@ -180,19 +192,34 @@ def _card_action(card: Any) -> Action:
     )
 
 
+def _turn3_card_rank(card: Any) -> tuple[int, int, int]:
+    """第三回合指令卡排序键：归属层级 → 卡色（红>蓝>绿）→ 槽位。"""
+    if getattr(card, "is_support", False):
+        tier = 0  # 支援位奥尔加玛丽
+    elif getattr(card, "owner_sid", "") == PLAYER_OLGA_SID:
+        tier = 1  # 一号位奥尔加玛丽（需 CommandCardLibrary 识别归属）
+    else:
+        tier = 2  # 其他（所罗门 / 归属未知）
+    return (
+        tier,
+        _BUSTER_FIRST_RANK.get(getattr(card, "color", CardColor.UNKNOWN), 3),
+        int(getattr(card, "slot", 99)),
+    )
+
+
 def build_turn3_actions(hand: Any, np_charged: Any = ()) -> tuple[Action, ...]:
-    """第三回合出卡：按用户 2026-12-26 指定的完整优先级选 3 张。
+    """第三回合出卡：固定所罗门宝具 + 按归属/卡色优先级补两张指令卡。
 
     优先级（从高到低）::
 
-        支援位奥尔加玛丽宝具卡
-        > 支援位奥尔加玛丽指令卡（红 > 蓝 > 绿）
-        > 其他宝具卡（1 号位奥尔加玛丽 > 其他从者槽位）
+        所罗门宝具卡（固定，仅 2 号位满槽时点；不选支援位宝具卡）
+        > 支援位奥尔加玛丽三色卡（红 > 蓝 > 绿）
+        > 一号位奥尔加玛丽三色卡（红 > 蓝 > 绿）
         > 其他指令卡（红 > 蓝 > 绿）
 
-    这里把「宝具卡」与「指令卡」统一放进同一个优先级序列，依次取前 3 张：
-    支援宝具 / 若干支援指令卡 → 其他满槽宝具（1 号位优先）→ 其他指令卡。
-    只有 ``np_charged`` 里读到的槽位才会生成宝具 Action（未读满不盲点）。
+    同一优先级内卡色 红(Buster) > 蓝(Arts) > 绿(Quick)，同色按手牌槽位升序。
+    只有 ``np_charged`` 里读到 2 号位满槽才会生成所罗门宝具 Action（未读满
+    不盲点），此时剩余位置按上述优先级选 2 张指令卡；否则选 3 张指令卡。
     """
     cards = list(getattr(hand, "cards", ()) or ())
     if not cards:
@@ -216,56 +243,31 @@ def build_turn3_actions(hand: Any, np_charged: Any = ()) -> tuple[Action, ...]:
             return
         actions.append(_card_action(card))
 
-    # 1) 支援位奥尔加玛丽宝具卡
-    if SUPPORT_OLGA_SLOT in charged:
+    # 1) 固定所罗门宝具卡（2 号位）。支援位奥尔加玛丽宝具卡不再进入第三回合。
+    if SOLOMON_SLOT in charged:
         actions.append(
             Action(
                 kind="np",
-                slot=SUPPORT_OLGA_SLOT,
+                slot=SOLOMON_SLOT,
                 np_charged=NP_FULL_THRESHOLD,
             )
         )
-        charged.discard(SUPPORT_OLGA_SLOT)
 
-    # 2) 支援位奥尔加玛丽指令卡（红 > 蓝 > 绿，同色按槽位）
-    support_cards = sorted(
-        (card for card in cards if getattr(card, "is_support", False)),
-        key=lambda c: (_BUSTER_FIRST_RANK.get(c.color, 3), int(c.slot)),
-    )
-    for card in support_cards:
-        _append_card(card)
-
-    # 3) 其他宝具卡：1 号位奥尔加玛丽优先，其次其他已满槽（2 号位等）
-    other_np_slots = sorted(
-        (slot for slot in charged if slot != SUPPORT_OLGA_SLOT),
-        key=lambda slot: (0 if slot == 1 else 1, slot),
-    )
-    for slot in other_np_slots:
+    # 2) 按归属层级 + 卡色优先级选指令卡补足 3 张。
+    for card in sorted(cards, key=_turn3_card_rank):
         if len(actions) >= 3:
             break
-        actions.append(
-            Action(kind="np", slot=int(slot), np_charged=NP_FULL_THRESHOLD)
-        )
-
-    # 4) 其他指令卡（红 > 蓝 > 绿，补足 3 张）
-    if len(actions) < 3:
-        other_cards = sorted(
-            cards,
-            key=lambda c: (_BUSTER_FIRST_RANK.get(c.color, 3), int(c.slot)),
-        )
-        for card in other_cards:
-            if len(actions) >= 3:
-                break
-            _append_card(card)
+        _append_card(card)
     return tuple(actions)
 
 
 def select_support_np_plan(hand: Any, np_charged: bool) -> tuple[list[int], bool]:
-    """第二 / 三回合出卡：支援宝具优先，再用支援指令卡（红>蓝>绿）补齐 3 张。
+    """第二回合出卡：支援宝具优先，再用支援指令卡（红>蓝>绿）补齐 3 张。
 
     返回 ``(指令卡槽位列表, 是否选宝具卡)``：
     - ``np_charged=True``：宝具占 1 个位置，再选 2 张指令卡；
     - 否则不盲点宝具，直接选 3 张指令卡（仍优先支援卡红>蓝>绿）。
+    第三回合改用 :func:`build_turn3_actions`（固定所罗门宝具，不再选支援宝具）。
     """
     card_count = 2 if np_charged else 3
     return select_support_cards(hand, card_count), bool(np_charged)
@@ -328,7 +330,7 @@ class DemonPillarGammaBattle:
                     expect_phase="next",
                     note="旋涡γ 第3回合：所罗门 3 技能",
                 )
-            return _open_cards_plan("旋涡γ 第3回合：进入出卡（支援宝具+红>蓝>绿）")
+            return _open_cards_plan("旋涡γ 第3回合：进入出卡（所罗门宝具+按归属/卡色选指令卡）")
 
         # 第 4 回合起：技能阶段直接开卡，收尾按「三红 > 其他」。
         return _open_cards_plan("旋涡γ 收尾：直接进入出卡（三红卡 > 其他）")
@@ -359,8 +361,8 @@ class DemonPillarGammaBattle:
                     actions=actions,
                     expect_phase="next",
                     note=(
-                        "旋涡γ 第3回合出卡：支援宝具 > 支援指令卡红>蓝>绿 > "
-                        "其他宝具卡(1号位优先) > 其他指令卡"
+                        "旋涡γ 第3回合出卡：所罗门宝具 > 支援位奥尔加玛丽三色卡"
+                        "（红>蓝>绿） > 一号位奥尔加玛丽三色卡（红>蓝>绿） > 其他指令卡"
                     ),
                 )
             has_np = SUPPORT_OLGA_SLOT in charged
@@ -412,6 +414,7 @@ __all__ = [
     "NP_FULL_THRESHOLD",
     "ORDER_CHANGE_FROM",
     "ORDER_CHANGE_TO",
+    "PLAYER_OLGA_SID",
     "SOLOMON_BACK_SLOT",
     "SOLOMON_SLOT",
     "SUPPORT_OLGA_SLOT",

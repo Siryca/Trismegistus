@@ -198,6 +198,10 @@ class BattleRuntime:
         np_ocr: object | None = None,
         settle: Callable[[], bool] | None = None,
         return_home: object | None = None,
+        #: 手牌从者归属识别库（可选，CommandCardLibrary）。仅固定打法需要
+        #: 区分同色指令卡归属时注入；当前只在第 3 回合出卡阶段启用，避免
+        #: 前两回合每帧多跑一次 SIFT 匹配。不传则 Card.owner_sid 恒为空。
+        card_owner_library: object | None = None,
     ) -> None:
         self._screencap = screencap
         self._executor = Executor(click, sleep, settle)
@@ -205,6 +209,7 @@ class BattleRuntime:
         # 传 None 表示不收尾（保持旧行为）。
         self._return_home = return_home
         self._library = library
+        self._card_owner_library = card_owner_library
         self._max_turns = max_turns
         self._stop_probe = stop_probe or (lambda: False)
         self._sleep = sleep
@@ -332,7 +337,23 @@ class BattleRuntime:
                 continue
 
             t0 = time.perf_counter()
-            state = perceive(frame, self._library, self._np_ocr)
+            # 第三回合出卡规则需要区分一号位奥尔加玛丽/所罗门卡片归属，
+            # 仅在 turn==3 且注入 CommandCardLibrary 时启用；其余场景保持
+            # 原三参调用，兼容单测/旧调用方 monkeypatch 的 perceive(frame, lib, ocr)。
+            owner_library = (
+                self._card_owner_library
+                if (turn == 3 and done_cards < 3)
+                else None
+            )
+            if owner_library is not None:
+                state = perceive(
+                    frame,
+                    self._library,
+                    self._np_ocr,
+                    card_owner_library=owner_library,
+                )
+            else:
+                state = perceive(frame, self._library, self._np_ocr)
             self._emit("perception_ms", (time.perf_counter() - t0) * 1000, turn + 1)
             self._emit("phase", (None, state.phase.value), turn + 1)
 

@@ -4,7 +4,8 @@
 - 新关卡规格：Lostbelt-No.4 标签识别、旋涡·剃刀标题筛选、γ 难度 OCR（兼容 Y）
   与固定行序换算、向下滚动查找 γ、标签被左边缘裁切时继续平移；
 - 固定三回合战斗脚本：回合 1 孔明 2 技 + 攒 NP；回合 2 12 步技能链 + 支援宝具
-  与支援红卡；回合 3 所罗门 3 技 + 支援宝具/红>蓝>绿；回合 4 起三红优先；
+  与支援红卡；回合 3 所罗门 3 技 + 固定所罗门宝具 + 支援位/1 号位奥尔加玛丽/
+  其他指令卡分级（红>蓝>绿）；回合 4 起三红优先；
 - 宝具卡选中标签 OCR（10+slot token）与旧任务行为兼容；
 - 多魔神柱任务配置独立存储、队列展开、GUI 右栏设置与日志/任务规格接线。
 """
@@ -26,13 +27,20 @@ if str(ROOT) not in sys.path:
 IMAGE_ROOT = ROOT / "assets" / "resource"
 
 
-def _hand(colors, support=()):
+def _hand(colors, support=(), owners=None):
     from agent.battle.hand import Card, CardColor, HandState
 
+    owners = owners or {}
     mapping = {"R": CardColor.BUSTER, "G": CardColor.QUICK, "B": CardColor.ARTS}
     return HandState(
         cards=tuple(
-            Card(slot=i, cx=0, color=mapping[c], is_support=(i in support))
+            Card(
+                slot=i,
+                cx=0,
+                color=mapping[c],
+                is_support=(i in support),
+                owner_sid=str(owners.get(i, "")),
+            )
             for i, c in enumerate(colors)
         )
     )
@@ -299,7 +307,7 @@ class TestDemonGammaNavigationAndSelection(unittest.TestCase):
         self.assertEqual(task["name"], "魔神柱战·旋涡γ")
         self.assertTrue(task.get("features"))
         self.assertTrue(any("三回合" in f or "第2回合" in f for f in task["features"]))
-        self.assertEqual(data["version"], "0.19.9")
+        self.assertEqual(data["version"], "0.19.10")
 
 
 class TestDemonGammaBattleScript(unittest.TestCase):
@@ -387,7 +395,7 @@ class TestDemonGammaBattleScript(unittest.TestCase):
         self.assertEqual([a.kind for a in plan2.actions], ["card", "card", "card"])
         self.assertEqual([a.slot for a in plan2.actions], [1, 4, 3])
 
-    def test_turn3_solomon_skill3_and_support_red_blue_green(self):
+    def test_turn3_solomon_skill3_and_fixed_solomon_np_plus_support_cards(self):
         from agent.battle.decider import BattleContext
         from agent.battle.demon_pillar_gamma_script import DemonPillarGammaBattle
 
@@ -400,66 +408,151 @@ class TestDemonGammaBattleScript(unittest.TestCase):
         )
         self.assertEqual([x.kind for x in plan_end.actions], ["open_cards"])
 
-        hand = _hand(["G", "B", "G", "G", "R"], support={1, 4})
+        hand = _hand(
+            ["G", "B", "G", "G", "R"],
+            support={1, 4},
+            owners={0: "4000100", 2: "2801200", 3: "2801200"},
+        )
         state = _card_state(hand)
-        state.np_charged = (3,)
+        state.np_charged = (2,)
         card_plan = script.decide(state, turn=3, context=BattleContext(done_cards=0))
         self.assertEqual([x.kind for x in card_plan.actions], ["np", "card", "card"])
-        self.assertEqual(card_plan.actions[0].slot, 3)
-        self.assertEqual([x.slot for x in card_plan.actions[1:]], [4, 1], "红 > 蓝")
-
-    def test_turn3_card_priority_full_order(self):
-        """第三回合出卡完整优先级：支援宝具 > 支援指令卡 > 其他宝具（1号位优先）> 其他指令卡。"""
-        from agent.battle.demon_pillar_gamma_script import (
-            DemonPillarGammaBattle,
-            build_turn3_actions,
+        self.assertEqual(
+            card_plan.actions[0].slot, 2, "第三回合固定使用所罗门（2号位）宝具卡"
         )
-        from agent.battle.decider import BattleContext
+        self.assertEqual(
+            [x.slot for x in card_plan.actions[1:]], [4, 1], "支援红卡 > 支援蓝卡"
+        )
 
-        # 支援宝具 + 3 张支援卡 + 1 号位宝具：前 3 张应为支援宝具 + 两张支援红卡
-        hand = _hand(["R", "R", "G", "G", "R"], support={0, 1, 4})
+    def test_turn3_support_np_never_selected_even_when_charged(self):
+        """支援位宝具满槽也不选；只固定使用所罗门宝具，未满则直接补 3 张指令卡。"""
+        from agent.battle.demon_pillar_gamma_script import build_turn3_actions
+
+        hand = _hand(
+            ["G", "B", "G", "G", "R"],
+            support={1, 4},
+            owners={0: "4000100", 2: "2801200", 3: "2801200"},
+        )
         actions = build_turn3_actions(hand, (1, 3))
         self.assertEqual(
             [(a.kind, a.slot) for a in actions],
-            [("np", 3), ("card", 0), ("card", 1)],
-            "支援宝具与支援红卡优先于其他宝具卡",
+            [("card", 4), ("card", 1), ("card", 0)],
+            "支援位宝具(3)/一号位宝具(1)都不选；支援红 > 支援蓝 > 1号位奥尔加玛丽绿",
         )
 
-        # 支援宝具 + 1 张支援指令卡 + 1 号位/2 号位宝具：第三张应选 1 号位宝具
-        hand2 = _hand(["G", "G", "R", "B", "G"], support={3})
-        actions2 = build_turn3_actions(hand2, (1, 2, 3))
+    def test_turn3_card_priority_full_order(self):
+        """所罗门宝具 > 支援位三色卡 > 一号位奥尔加玛丽三色卡 > 其他指令卡。"""
+        from agent.battle.demon_pillar_gamma_script import (
+            PLAYER_OLGA_SID,
+            build_turn3_actions,
+        )
+
+        # 五张牌同时覆盖三个归属层级 + 不同卡色：支援绿卡最优先，其次 1 号位
+        # 红/蓝卡；所罗门红卡虽然也是红卡，但归属层级在最后。
+        hand = _hand(
+            ["R", "B", "G", "R", "G"],
+            support={2},
+            owners={
+                0: "2801200",
+                1: PLAYER_OLGA_SID,
+                3: PLAYER_OLGA_SID,
+                4: "2801200",
+            },
+        )
+        # 所罗门宝具占 1 个位置：剩余 2 张 = 支援绿 > 1号位红
+        actions = build_turn3_actions(hand, (2,))
         self.assertEqual(
-            [(a.kind, a.slot) for a in actions2],
-            [("np", 3), ("card", 3), ("np", 1)],
-            "支援卡之后按 1 号位奥尔加玛丽 > 其他宝具",
+            [(a.kind, a.slot) for a in actions],
+            [("np", 2), ("card", 2), ("card", 3)],
+            "所罗门宝具 > 支援绿卡 > 1号位红卡；1号位蓝卡与所罗门红卡让位",
         )
-
-        # 支援宝具未满 + 1 张支援指令卡 + 1/2 号位宝具：应先支援卡再其他宝具
-        actions3 = build_turn3_actions(hand2, (1, 2))
+        # 无宝具时取 3 张：支援绿 > 1号位红 > 1号位蓝（仍压过其他红卡）
+        actions_no_np = build_turn3_actions(hand, ())
         self.assertEqual(
-            [(a.kind, a.slot) for a in actions3],
-            [("card", 3), ("np", 1), ("np", 2)],
-            "没有支援宝具时：支援卡 > 1 号位宝具 > 其他宝具",
+            [(a.kind, a.slot) for a in actions_no_np],
+            [("card", 2), ("card", 3), ("card", 1)],
+            "支援位 > 一号位（红>蓝）> 其他（所罗门红卡）",
         )
 
-        # 支援宝具/支援卡都没有时：其他宝具（1号位优先）之后才补其他指令卡
-        hand3 = _hand(["G", "R", "G", "B", "G"], support=())
-        actions4 = build_turn3_actions(hand3, (2, 1))
+    def test_turn3_support_cards_buster_over_arts_over_quick_over_player_olga(self):
+        from agent.battle.demon_pillar_gamma_script import build_turn3_actions
+
+        # 3 张支援卡（绿/蓝/红）+ 2 张一号位奥尔加玛丽红卡：先按红>蓝>绿
+        # 取满 3 张支援卡，即使 1 号位红卡颜色更优也不能插队。
+        hand = _hand(
+            ["G", "B", "R", "R", "R"],
+            support={0, 1, 2},
+            owners={3: "4000100", 4: "4000100"},
+        )
+        actions = build_turn3_actions(hand, ())
         self.assertEqual(
-            [(a.kind, a.slot) for a in actions4],
-            [("np", 1), ("np", 2), ("card", 1)],
-            "其他宝具按 1 号位 > 2 号位，最后用红卡补齐",
+            [a.slot for a in actions], [2, 1, 0],
+            "支援红 > 支援蓝 > 支援绿，优先于 1 号位红卡",
         )
 
-        # 走完整 decide 路径验证第 3 回合实际下发的 Action 顺序
+    def test_turn3_player_olga_red_blue_green_beats_other_cards(self):
+        from agent.battle.demon_pillar_gamma_script import build_turn3_actions
+
+        # 1 号位奥尔加玛丽绿/蓝/红三色齐全，混有两张所罗门红/蓝卡：
+        # 1 号位三色卡全部排在其他指令卡之前，并在层级内按红>蓝>绿排序。
+        hand = _hand(
+            ["R", "G", "B", "R", "B"],
+            support=(),
+            owners={
+                0: "2801200",
+                1: "4000100",
+                2: "4000100",
+                3: "4000100",
+                4: "2801200",
+            },
+        )
+        # 无宝具占位时三张 1 号位卡全部入选，红 > 蓝 > 绿
+        actions = build_turn3_actions(hand, ())
+        self.assertEqual(
+            [(a.kind, a.slot) for a in actions],
+            [("card", 3), ("card", 2), ("card", 1)],
+            "1号位红 > 1号位蓝 > 1号位绿（均优先于所罗门红/蓝卡）",
+        )
+        # 有宝具占位时只取 2 张：1 号位红 > 1 号位蓝，1 号位绿让位
+        actions_np = build_turn3_actions(hand, (2,))
+        self.assertEqual(
+            [(a.kind, a.slot) for a in actions_np],
+            [("np", 2), ("card", 3), ("card", 2)],
+            "所罗门宝具 + 1号位红 > 1号位蓝",
+        )
+
+    def test_turn3_unknown_owner_falls_back_to_other_by_color(self):
+        from agent.battle.demon_pillar_gamma_script import build_turn3_actions
+
+        # 归属识别失败（owner_sid 为空）时不猜 1 号位，按「其他」内部
+        # 红>蓝>绿排序；支援卡仍凭 +助战 标签优先。
+        hand = _hand(["R", "B", "G", "G", "R"], support={4})
+        actions = build_turn3_actions(hand, ())
+        self.assertEqual(
+            [(a.kind, a.slot) for a in actions],
+            [("card", 4), ("card", 0), ("card", 1)],
+            "支援红 > 其他红 > 其他蓝",
+        )
+
+    def test_turn3_decide_uses_solomon_np_and_owner_priority(self):
+        from agent.battle.decider import BattleContext
+        from agent.battle.demon_pillar_gamma_script import DemonPillarGammaBattle
+
+        hand = _hand(
+            ["R", "B", "G", "R", "G"],
+            support={2},
+            owners={0: "2801200", 1: "4000100", 3: "4000100", 4: "2801200"},
+        )
         script = DemonPillarGammaBattle()
-        state = _card_state(hand2)
-        state.np_charged = (1, 2)
+        state = _card_state(hand)
+        state.np_charged = (2,)
         plan = script.decide(state, turn=3, context=BattleContext(done_cards=0))
         self.assertEqual(
             [(a.kind, a.slot) for a in plan.actions],
-            [("card", 3), ("np", 1), ("np", 2)],
+            [("np", 2), ("card", 2), ("card", 3)],
+            "所罗门宝具 + 支援绿卡 + 一号位红卡",
         )
+        self.assertIn("所罗门宝具", plan.note)
 
     def test_turn4_cleanup_prefers_three_busters_then_fallback(self):
         from agent.battle.demon_pillar_script import select_burst_slots
@@ -685,7 +778,7 @@ class TestDemonGammaConfigQueueAndGui(unittest.TestCase):
             page.list.item(0).setSelected(True)
             self.assertEqual(page._demon_runs.value(), 1)
             self.assertEqual(page._demon_fruit.currentData(), "黄金果实")
-            self.assertEqual(APP_VERSION, "0.19.9")
+            self.assertEqual(APP_VERSION, "0.19.10")
 
 
 if __name__ == "__main__":

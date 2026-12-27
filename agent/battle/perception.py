@@ -114,10 +114,13 @@ def perceive(
     frame: Any,
     library: TemplateLibrary,
     ocr: Any = None,
+    card_owner_library: Any = None,
 ) -> BattleState:
     """读一帧，产出完整战场快照：阶段 + 手牌/技能。
 
     出卡阶段读手牌（hand.read_hand），技能阶段读技能 CD（skills.read_skills）。
+    ``card_owner_library`` 为可选 CommandCardLibrary：只在需要区分同色
+    指令卡从者归属的固定打法任务里传入（如魔神柱 γ/β 第三回合）。
     这是 decider 的输入。
     """
     state = perceive_phase(frame, library, ocr)
@@ -128,7 +131,11 @@ def perceive(
     if state.phase == BattlePhase.CARD:
         from agent.battle.hand import read_hand  # noqa: PLC0415
 
-        state.hand = read_hand(frame, library=library)
+        state.hand = read_hand(
+            frame,
+            library=library,
+            owner_library=card_owner_library,
+        )
     elif state.phase == BattlePhase.SKILL:
         from agent.battle.skills import read_skills  # noqa: PLC0415
 

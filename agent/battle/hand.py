@@ -84,6 +84,10 @@ class Card:
     #: 是否带「+ 助战」标签（属于助战从者的指令卡）。仅当 read_hand 收到
     #: TemplateLibrary 时才识别；旧调用方/离线合成默认 False。
     is_support: bool = False
+    #: 卡片归属从者 ID（如 ``4000100`` = U-奥尔加玛丽，``2801200`` = 所罗门）。
+    #: 仅当 read_hand 传入 ``owner_library``（CommandCardLibrary）且该卡不是
+    #: 助战卡时才尝试识别；识别不确定时留空字符串（fail-closed，不猜归属）。
+    owner_sid: str = ""
 
     @property
     def is_buster(self) -> bool:
@@ -99,7 +103,8 @@ class Card:
 
     def describe(self) -> str:
         mark = "+助战" if self.is_support else ""
-        return f"slot{self.slot}@{self.cx}={self.color.value}{mark}"
+        owner = f"[{self.owner_sid}]" if self.owner_sid else ""
+        return f"slot{self.slot}@{self.cx}={self.color.value}{mark}{owner}"
 
 
 @dataclass(frozen=True)
@@ -258,8 +263,28 @@ def selected_card_slots(frame: Any, ocr: Any = None) -> tuple[int, ...] | None:
     return tuple(sorted(tokens))
 
 
-def read_hand(frame: Any, library: Any = None) -> HandState:
-    """读取出卡阶段下排 5 张指令卡的卡色；传入 ``library`` 时同时识别助战卡标记。
+def _card_owner_sid(frame: Any, cx: int, owner_library: Any) -> str:
+    """识别手牌头像归属；库缺失、异常或不确定时返回空字符串（fail-closed）。"""
+    if owner_library is None:
+        return ""
+    try:
+        sid = owner_library.identify(frame, cx)
+    except Exception:  # noqa: BLE001 - 单张头像识别失败不阻断读牌
+        return ""
+    return str(sid or "")
+
+
+def read_hand(
+    frame: Any,
+    library: Any = None,
+    owner_library: Any = None,
+) -> HandState:
+    """读取出卡阶段下排 5 张指令卡的卡色与归属。
+
+    - 传入 ``library``（TemplateLibrary）时识别每张卡右上角的「+ 助战」标签；
+    - 再传入 ``owner_library``（CommandCardLibrary）时，对非助战且卡色有效
+      的卡片识别从者归属（如 1 号位奥尔加玛丽 vs 所罗门）；助战卡归属
+      已有 ``is_support`` 标记，跳过头像匹配以节省时间。
 
     非出卡画面（技能面板 / 主界面等）会因彩色像素不足，逐张判为 UNKNOWN。
     """
@@ -285,6 +310,13 @@ def read_hand(frame: Any, library: Any = None) -> HandState:
         else:
             label, ratio = got
             color = {"R": CardColor.BUSTER, "G": CardColor.QUICK, "B": CardColor.ARTS}[label]
+        owner_sid = ""
+        if (
+            owner_library is not None
+            and color is not CardColor.UNKNOWN
+            and not support_flags[slot]
+        ):
+            owner_sid = _card_owner_sid(frame, cx, owner_library)
         cards.append(
             Card(
                 slot=slot,
@@ -292,6 +324,7 @@ def read_hand(frame: Any, library: Any = None) -> HandState:
                 color=color,
                 dominant_ratio=ratio,
                 is_support=support_flags[slot],
+                owner_sid=owner_sid,
             )
         )
     return HandState(cards=tuple(cards))

@@ -61,6 +61,9 @@ class AutoBattleAction(CustomAction):
             battle_script = context.get_battle_script()
             context.clear_battle_script()
             plan = None
+            # 手牌从者归属库：只有需要区分同色指令卡归属的固定打法（魔神柱
+            # γ/β 第三回合）才加载并注入 BattleRuntime，其它战斗零开销。
+            card_owner_library = None
             # 连续作战 AP 不足时补体力用的果实：按当前专用的魔神柱任务配置取，
             # 没配置/普通任务回落默认黄金果实（build_return_home 内部归一）。
             continue_fruit = None
@@ -94,11 +97,13 @@ class AutoBattleAction(CustomAction):
                     log.info("本场启用魔神柱战固定打法脚本（马亚尔δ · 两回合流程）")
                 elif battle_script == BATTLE_SCRIPT_DEMON_PILLAR_GAMMA:
                     plan = DemonPillarGammaBattle()
+                    card_owner_library = context.get_command_card_library()
                     log.info("本场启用魔神柱战固定打法脚本（旋涡γ · 三回合流程）")
                 elif battle_script == BATTLE_SCRIPT_DEMON_PILLAR_BETA:
                     # 阔边帽β 沿用旋涡 γ 的整套三回合打法（队伍/技能链/配卡相同），
                     # 仅任务入口、选关目标与配置文件独立。
                     plan = DemonPillarGammaBattle()
+                    card_owner_library = context.get_command_card_library()
                     log.info("本场启用魔神柱战固定打法脚本（阔边帽β · 沿用旋涡γ三回合流程）")
                 else:
                     log.warning("未知的专用战斗脚本 %r，回退通用自动战斗", battle_script)
@@ -152,6 +157,8 @@ class AutoBattleAction(CustomAction):
                     continue_fruit=continue_fruit,
                     swipe=context.swipe_adapter(context_),
                 ),
+                # 第三回合出卡区分 1 号位奥尔加玛丽 / 所罗门指令卡归属。
+                card_owner_library=card_owner_library,
                 # 注意：这里**不要**注入画面静止等待（2026-11-10 实测否决）。
                 # 战斗画面背景一直在动，整帧相似度只有 0.9957~0.9972，永远达不到
                 # 「静止」阈值 → 每次点击都会等满 3s 超时，反而更慢。

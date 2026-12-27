@@ -31,6 +31,8 @@ _index = None
 _skill_config = None
 _face_library = None
 _ce_library = None
+#: 指令卡从者归属库（CommandCards SIFT，仅魔神柱 γ/β 第 3 回合用，懒加载）。
+_command_card_library = None
 _servant_map: dict[int, str] = {}
 #: 本场助战信息：slot → (职阶, 候选从者 ID)。编队页的助战位徽章会滞后/
 #: 读错（2026-12-12 选 Castoria 后徽章仍显示 Berserker），用它给编队识别做纠正。
@@ -175,6 +177,24 @@ def get_ce_library():
     return _ce_library or None
 
 
+def get_command_card_library():
+    """指令卡从者归属库单例（CommandCards SIFT，构建 <0.1s，缓存）。
+
+    仅魔神柱 γ/β 第 3 回合需要区分一号位奥尔加玛丽 / 所罗门指令卡；
+    缺失资源或 OpenCV 不支持 SIFT 时返回 None（调用方按未知归属处理）。
+    """
+    global _command_card_library
+    if _command_card_library is None:
+        try:
+            from agent.vision.command_card import CommandCardLibrary  # noqa: PLC0415
+
+            app = _get_paths()
+            _command_card_library = CommandCardLibrary(app.resource / "base" / "image")
+        except Exception:  # noqa: BLE001 - 缺模板时退化为只按卡色/助战排序
+            _command_card_library = False
+    return _command_card_library or None
+
+
 def reload_after_update() -> None:
     """资源/数据热更安装后清空缓存，让下一次任务读新文件。
 
@@ -187,6 +207,7 @@ def reload_after_update() -> None:
     _library = None
     _face_library = None
     _ce_library = None
+    _command_card_library = None
 
 
 def get_skill_config():
