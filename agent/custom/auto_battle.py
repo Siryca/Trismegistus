@@ -105,6 +105,36 @@ class AutoBattleAction(CustomAction):
                     plan = DemonPillarGammaBattle()
                     card_owner_library = context.get_command_card_library()
                     log.info("本场启用魔神柱战固定打法脚本（阔边帽β · 沿用旋涡γ三回合流程）")
+                elif battle_script == "smart_plan":
+                    from agent.smart.config import SmartBattleSelectionStore  # noqa: PLC0415
+                    from agent.smart.live import SmartAdaptiveBattle  # noqa: PLC0415
+
+                    selection = SmartBattleSelectionStore().load()
+                    if selection is None:
+                        log.warning(
+                            "smart_plan 战斗脚本未找到已保存的智能方案"
+                            "（config/smart_plan_selected.json），回退通用自动战斗"
+                        )
+                    else:
+                        scenario, strategy, title = selection
+                        plan = SmartAdaptiveBattle(scenario, strategy)
+                        # 实机手牌映射需要 owner_sid：仅按本场景编队从者构建 SIFT 归属库。
+                        try:
+                            from agent.infra.paths import paths as get_paths  # noqa: PLC0415
+                            from agent.vision.command_card import CommandCardLibrary  # noqa: PLC0415
+
+                            ids = sorted({str(m.servant.id) for m in scenario.party})
+                            card_owner_library = CommandCardLibrary(
+                                get_paths().resource / "base" / "image",
+                                candidate_ids=ids,
+                            )
+                        except Exception:  # noqa: BLE001 - 归属库失败时走通用启发式兜底
+                            card_owner_library = None
+                        log.info(
+                            "本场启用智能通关实机脚本（策略=%s，方案=%s）",
+                            strategy.value,
+                            title or "未命名",
+                        )
                 else:
                     log.warning("未知的专用战斗脚本 %r，回退通用自动战斗", battle_script)
 

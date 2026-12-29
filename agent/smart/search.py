@@ -630,6 +630,76 @@ class SmartPlanner:
         )
 
 
+def choose_attacks_for_hand(
+    sim: BattleSimulator,
+    state: SimulationState,
+    hand: Sequence[SmartCard],
+    strategy: Strategy = Strategy.BALANCED,
+) -> tuple[SmartAction, ...] | None:
+    """给**实机当前手牌**挑一回合最优的 3 张攻击动作（在线自适应出卡）。
+
+    与离线全流程规划不同，这里只做本回合的 3 张排列枚举：技能与状态已经由
+    调用方推进到出卡前，手牌来自活体识别 ``LiveHandMapper``。目标按策略取：
+    先看是否击杀/剩余敌方 HP 推进，再看我方存活，最后偏好少放宝具（省时）。
+    ``stable`` 策略用 0.9x 最低伤害口径评估，避免“高roll才打死”的贪心出卡。
+    ``sim`` 的 scenario 必须与 ``state`` 同源；无合法 3 张组合时返回 ``None``。
+    """
+    cards = tuple(hand)
+    if len(cards) < 3:
+        return None
+    score_sim = sim
+    if strategy is Strategy.STABLE and sim.damage_scale == 1.0:
+        score_sim = BattleSimulator(sim.scenario, damage_scale=MIN_DAMAGE_SCALE)
+
+    options: list[SmartAction] = []
+    for card in cards:
+        owner = state.servant(int(card.owner_slot))
+        if owner is None or not owner.alive:
+            continue
+        options.append(
+            SmartAction(
+                kind="card",
+                hand_slot=int(card.slot),
+                owner_slot=int(card.owner_slot),
+                card_type=card.color.value,
+            )
+        )
+    for slot in sim.available_nps(state):
+        options.append(SmartAction(kind="np", slot=int(slot)))
+    if len(options) < 3:
+        return None
+
+    initial_hp = max(1.0, sim.remaining_enemy_hp(state))
+    total_max = sum(max(1.0, s.member.max_hp) for s in state.servants)
+    best: tuple[SmartAction, SmartAction, SmartAction] | None = None
+    best_key: tuple[float, ...] | None = None
+    for perm in permutations(options, 3):
+        # 同一张宝具/指令卡不能重复使用（宝具对应槽位只能用一次）。
+        kinds = [(a.kind, a.slot, a.hand_slot) for a in perm]
+        if len(set(kinds)) != 3:
+            continue
+        branch = state.clone()
+        try:
+            outcome = score_sim.apply_attack_turn(branch, perm, cards)
+        except SimulationError:
+            continue
+        remaining = 0.0 if outcome.win else max(0.0, sim.remaining_enemy_hp(branch))
+        progress = 1.0 - remaining / initial_hp
+        alive = sum(max(0.0, s.hp) for s in branch.servants if s.alive) / total_max if total_max else 0.0
+        np_uses = sum(1 for a in perm if a.kind == "np")
+        key = (
+            1.0 if outcome.win else 0.0,
+            0.0 if outcome.lost else 1.0,
+            round(progress, 6),
+            round(alive, 6),
+            -float(np_uses),
+        )
+        if best_key is None or key > best_key:
+            best_key = key
+            best = (perm[0], perm[1], perm[2])
+    return best
+
+
 def plan_candidates(
     scenario: SmartScenario,
     *,
@@ -659,5 +729,6 @@ __all__ = [
     "DEFAULT_SKILL_DEPTH",
     "DEFAULT_SKILL_LIMIT",
     "SmartPlanner",
+    "choose_attacks_for_hand",
     "plan_candidates",
 ]

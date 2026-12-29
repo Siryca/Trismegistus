@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "channel": "stable",
-  "resource_version": 202612292240,
-  "min_app_version": "0.21.0",
-  "released_at": "2026-12-29T14:40:23+00:00",
+  "resource_version": 202612292314,
+  "min_app_version": "0.22.0",
+  "released_at": "2026-12-29T15:14:28+00:00",
   "rollout": 100,
   "rollout_salt": "maa-fgo",
-  "notes": "0.21.0：新增「智能通关」GUI 规划预览页（场景选择/策略筛选/多候选方案详情，配置持久化）",
+  "notes": "0.22.0：新增智能通关实机执行适配器（固定技能计划+实机手牌自适应出卡+安全兜底）与当前方案保存/auto_battle smart_plan 挂载",
   "files": {
     "resource/base/ce_names_cn.json": {
       "sha256": "9f87fbb63cafa8ba9a557d75d4e274ece7f4d5941c0dbe3a73a18b5684887664",

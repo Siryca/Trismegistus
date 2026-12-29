@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from agent.infra.fileio import atomic_write_json
-from agent.smart.models import STRATEGY_LABELS, Strategy
+from agent.smart.models import STRATEGY_LABELS, SmartScenario, Strategy
 
 SCHEMA_VERSION = 1
 STRATEGY_ALL = "all"
@@ -126,9 +126,57 @@ class SmartPlanConfigStore:
         return updated
 
 
+class SmartBattleSelectionStore:
+    """读写 ``config/smart_plan_selected.json``：GUI 选中的智能战斗方案。
+
+    保存完整场景 + 策略，供 ``auto_battle`` 在消费到 ``smart_plan`` 战斗脚本 id
+    时构造 :class:`SmartAdaptiveBattle`。文件损坏/非法时 load 返回 ``None``，
+    不抛异常、不把坏数据带进战斗。
+    """
+
+    def __init__(self, path: Path | str | None = None) -> None:
+        self._path = (
+            Path(path)
+            if path is not None
+            else (_default_path().parent / "smart_plan_selected.json")
+        )
+
+    @property
+    def path(self) -> Path:
+        return self._path
+
+    def save(
+        self,
+        scenario: "SmartScenario",
+        strategy: Strategy,
+        *,
+        title: str = "",
+    ) -> None:
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "schema_version": SCHEMA_VERSION,
+            "strategy": Strategy(strategy).value,
+            "title": str(title or ""),
+            "scenario": scenario.to_dict(),
+        }
+        atomic_write_json(self._path, payload)
+
+    def load(self) -> tuple["SmartScenario", Strategy, str] | None:
+        try:
+            raw = json.loads(self._path.read_text(encoding="utf-8"))
+            if not isinstance(raw, dict) or not isinstance(raw.get("scenario"), dict):
+                return None
+            scenario = SmartScenario.from_dict(raw["scenario"])
+            strategy = Strategy(str(raw.get("strategy") or Strategy.BALANCED.value))
+            return scenario, strategy, str(raw.get("title") or "")
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            return None
+
+
 __all__ = [
     "SCHEMA_VERSION",
     "STRATEGY_ALL",
+    "SmartBattleSelectionStore",
     "SmartPlanConfig",
     "SmartPlanConfigStore",
     "normalize_strategy_choice",

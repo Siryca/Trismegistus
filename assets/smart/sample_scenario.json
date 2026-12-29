@@ -71,7 +71,8 @@
             "duration": 1
           }
         ]
-      }
+      },
+      "is_support": false
     },
     {
       "slot": 2,
@@ -139,7 +140,8 @@
             "duration": 1
           }
         ]
-      }
+      },
+      "is_support": false
     },
     {
       "slot": 3,
@@ -207,7 +209,8 @@
             "duration": 1
           }
         ]
-      }
+      },
+      "is_support": true
     }
   ],
   "quest": {

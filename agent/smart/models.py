@@ -283,6 +283,8 @@ class PartyMember:
     skill_levels: tuple[int, int, int] = (1, 1, 1)
     np_level: int = 1
     ce: CraftEssenceSpec | None = None
+    #: 是否为助战位（用于实机手牌映射时区分同名玩家/助战从者，如双奥尔加玛丽）。
+    is_support: bool = False
 
     @property
     def max_hp(self) -> float:
@@ -305,6 +307,7 @@ class PartyMember:
             "skill_levels": list(self.skill_levels),
             "np_level": self.np_level,
             "ce": self.ce.to_dict() if self.ce else None,
+            "is_support": self.is_support,
         }
 
     @classmethod
@@ -319,6 +322,7 @@ class PartyMember:
             skill_levels=levels,  # type: ignore[arg-type]
             np_level=max(1, int(raw.get("np_level", 1))),
             ce=CraftEssenceSpec.from_dict(ce_raw) if isinstance(ce_raw, dict) else None,
+            is_support=bool(raw.get("is_support", False)),
         )
 
 

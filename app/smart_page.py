@@ -39,6 +39,7 @@ from agent.smart import (
 )
 from agent.smart.config import (
     STRATEGY_ALL,
+    SmartBattleSelectionStore,
     SmartPlanConfigStore,
     strategy_choices,
 )
@@ -57,10 +58,13 @@ class SmartPlanPage(QWidget):
         self,
         store: SmartPlanConfigStore | None = None,
         parent: QWidget | None = None,
+        selection_store: SmartBattleSelectionStore | None = None,
     ) -> None:
         super().__init__(parent)
         self._store = store or SmartPlanConfigStore()
+        self._selection_store = selection_store or SmartBattleSelectionStore()
         self._report: Any = None
+        self._scenario: SmartScenario | None = None
         self._build_ui()
         self._load_saved()
 
@@ -115,6 +119,14 @@ class SmartPlanPage(QWidget):
         self._strategy_combo.currentIndexChanged.connect(self._on_strategy_changed)
         strategy_row.addWidget(self._strategy_combo)
         strategy_row.addStretch(1)
+        self._select_btn = QPushButton("设为当前战斗方案")
+        self._select_btn.setObjectName("flat")
+        self._select_btn.setMinimumHeight(36)
+        self._select_btn.setToolTip(
+            "保存当前选中的候选方案到 config/smart_plan_selected.json，供实机战斗脚本使用。"
+        )
+        self._select_btn.clicked.connect(self._apply_selected)
+        strategy_row.addWidget(self._select_btn)
         self._generate_btn = QPushButton("生成方案")
         self._generate_btn.setObjectName("primary")
         self._generate_btn.setMinimumHeight(36)
@@ -229,6 +241,7 @@ class SmartPlanPage(QWidget):
             return
 
         self._report = report
+        self._scenario = scenario
         try:
             self._store.update(
                 scenario_path=str(path),
@@ -273,6 +286,7 @@ class SmartPlanPage(QWidget):
 
     def _set_error(self, message: str) -> None:
         self._report = None
+        self._scenario = None
         self._candidate_list.clear()
         self._detail.clear()
         self._status.setText(message)
@@ -287,6 +301,27 @@ class SmartPlanPage(QWidget):
             self._detail.clear()
             return
         self._detail.setPlainText(format_candidate(candidate))
+
+    def _apply_selected(self) -> None:
+        """把当前候选方案写入选中方案文件；失败只在状态栏提示。"""
+        if self._scenario is None or self._report is None:
+            self._status.setText("请先生成方案，再选择要用于实机战斗的候选方案。")
+            return
+        item = self._candidate_list.currentItem()
+        candidate = item.data(Qt.ItemDataRole.UserRole) if item else None
+        if candidate is None:
+            self._status.setText("请先在左侧选择一个候选方案。")
+            return
+        try:
+            self._selection_store.save(
+                self._scenario, candidate.strategy, title=candidate.title
+            )
+        except OSError as exc:
+            self._status.setText(f"保存当前战斗方案失败：{exc}")
+            return
+        self._status.setText(
+            f"已将「{candidate.title}」设为当前战斗方案（{self._selection_store.path}）。"
+        )
 
 
 __all__ = ["SmartPlanPage"]

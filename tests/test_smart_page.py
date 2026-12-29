@@ -72,13 +72,18 @@ class TestSmartPlanPage(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def setUp(self):
-        from agent.smart.config import SmartPlanConfigStore
+        from agent.smart.config import SmartBattleSelectionStore, SmartPlanConfigStore
         from app.smart_page import SmartPlanPage
 
         self._tmp = tempfile.TemporaryDirectory()
         self.store = SmartPlanConfigStore(Path(self._tmp.name) / "smart_plan.json")
         self.store.update(scenario_path=str(SAMPLE), strategy="all")
-        self.page = SmartPlanPage(store=self.store)
+        self.selection_store = SmartBattleSelectionStore(
+            Path(self._tmp.name) / "smart_plan_selected.json"
+        )
+        self.page = SmartPlanPage(
+            store=self.store, selection_store=self.selection_store
+        )
 
     def tearDown(self):
         self.page.close()
@@ -109,6 +114,24 @@ class TestSmartPlanPage(unittest.TestCase):
         self.assertIn("低操作方案", self.page._candidate_list.item(0).text())
         self.assertEqual(self.store.strategy, "low_ops")
         self.assertEqual(self.store.scenario_path, str(SAMPLE))
+
+    def test_apply_selected_saves_current_candidate_for_battle(self):
+        # 未生成方案时点击只在状态栏提示
+        self.page._apply_selected()
+        self.assertIn("请先生成方案", self.page._status.text())
+        self.assertIsNone(self.selection_store.load())
+
+        self.page._generate()
+        self.page._candidate_list.setCurrentRow(1)  # 最稳定方案
+        self.page._apply_selected()
+        self.assertIn("设为当前战斗方案", self.page._status.text())
+        loaded = self.selection_store.load()
+        self.assertIsNotNone(loaded)
+        assert loaded is not None
+        scenario, strategy, title = loaded
+        self.assertEqual(strategy.value, "stable")
+        self.assertIn("最稳定", title)
+        self.assertEqual(scenario.name, "示例：2波次周回本")
 
     def test_missing_or_invalid_scenario_reports_error_without_raising(self):
         self.page._scenario_edit.setText(str(Path(self._tmp.name) / "missing.json"))
