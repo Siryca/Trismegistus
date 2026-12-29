@@ -531,7 +531,7 @@ class TestSelectDailyQuestAction(unittest.TestCase):
 
         context.clear_task_support_candidates()
 
-    def _run_action(self, param=None, *, ok=True, stored=None):
+    def _run_action(self, param=None, *, ok=True, stored=None, selection=None):
         from agent.custom import context
         from agent.custom.select_daily import SelectDailyQuestAction
         from agent.flow.daily_config import DailyQuestConfig
@@ -575,6 +575,10 @@ class TestSelectDailyQuestAction(unittest.TestCase):
                 return_value=cfg,
             ),
             mock.patch("agent.custom.select_daily._today_weekday", return_value=4),
+            mock.patch(
+                "agent.smart.config.SmartBattleSelectionStore.load",
+                return_value=selection,
+            ),
         ):
             result = SelectDailyQuestAction().run(fake_ctx, SimpleNamespace(custom_action_param=param))
         return result, captured
@@ -615,6 +619,35 @@ class TestSelectDailyQuestAction(unittest.TestCase):
     def test_action_returns_false_when_selector_fails(self):
         result, _captured = self._run_action(ok=False)
         self.assertFalse(result)
+
+    def test_smart_plan_flag_requires_selection_and_sets_battle_script(self):
+        from agent.custom import context
+        from agent.flow.daily_config import DailyQuestConfig
+
+        context.clear_battle_script()
+        try:
+            # 启用智能通关但未保存当前方案：选关前明确失败，不浪费 AP。
+            result, _ = self._run_action(
+                stored=DailyQuestConfig(smart_plan=True), selection=None
+            )
+            self.assertFalse(result)
+            # 有已保存方案：选关成功后写入 smart_plan 战斗脚本 id。
+            selection = (
+                object(),
+                SimpleNamespace(value="balanced"),
+                "均衡方案（3回合）",
+            )
+            result, _ = self._run_action(
+                stored=DailyQuestConfig(smart_plan=True), selection=selection
+            )
+            self.assertTrue(result)
+            self.assertEqual(context.get_battle_script(), "smart_plan")
+            # 未启用时保持清空，不串用。
+            result, _ = self._run_action(stored=DailyQuestConfig(smart_plan=False))
+            self.assertTrue(result)
+            self.assertEqual(context.get_battle_script(), "")
+        finally:
+            context.clear_battle_script()
 
     def test_action_sets_daily_support_hint_after_success(self):
         from agent.custom import context

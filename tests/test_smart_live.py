@@ -217,6 +217,25 @@ class TestSmartAdaptiveBattle(unittest.TestCase):
         self.assertTrue(all(a.kind in ("card", "np") for a in attacks))
 
 
+class TestAutoBattleSmartTeamCheck(unittest.TestCase):
+    def test_team_mapping_must_match_scenario_frontline(self) -> None:
+        from agent.custom.auto_battle import smart_team_matches
+
+        scenario = _load_sample()
+        ok, reason = smart_team_matches(
+            scenario, {1: "4000100", 2: "2801200", 3: "4000100"}
+        )
+        self.assertTrue(ok, reason)
+        ok, reason = smart_team_matches(
+            scenario, {1: "4000100", 2: "504500", 3: "4000100"}
+        )
+        self.assertFalse(ok)
+        self.assertIn("2 号位", reason)
+        ok, reason = smart_team_matches(scenario, {})
+        self.assertFalse(ok)
+        self.assertIn("缺少实机编队", reason)
+
+
 class TestSmartBattleSelectionStore(unittest.TestCase):
     def test_selection_roundtrip_and_corrupt_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

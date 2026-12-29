@@ -1416,6 +1416,12 @@ class TaskPage(QWidget):
         for fruit in FRUIT_CHOICES:
             self._daily_fruit.addItem(fruit, fruit)
         form.addRow("AP 不足吃", self._daily_fruit)
+        self._daily_smart = QCheckBox("启用智能通关（实验）")
+        self._daily_smart.setToolTip(
+            "需先在左侧「智能通关」页生成方案并点击「设为当前战斗方案」；"
+            "启用后本任务选关成功会交给智能通关实机脚本，方案编队须与当前出战从者一致。"
+        )
+        form.addRow("战斗模式", self._daily_smart)
         layout.addLayout(form)
 
         self._daily_status = QLabel("")
@@ -1428,6 +1434,7 @@ class TaskPage(QWidget):
         self._daily_difficulty.currentIndexChanged.connect(self._on_daily_changed)
         self._daily_runs.valueChanged.connect(self._on_daily_changed)
         self._daily_fruit.currentIndexChanged.connect(self._on_daily_changed)
+        self._daily_smart.stateChanged.connect(self._on_daily_changed)
         box.setVisible(False)
         return box
 
@@ -1621,6 +1628,7 @@ class TaskPage(QWidget):
             support_ce=support.ce,
             support_ce_ids=support.ce_ids,
             support_friend=support.friend,
+            smart_plan=bool(self._daily_smart.isChecked()),
         ).normalized()
 
     def _refresh_daily_status(self, cfg: DailyQuestConfig) -> None:
@@ -1634,6 +1642,7 @@ class TaskPage(QWidget):
             self._daily_difficulty,
             self._daily_runs,
             self._daily_fruit,
+            self._daily_smart,
         )
         for widget in widgets:
             widget.blockSignals(True)
@@ -1649,6 +1658,7 @@ class TaskPage(QWidget):
             found = self._daily_fruit.findData(cfg.fruit)
             if found >= 0:
                 self._daily_fruit.setCurrentIndex(found)
+            self._daily_smart.setChecked(bool(cfg.smart_plan))
         finally:
             for widget in widgets:
                 widget.blockSignals(False)

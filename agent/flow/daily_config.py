@@ -197,6 +197,13 @@ def normalize_runs(value: Any) -> int:
     return max(RUNS_MIN, min(RUNS_MAX, number))
 
 
+def normalize_bool_flag(value: Any) -> bool:
+    """布尔开关归一：兼容 JSON 布尔与 "true"/"1" 字符串，非法值按 False。"""
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "on"}
+    return bool(value)
+
+
 def quest_options(category: str) -> tuple[QuestOption, ...]:
     """该副本类别下的「副本选择」选项列表（GUI 下拉用）。"""
     return QUEST_OPTIONS[normalize_category(category)]
@@ -291,6 +298,9 @@ class DailyQuestConfig:
     support_ce: str = ""
     support_ce_ids: tuple[str, ...] = ()
     support_friend: str = ""
+    #: 是否把本场战斗交给「智能通关」实机执行脚本（实验）：需先在「智能通关」页
+    #: 生成并「设为当前战斗方案」；选关成功后写入 `smart_plan` 战斗脚本 id。
+    smart_plan: bool = False
     schema_version: int = SCHEMA_VERSION
 
     def normalized(self) -> "DailyQuestConfig":
@@ -326,6 +336,7 @@ class DailyQuestConfig:
             support_ce=(self.support_ce or "").strip(),
             support_ce_ids=ce_ids,
             support_friend=(self.support_friend or "").strip(),
+            smart_plan=normalize_bool_flag(self.smart_plan),
             schema_version=SCHEMA_VERSION,
         )
 
@@ -385,6 +396,8 @@ class DailyQuestConfig:
             f"（匹配含「{kw}」的行，AP {cfg.ap_cost()}；运行 {cfg.runs} 次；"
             f"AP 不足吃{cfg.fruit}）"
         )
+        if cfg.smart_plan:
+            text += "；战斗：智能通关（实验）"
         if cfg.category == CATEGORY_CLASS and cfg.quest == "":
             class_name = training_ground_class(weekday)
             if class_name:
@@ -434,6 +447,7 @@ class DailyQuestConfigStore:
             support_ce=str(raw.get("support_ce", "") or ""),
             support_ce_ids=_ids("support_ce_ids"),
             support_friend=str(raw.get("support_friend", "") or ""),
+            smart_plan=normalize_bool_flag(raw.get("smart_plan", False)),
         ).normalized()
 
     def save(self, config: DailyQuestConfig) -> None:
@@ -506,6 +520,7 @@ __all__ = [
     "normalize_category",
     "normalize_difficulty",
     "normalize_fruit",
+    "normalize_bool_flag",
     "normalize_quest",
     "normalize_runs",
     "quest_keywords",

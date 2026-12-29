@@ -109,6 +109,26 @@ class SelectDailyQuestAction(CustomAction):
             weekday = _today_weekday()
             keywords = cfg.keywords(weekday)
             ap_cost = cfg.ap_cost()
+            smart_title = ""
+            if cfg.smart_plan:
+                # 智能通关（实验）：选关前先确认已保存「当前战斗方案」，缺失就明确失败，
+                # 避免进入战斗后才静默退回通用启发式，浪费一次 AP。
+                from agent.smart.config import SmartBattleSelectionStore  # noqa: PLC0415
+
+                selection = SmartBattleSelectionStore().load()
+                if selection is None:
+                    log.error(
+                        "已启用智能通关，但未找到当前战斗方案"
+                        "（config/smart_plan_selected.json）；"
+                        "请先在「智能通关」页生成方案并点击「设为当前战斗方案」"
+                    )
+                    return False
+                _scenario, strategy, smart_title = selection
+                log.info(
+                    "智能通关已启用：选关后本场由智能通关实机脚本执行（策略=%s，方案=%s）",
+                    strategy.value,
+                    smart_title or "未命名",
+                )
             log.info("每日任务设置：%s", cfg.describe(weekday))
             log.info("每日任务%s", cfg.describe_support())
 
@@ -150,6 +170,11 @@ class SelectDailyQuestAction(CustomAction):
                 if candidates:
                     # 交给紧随其后的「助战-选择」节点（select_support 取走并插到候选链最前）
                     context.set_task_support_candidates(candidates)
+                if cfg.smart_plan:
+                    from agent.smart.live import BATTLE_SCRIPT_SMART_PLAN  # noqa: PLC0415
+
+                    context.set_battle_script(BATTLE_SCRIPT_SMART_PLAN)
+                    log.info("已登记智能通关战斗脚本（%s）", smart_title or cfg.describe(weekday))
                 return True
             log.warning("每日任务选关失败：%s", result.reason)
             return False

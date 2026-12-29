@@ -980,6 +980,7 @@ class TestDailyTaskPanel(unittest.TestCase):
             page._daily_difficulty.setCurrentIndex(page._daily_difficulty.findData("极级"))
             page._daily_runs.setValue(7)
             page._daily_fruit.setCurrentIndex(page._daily_fruit.findData("青铜果实"))
+            page._daily_smart.setChecked(True)
 
             target = -1
             for i in range(page._daily_support_servant.count()):
@@ -1009,10 +1010,12 @@ class TestDailyTaskPanel(unittest.TestCase):
             self.assertEqual(cfg.support_ce, "万华镜")
             self.assertEqual(cfg.support_ce_ids, ("9400340",))
             self.assertEqual(cfg.support_friend, "伊兰迪斯")
+            self.assertTrue(cfg.smart_plan)
             self.assertEqual(page.daily_runs(), 7)
             self.assertIn("术之修炼场", page._daily_status.text())
             self.assertIn("运行 7 次", page._daily_status.text())
             self.assertIn("青铜果实", page._daily_status.text())
+            self.assertIn("智能通关", page._daily_status.text())
 
             # 再建一页读同一份配置 → 控件回填一致
             page2 = self._page(tmp)
@@ -1025,15 +1028,18 @@ class TestDailyTaskPanel(unittest.TestCase):
             self.assertEqual(page2._daily_support_servant.currentData(), 504500)
             self.assertEqual(page2._daily_support_ce.currentData(), 9400340)
             self.assertEqual(page2._daily_support_friend.text(), "伊兰迪斯")
+            self.assertTrue(page2._daily_smart.isChecked())
 
-            # 清空指定助战并改回默认 → 自动保存为未指定
+            # 清空指定助战、关闭智能通关并改回默认 → 自动保存为未指定
             page2._daily_support_servant.setCurrentIndex(0)
             page2._daily_support_ce.setCurrentIndex(0)
             page2._daily_support_friend.setText("")
+            page2._daily_smart.setChecked(False)
             page2._daily_runs.setValue(1)
             page2._on_daily_changed()
             cleared = DailyQuestConfigStore(path).load()
             self.assertFalse(cleared.has_support())
+            self.assertFalse(cleared.smart_plan)
             self.assertEqual(cleared.runs, 1)
 
 

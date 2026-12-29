@@ -41,6 +41,31 @@ def _log_event(ev) -> None:
     log.info("战斗 t%s %s=%s", getattr(ev, "turn", ""), kind, getattr(ev, "value", ""))
 
 
+def smart_team_matches(
+    scenario: object,
+    servant_map: dict[int, str] | None,
+) -> tuple[bool, str]:
+    """智能通关方案编队与实机编队识别结果是否一致（不一致时回退通用战斗）。
+
+    智能方案里的技能/宝具槽位是按场景编队写的；若实机出战从者与场景不一致，
+    盲按方案点技能可能点错人。要求实机编队识别结果非空，且场景 1~3 号位
+    ``servant.id`` 与 ``servant_map`` 对应槽位一致；任一缺失/不一致即返回 False。
+    """
+    if not servant_map:
+        return False, "缺少实机编队识别结果"
+    party = getattr(scenario, "party", ()) or ()
+    for member in party:
+        slot = int(getattr(member, "slot", 0) or 0)
+        if slot <= 0 or slot > 3:
+            continue
+        servant = getattr(member, "servant", None)
+        expected = str(getattr(servant, "id", "") or "").strip()
+        actual = str(servant_map.get(slot, "") or "").strip()
+        if not expected or actual != expected:
+            return False, f"{slot} 号位方案={expected or '?'} 实机={actual or '?'}"
+    return True, ""
+
+
 class AutoBattleAction(CustomAction):
     """Custom Action：驱动 BattleRuntime 打完一整场（技能 / 宝具 / 出卡 / 目标选择），并收尾回主界面。"""
 
@@ -117,24 +142,31 @@ class AutoBattleAction(CustomAction):
                         )
                     else:
                         scenario, strategy, title = selection
-                        plan = SmartAdaptiveBattle(scenario, strategy)
-                        # 实机手牌映射需要 owner_sid：仅按本场景编队从者构建 SIFT 归属库。
-                        try:
-                            from agent.infra.paths import paths as get_paths  # noqa: PLC0415
-                            from agent.vision.command_card import CommandCardLibrary  # noqa: PLC0415
-
-                            ids = sorted({str(m.servant.id) for m in scenario.party})
-                            card_owner_library = CommandCardLibrary(
-                                get_paths().resource / "base" / "image",
-                                candidate_ids=ids,
+                        team_ok, team_reason = smart_team_matches(scenario, servant_map)
+                        if not team_ok:
+                            log.warning(
+                                "智能通关方案编队与实机出战从者不一致（%s），回退通用自动战斗",
+                                team_reason,
                             )
-                        except Exception:  # noqa: BLE001 - 归属库失败时走通用启发式兜底
-                            card_owner_library = None
-                        log.info(
-                            "本场启用智能通关实机脚本（策略=%s，方案=%s）",
-                            strategy.value,
-                            title or "未命名",
-                        )
+                        else:
+                            plan = SmartAdaptiveBattle(scenario, strategy)
+                            # 实机手牌映射需要 owner_sid：仅按本场景编队从者构建 SIFT 归属库。
+                            try:
+                                from agent.infra.paths import paths as get_paths  # noqa: PLC0415
+                                from agent.vision.command_card import CommandCardLibrary  # noqa: PLC0415
+
+                                ids = sorted({str(m.servant.id) for m in scenario.party})
+                                card_owner_library = CommandCardLibrary(
+                                    get_paths().resource / "base" / "image",
+                                    candidate_ids=ids,
+                                )
+                            except Exception:  # noqa: BLE001 - 归属库失败时走通用启发式兜底
+                                card_owner_library = None
+                            log.info(
+                                "本场启用智能通关实机脚本（策略=%s，方案=%s）",
+                                strategy.value,
+                                title or "未命名",
+                            )
                 else:
                     log.warning("未知的专用战斗脚本 %r，回退通用自动战斗", battle_script)
 
