@@ -11,11 +11,11 @@
 
 <p align="center">基于 <a href="https://github.com/MaaXYZ/MaaFramework">MaaFramework</a> 的 <strong>Fate/Grand Order（FGO）自动化助手</strong>（实验性）· 简称 <strong>Tris</strong></p>
 
-- **当前版本**：`0.23.0`
+- **当前版本**：`0.24.0`
 - **代码仓库**：`https://github.com/Siryca/Trismegistus`
 - **项目图标**：`assets/icon/trismegistus_icon_256.png`（特里斯墨吉斯忒斯方形图标，1024 PNG + 16~256 多尺寸 ICO）
 - **运行环境**：Windows · 横屏 16:9（推荐 1280×720）· 已实机验证 MuMu 12
-- **质量状态**：全量单元测试 **876 条运行通过（1 条跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
+- **质量状态**：全量单元测试 **882 条运行通过（1 条跳过）**；`tools/validate_pipeline.py --strict` 0 error / 0 warning；打包产物冻结态自检通过
 - **分发产物**：`dist/Trismegistus/Trismegistus.exe`（PyInstaller onedir，约 642.7 MB）
 
 项目通过**截图识别 + 模拟点击**操作游戏，不修改游戏文件、不注入进程、不读写内存；不自动消耗圣晶石、令咒等付费资源。
@@ -165,6 +165,7 @@ Trismegistus/
 │   │   ├── simulator.py     离线战斗仿真（伤害/NP/技能冷却/Buff/波次/反击）
 │   │   ├── search.py        技能 Beam + 手牌排列搜索 + 多策略候选排序 + 实机手牌选卡
 │   │   ├── bridge.py        候选方案 → decider.Action / 中文报告
+│   │   ├── roster.py        自动编队搜索（从者池粗筛 top-K 编队 + 逐队精算方案）
 │   │   ├── live.py          实机执行适配器（固定技能计划 + 实机手牌自适应出卡 + 通用启发式兜底）
 │   │   └── config.py        GUI 设置持久化（config/smart_plan.json）+ 选中战斗方案（config/smart_plan_selected.json）
 │   ├── data/                数据访问
@@ -269,7 +270,7 @@ Trismegistus/
 - **页面校验与自动回退**：选关/助战/进本导航入口先过页面识别；失败经「页面回退」回任务起点重来（每任务最多 2 次）。
 - **打包分发**：PyInstaller onedir，`console=False`，产物约 642.8 MB，构建后自动运行冻结态自检。
 
-### 6. 智能通关规划（阶段一 MVP 0.20.0 + GUI 预览页 0.21.0 + 实机执行层 0.22.0 + 每日任务接入 0.23.0）
+### 6. 智能通关规划（阶段一 MVP 0.20.0 + GUI 预览页 0.21.0 + 实机执行层 0.22.0 + 每日任务接入 0.23.0 + 自动编队 0.24.0）
 
 - **定位**：固定编队 + 已知关卡场景下的离线仿真和多策略候选方案生成；暂不直接点击游戏，不读取实机敌方 Buff 图标。输入是一个 `SmartScenario` JSON（编队从者 ATK/HP/配卡/技能等级/宝具等级与类型、礼装加成、关卡波次/敌人 HP/攻击力、可选固定手牌与随机种子）。
 - **仿真范围**：指令卡红/蓝/绿倍率、首卡 Buster 加成、卡位补正、ATK/卡色/宝具/降防 Buff、NP 充能与消耗、技能等级/宝具等级成长、技能冷却、多波次推进、敌方简化反击、CE 初始 NP 与增伤、固定种子发牌；所有伤害/耗时都是**阶段一近似模型**，待实机校准。
@@ -281,7 +282,9 @@ Trismegistus/
   - `auto_battle` 支持新战斗脚本 id `smart_plan`：读取选中方案构造 `SmartAdaptiveBattle`，并按场景编队从者 ID 构建 `CommandCardLibrary` 供 `owner_sid` 识别；未保存方案/归属无法映射/离线无解时整段退回现有通用启发式；
   - **任务入口（0.23.0，实验）**：任务页「每日任务设置」新增「启用智能通关（实验）」勾选（存 `config/daily.json` 的 `smart_plan`）；启用后 `select_daily_quest` 选关前先确认 `config/smart_plan_selected.json` 已有当前方案（缺失明确失败，不浪费 AP），选关成功后写入 `smart_plan` 战斗脚本 id；`auto_battle` 构造 `SmartAdaptiveBattle` 前再校验实机编队识别 `servant_map` 的 1~3 号位与方案编队从者 ID 一致（不一致/缺失/手牌归属无法确定自动回退通用自动战斗）；当前要求场景编队/关卡与每日任务所选副本、实际出战队伍一致。
   - 尚未有独立「智能通关」任务页与专属选关配置（当前通过每日任务勾选触发），仍需后续补账号养成/关卡敌人数据导入与实机敌方 HP/Buff 感知。
-- **GUI 预览页（0.21.0，左侧导航「智能通关」）**：输入/选择 `SmartScenario` JSON，选择「全部候选方案」或指定策略，点击「生成方案」后左侧列表显示候选摘要（策略/回合/预计耗时/操作数/最低伤害是否稳定），右侧显示逐回合动作、指标、假设与策略说明；路径与默认策略自动保存到 `config/smart_plan.json`；可点击「设为当前战斗方案」把当前选中候选写入 `config/smart_plan_selected.json`。仅规划预览，不连接设备、不启动战斗。
+- **自动编队搜索（0.24.0，`agent/smart/roster.py`）**：输入 `SmartRoster` JSON（从者池 `members` + 关卡 `quest` + `max_turns/seed/max_parties`，`assets/smart/sample_roster.json` 为演示示例）；启发式按有效 ATK、宝具倍率/类型、技能与礼装增伤/充能、波次敌人数量、色卡集中度对 3 人组合粗评分，取前 `max_parties` 套编队逐队调用 `plan_candidates` 精算（最多 12 套），产出 `RosterOption`（编队场景 + 候选方案 + 粗筛分/理由）；无可行编队时返回告警不编造方案。GUI「智能通关」页和 CLI 自动识别从者池 JSON（含 `members` 不含 `party`），点击候选后可「设为当前战斗方案」把对应编队场景保存给实机脚本。
+  - GUI 预览页（0.21.0，左侧导航「智能通关」）：输入/选择 `SmartScenario` JSON 或 `SmartRoster` JSON，选择「全部候选方案」或指定策略，点击「生成方案」后左侧列表显示候选摘要（策略/编队/回合/预计耗时/操作数/最低伤害是否稳定），右侧显示逐回合动作、指标、粗筛理由、假设与策略说明；路径与默认策略自动保存到 `config/smart_plan.json`；可点击「设为当前战斗方案」把当前选中候选/编队写入 `config/smart_plan_selected.json`。仅规划预览，不连接设备、不启动战斗。
+  - CLI 自动编队：`python tools/smart_plan.py --roster assets/smart/sample_roster.json --strategy fastest`（打包程序 `--smart-plan <roster.json>` 同样自动识别）。
 - **离线 CLI**（不需要设备/不加载 Qt）：
   - 开发环境：`python tools/smart_plan.py --scenario assets/smart/sample_scenario.json`
   - 只看指定策略：`python tools/smart_plan.py --scenario assets/smart/sample_scenario.json --strategy fastest --strategy stable --json`
@@ -296,7 +299,7 @@ Trismegistus/
 - 材料本每日轮换职阶表暂未标定。
 - 魔神柱战当前固化了两个关卡：Lostbelt No.3「马亚尔·永恒 追忆战 δ」（旧任务，两回合脚本）与 Lostbelt No.4「旋涡·剃刀 追忆战 γ」（0.19.5 新任务，三回合脚本）；若游戏改动区域入口、晶簇排列或列表顺序，需要同步更新 OCR/平移规则。两个固定打法脚本均按各自录制队伍与口述顺序硬编码（δ：1 号位奥尔加玛丽 / 2 号位光之高扬斯卡娅 / 3 号位助战奥尔加玛丽 / 4 号位所罗门；γ：1 号位奥尔加玛丽 / 2 号位诸葛孔明 / 3 号位助战奥尔加玛丽 / 4 号位所罗门，第 2 回合御主换人 2⇄4），换队或技能/站位变化时需同步调整脚本；γ 第 2/3 回合依赖 `np_charged` 读宝具槽，满槽判定失败时不盲点宝具只打指令卡。AP 不足 40 会按各自任务设置自动吃指定果实（默认黄金果实）；运行次数 > 1 / 无限次数时支持连续出击，连续出击后若识别到行动力回复页（模板或 OCR 兜底）则吃任务设置果实后等待自动进入助战选择页（不点回复页关闭）；体力足够未出现回复页则跳过补体力直接继续（无限次数会一直循环到手动停止或失败，建议不要和后续其它任务混排）；尚未实机完整跑消耗 AP 的连续多轮（已用录制帧与单测验证导航、选关、2.0 结算、管理室返回、连续出击弹窗、连续补果实流程与手牌夹具）。
 - 敌方感知未完成；御主技能尚未完成；战斗仍为启发式 + 方案混合。
-- 智能通关已具备**离线规划核心 + GUI 预览页 + 实机执行适配器 + 每日任务实验性入口**（每日任务右栏勾选「启用智能通关」后按已保存方案执行；需方案编队/关卡与实际每日任务一致），尚无独立智能通关任务/专属选关配置、账号养成数据自动导入与实机敌方 HP/Buff 感知；伤害/耗时/敌人反击为近似模型，实机使用前需按版本校准。
+- 智能通关已具备**离线规划核心 + GUI 预览页 + 实机执行适配器 + 每日任务实验性入口 + 从者池自动编队粗筛**（每日任务右栏勾选「启用智能通关」后按已保存方案执行；需方案编队/关卡与实际每日任务一致），尚无独立智能通关任务/专属选关配置、账号养成数据自动导入与实机敌方 HP/Buff 感知；自动编队评分仅用于排序（粗筛 top-K 才精算，不能保证全局最优），伤害/耗时/敌人反击为近似模型，实机使用前需按版本校准。
 - 仅 MuMu 12 实机验证；雷电 / 夜神 / 真机未实测。
 - 游戏自动化可能违反游戏服务条款，存在账号处罚风险，使用后果自负。
 
@@ -310,7 +313,7 @@ Trismegistus/
 |---|---|---|
 | M0 连通骨架 | ✅ | 探测 / 连接 / 截图 / 打包链路验证；2026-12-19 0.14.5 重打产物并通过冻结态自检 |
 | M1 登录与日常 | 🟡 | 冷启动归位可用；已固化为任务「启动游戏」，公告延迟弹出已处理；终章 2.0 魔神柱战刷关已固化为任务（0.16.0），0.17.0 补任务级指定助战与固定两回合打法脚本，0.17.1 修复终章 2.0 助战页新布局读取与停止后继续操作，0.18.0 补魔神柱 AP 自动吃果实、Ordeal Call 管理室回首页与运行次数>1 连续作战，0.18.1 补队伍确认页「编制限制」弹窗关闭与光之高扬斯卡娅二技能后动画等待，0.18.2 修复连续作战直接进战斗的识别失败与三技能动画后换人点击被吞导致的 2⇄4 未互换，0.19.0 新增魔神柱战无限次数运行（任务页复选框 + 队列/CLI 无限循环），0.19.2 修复旧 canary 热更包覆盖内置管线导致连续作战后卡在助战选择页；0.19.3 修复无斜杠 AP OCR 误停补体力与牵绊礼装奖励页点中央开出礼装详情页；0.19.4 修复点攻击进出卡过渡期误放技能导致选卡点击被吞、卡在「已选满 3 张指令卡，等待攻击」超时（过渡期守卫 + OCR 行动标签校验重选）；0.19.5 新增「魔神柱战·旋涡γ」（Lostbelt-No.4 第四个难度）独立任务、固定三回合打法与宝具卡选中校验，并将连续作战 AP 不足改为吃指定果实后直接进入助战选择页；日常子任务导航未标定 |
-| M2 战斗引擎 | 🟡 | 3T 编队校验、感知/决策/执行闭环、战败 OCR 早停、换人动作已实现；0.20.0 新增智能通关阶段一离线仿真/多策略规划核心与 CLI，0.21.0 新增「智能通关」GUI 规划预览页与配置持久化，0.22.0 新增智能通关实机执行适配器（固定技能计划 + 实机手牌自适应出卡 + 自动兜底）与选中方案存储、auto_battle `smart_plan` 挂载点，0.23.0 每日任务右侧栏可勾选「启用智能通关（实验）」接入任务入口并校验方案存在/编队一致；独立智能通关任务、敌方感知、御主技能、偏差重规划待补 |
+| M2 战斗引擎 | 🟡 | 3T 编队校验、感知/决策/执行闭环、战败 OCR 早停、换人动作已实现；0.20.0 新增智能通关阶段一离线仿真/多策略规划核心与 CLI，0.21.0 新增「智能通关」GUI 规划预览页与配置持久化，0.22.0 新增智能通关实机执行适配器（固定技能计划 + 实机手牌自适应出卡 + 自动兜底）与选中方案存储、auto_battle `smart_plan` 挂载点，0.23.0 每日任务右侧栏可勾选「启用智能通关（实验）」接入任务入口并校验方案存在/编队一致，0.24.0 新增从者池自动编队搜索（粗筛 top-K 编队 + 逐队精算，GUI/CLI 支持示例从者池 JSON）；独立智能通关任务、敌方感知、御主技能、偏差重规划待补 |
 | M2.5 资源热更 | ✅ | 客户端 + stable/canary + rollout 灰度；GitHub Actions 自动发布已跑通 |
 | M3 主线推进 | 🔴 | 无章节 NEXT / 剧情 / 关卡计数 / 灵脉石 |
 | M4 数据管线 | ✅ | 从者索引（477 名 / 15 职阶）、图鉴（5850 条 / 6 类）、礼装卡面索引（2757 件）；每日自动构建发布 |
@@ -321,6 +324,7 @@ Trismegistus/
 
 | 版本 | 主要变更 |
 |---|---|
+| **0.24.0** | 新增智能通关从者池自动编队搜索：① `agent/smart/roster.py` 新增 `SmartRoster`（`members` 从者池 + `quest` + `max_turns/seed/max_parties`，3~30 名校验、JSON 往返）、`_member_static_score` / `_party_heuristic`（按有效 ATK、宝具倍率/类型、技能与礼装增伤/充能、波次敌人数量 AOE/单体适配、全队充能、主色卡集中度粗评分）、`plan_roster`（3 人组合粗筛 top-`max_parties`（≤12）→ 逐队调用 `plan_candidates` 精算 → `RosterReport`/`RosterOption`，按策略顺序+粗筛分排序，无解给告警）、`format_roster_option` / `format_roster_report`、`looks_like_roster`；② `assets/smart/sample_roster.json` 演示从者池（示例场景 3 人 + 2 名演示从者）；③ `tools/smart_plan.py` 新增 `--roster` 与 `--max-parties`（与 `--scenario` 互斥），`app/main.py --smart-plan` 自动识别从者池 JSON 并输出/写入 `--smart-out`；④ 「智能通关」GUI 页自动识别从者池 JSON，候选列表显示编队+策略+指标，详情展示编队/粗筛理由/方案详情，选中后可「设为当前战斗方案」保存对应 3 人编队场景；⑤ 新增 `tests/test_smart_roster.py` 5 条测试（示例往返/校验、槽位重排、非法池拒绝、多编队规划/格式化/JSON、CLI 与 app.main 输出）并扩展 `test_smart_page.py` 1 条 GUI 从者池测试；全量 882 条测试通过（1 跳过），`validate_pipeline --strict` 0 error；版本号 0.24.0 |
 | **0.23.0** | 每日任务接入智能通关实验入口：① `agent/flow/daily_config.py` `DailyQuestConfig` 新增 `smart_plan`（默认 False，JSON 兼容布尔/字符串归一，`normalize_bool_flag`；`describe()` 追加「战斗：智能通关（实验）」）；② GUI 任务页「每日任务设置」新增「启用智能通关（实验）」复选框（自动保存/回填，附提示需先在「智能通关」页设为当前战斗方案且方案编队须与实机编队一致）；③ `agent/custom/select_daily.py` 启用时选关前调用 `SmartBattleSelectionStore().load()` 校验已保存方案（缺失明确失败不浪费 AP），选关成功后调用 `context.set_battle_script("smart_plan")` 登记战斗脚本；④ `agent/custom/auto_battle.py` 新增 `smart_team_matches(scenario, servant_map)`：构造 `SmartAdaptiveBattle` 前校验实机编队 1~3 号位从者 ID 与方案编队一致（缺失/不一致回退通用自动战斗并记日志），避免方案槽位点错人；⑤ 补测试：`test_daily_config.py` 新增启用智能通关校验方案存在/写入脚本 id/未启用不串用 1 条，`test_smart_live.py` 新增编队一致性 1 条，`test_window.py` 扩展每日设置自动保存/回填含智能开关；全量 876 条测试通过（1 跳过），`validate_pipeline --strict` 0 error；版本号 0.23.0 |
 | **0.22.0** | 新增智能通关实机执行层与选中方案管理：① `agent/smart/live.py` 新增 `SmartAdaptiveBattle`（实现 `BattleRuntime` 的 plan 协议：技能阶段按离线候选方案每回合技能序列执行，并在首次进入技能阶段按实机 `state.skills` 冻结过滤可用技能，重试/回退不漂移；出卡阶段对实机手牌实时枚举最优 3 张动作；用实机 `np_charged` 同步内部 NP；离线无解、离线方案未覆盖回合、手牌归属无法映射/状态非法时整段退回通用启发式，绝不盲点或卡死）与 `map_live_hand`（要求每张卡 `owner_sid` 可匹配编队且卡色有效；同名玩家/助战靠 `PartyMember.is_support` + `Card.is_support` 唯一区分，否则 fail-closed）；② `agent/smart/search.py` 新增 `choose_attacks_for_hand`：对当前手牌 + 可用宝具做 3 张排列枚举，按击杀/存活/伤害推进/少放宝具评分（`stable` 用 0.9x 最低伤害口径）；③ `models.py` `PartyMember` 新增 `is_support`（JSON 往返兼容，示例场景三号位标记助战）；④ `config.py` 新增 `SmartBattleSelectionStore`（`config/smart_plan_selected.json` 保存完整场景+策略+标题，损坏/非法返回 `None`），「智能通关」页新增「设为当前战斗方案」按钮；⑤ `auto_battle` 支持战斗脚本 id `smart_plan`：读取选中方案构造 `SmartAdaptiveBattle` 并按场景编队从者构建 `CommandCardLibrary`（未保存方案/异常回退通用自动战斗），等待后续任务选关入口写入脚本 id；⑥ 新增 `tests/test_smart_live.py` 7 条测试（同名助战映射、缺失归属/非法卡色 fail-closed、无标记歧义拒绝、技能链与实机手牌自适应出卡/重试幂等/回合续接、手牌不可映射回退通用启发式、选择存储往返与损坏回退）并在 `test_smart_page.py` 补 1 条「设为当前战斗方案」测试；全量 874 条测试通过（1 跳过），`validate_pipeline --strict` 0 error；版本号 0.22.0 |
 | **0.21.0** | 新增「智能通关」GUI 规划预览页：① `app/smart_page.py::SmartPlanPage` 接入主窗口左侧导航第 5 项「智能通关」，可输入/选择 `SmartScenario` JSON，选择「全部候选方案」或单个策略，点击「生成方案」后左侧列出候选摘要（策略/回合/预计耗时/操作数/最低伤害是否稳定），右侧用 `format_candidate` 展示逐回合动作、指标、假设与说明；读取/规划失败只在页面状态栏提示不弹阻塞窗口，不连接设备/不操作游戏；② `agent/smart/config.py` 新增 `SmartPlanConfigStore`（`config/smart_plan.json` 原子写入，保存最近场景路径与默认策略，兼容非法/损坏配置回退默认，支持中文策略名归一），页面首次打开自动回填配置或内置示例场景；③ `app/window.py` 导航与内容栈新增智能通关页；④ 新增 `tests/test_smart_page.py` 6 条测试（配置往返/损坏回退、页面全候选生成/详情联动、单策略筛选与配置保存、无效场景错误提示、主窗口无设备暴露页面），全量 866 条测试通过（1 跳过），`validate_pipeline --strict` 0 error；仍为离线预览，未接实机战斗；版本号 0.21.0 |

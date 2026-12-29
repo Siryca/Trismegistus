@@ -1,7 +1,9 @@
-"""「智能通关」规划预览页（阶段一 GUI，不依赖设备）。
+"""「智能通关」规划预览页（不依赖设备）。
 
-功能：选择 SmartScenario JSON、选择策略筛选、离线生成多策略候选方案，
-在左侧列表查看候选摘要，在右侧查看逐回合动作、指标与假设说明。
+功能：选择 SmartScenario JSON（固定编队）或 SmartRoster JSON（从者池自动编队），
+选择策略筛选，离线生成多策略候选方案，在左侧列表查看候选摘要，在右侧查看
+逐回合动作、指标、假设说明（自动编队额外显示编队与粗筛理由），可把选中方案
+保存为「当前战斗方案」供实机智能脚本使用。
 
 本页不操作设备、不启动战斗，也不修改游戏状态；它把阶段一离线规划核心
 以可视化方式暴露给用户，便于检查候选方案后再进入下一阶段的实机接入。
@@ -43,6 +45,13 @@ from agent.smart.config import (
     SmartPlanConfigStore,
     strategy_choices,
 )
+from agent.smart.roster import (
+    RosterOption,
+    SmartRoster,
+    format_roster_option,
+    looks_like_roster,
+    plan_roster,
+)
 
 
 def _default_scenario_path() -> str:
@@ -65,6 +74,7 @@ class SmartPlanPage(QWidget):
         self._selection_store = selection_store or SmartBattleSelectionStore()
         self._report: Any = None
         self._scenario: SmartScenario | None = None
+        self._roster_mode = False
         self._build_ui()
         self._load_saved()
 
@@ -79,7 +89,8 @@ class SmartPlanPage(QWidget):
         outer.addWidget(title)
 
         subtitle = QLabel(
-            "阶段一：读取场景 JSON，离线生成最速 / 最稳定 / 最少回合 / 低操作 / 均衡候选方案。"
+            "读取场景 JSON（固定编队 SmartScenario）或从者池 JSON（自动编队 SmartRoster），"
+            "离线生成最速 / 最稳定 / 最少回合 / 低操作 / 均衡候选方案。"
             "本页只做规划预览，不连接设备、不操作游戏。"
         )
         subtitle.setObjectName("muted")
@@ -230,9 +241,40 @@ class SmartPlanPage(QWidget):
         path = Path(path_text)
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
-            scenario = SmartScenario.from_dict(raw)
+            if looks_like_roster(raw):
+                roster = SmartRoster.from_dict(raw)
+            else:
+                scenario = SmartScenario.from_dict(raw)
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             self._set_error(f"读取场景失败：{exc}")
+            return
+
+        if looks_like_roster(raw):
+            try:
+                roster_report = plan_roster(
+                    roster, strategies=self._current_strategies()
+                )
+            except Exception as exc:  # noqa: BLE001 - 规划异常反馈到界面，不让窗口崩
+                self._set_error(f"规划失败：{exc}")
+                return
+            self._report = roster_report
+            self._scenario = None
+            self._roster_mode = True
+            self._save_scenario_path(path)
+            self._candidate_list.blockSignals(True)
+            self._candidate_list.clear()
+            for option in roster_report.options:
+                item = QListWidgetItem()
+                item.setData(Qt.ItemDataRole.UserRole, option)
+                metrics = option.candidate.metrics
+                stable = "最差伤害稳定" if metrics.guaranteed_win else "最低伤害需补刀"
+                item.setText(
+                    f"{option.title} · {metrics.estimated_seconds:.1f}s · "
+                    f"{metrics.operations} 次操作 · {stable}"
+                )
+                self._candidate_list.addItem(item)
+            self._candidate_list.blockSignals(False)
+            self._show_roster_result(roster_report)
             return
         try:
             report = plan_candidates(scenario, strategies=self._current_strategies())
@@ -242,13 +284,8 @@ class SmartPlanPage(QWidget):
 
         self._report = report
         self._scenario = scenario
-        try:
-            self._store.update(
-                scenario_path=str(path),
-                strategy=str(self._strategy_combo.currentData() or STRATEGY_ALL),
-            )
-        except OSError:
-            pass
+        self._roster_mode = False
+        self._save_scenario_path(path)
 
         self._candidate_list.blockSignals(True)
         self._candidate_list.clear()
@@ -284,9 +321,38 @@ class SmartPlanPage(QWidget):
                 f"{(' ' + warning_text) if warning_text else ''}"
             )
 
+    def _save_scenario_path(self, path: Path) -> None:
+        try:
+            self._store.update(
+                scenario_path=str(path),
+                strategy=str(self._strategy_combo.currentData() or STRATEGY_ALL),
+            )
+        except OSError:
+            pass
+
+    def _show_roster_result(self, report: Any) -> None:
+        """展示自动编队结果（候选为空时写明原因与告警）。"""
+        warning_text = "；".join(report.warnings)
+        if report.options:
+            status = (
+                f"从者池「{report.roster_name}」已生成 {len(report.options)} 个编队方案。"
+            )
+            if warning_text:
+                status += f" 提示：{warning_text}"
+            self._status.setText(status)
+            self._candidate_list.setCurrentRow(0)
+            self._show_candidate(0)
+        else:
+            self._detail.setPlainText("未找到可行编队方案。\n" + warning_text)
+            self._status.setText(
+                f"从者池「{report.roster_name}」未找到可行编队方案。"
+                f"{(' ' + warning_text) if warning_text else ''}"
+            )
+
     def _set_error(self, message: str) -> None:
         self._report = None
         self._scenario = None
+        self._roster_mode = False
         self._candidate_list.clear()
         self._detail.clear()
         self._status.setText(message)
@@ -296,31 +362,40 @@ class SmartPlanPage(QWidget):
             self._detail.clear()
             return
         item = self._candidate_list.item(row)
-        candidate = item.data(Qt.ItemDataRole.UserRole) if item else None
-        if candidate is None:
+        data = item.data(Qt.ItemDataRole.UserRole) if item else None
+        if data is None:
             self._detail.clear()
             return
-        self._detail.setPlainText(format_candidate(candidate))
+        if isinstance(data, RosterOption):
+            self._detail.setPlainText(format_roster_option(data))
+        else:
+            self._detail.setPlainText(format_candidate(data))
 
     def _apply_selected(self) -> None:
-        """把当前候选方案写入选中方案文件；失败只在状态栏提示。"""
-        if self._scenario is None or self._report is None:
+        """把当前候选方案/编队方案写入选中方案文件；失败只在状态栏提示。"""
+        if self._report is None:
             self._status.setText("请先生成方案，再选择要用于实机战斗的候选方案。")
             return
         item = self._candidate_list.currentItem()
-        candidate = item.data(Qt.ItemDataRole.UserRole) if item else None
-        if candidate is None:
+        data = item.data(Qt.ItemDataRole.UserRole) if item else None
+        if isinstance(data, RosterOption):
+            scenario = data.scenario
+            strategy = data.candidate.strategy
+            title = data.title
+        elif data is not None and self._scenario is not None:
+            scenario = self._scenario
+            strategy = data.strategy
+            title = data.title
+        else:
             self._status.setText("请先在左侧选择一个候选方案。")
             return
         try:
-            self._selection_store.save(
-                self._scenario, candidate.strategy, title=candidate.title
-            )
+            self._selection_store.save(scenario, strategy, title=title)
         except OSError as exc:
             self._status.setText(f"保存当前战斗方案失败：{exc}")
             return
         self._status.setText(
-            f"已将「{candidate.title}」设为当前战斗方案（{self._selection_store.path}）。"
+            f"已将「{title}」设为当前战斗方案（{self._selection_store.path}）。"
         )
 
 

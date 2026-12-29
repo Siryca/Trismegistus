@@ -33,6 +33,14 @@ from agent.smart.models import (
     Strategy,
     WaveSpec,
 )
+from agent.smart.roster import (
+    RosterOption,
+    RosterReport,
+    SmartRoster,
+    format_roster_option,
+    format_roster_report,
+    plan_roster,
+)
 from agent.smart.search import SmartPlanner, plan_candidates
 from agent.smart.simulator import BattleSimulator, SimulationError
 
@@ -47,6 +55,9 @@ __all__ = [
     "PlanMetrics",
     "PlanTurn",
     "PlanningReport",
+    "RosterOption",
+    "RosterReport",
+    "SmartRoster",
     "QuestSpec",
     "STRATEGY_DESCRIPTIONS",
     "STRATEGY_LABELS",
@@ -62,5 +73,8 @@ __all__ = [
     "candidate_to_battle_actions",
     "format_candidate",
     "format_report",
+    "format_roster_option",
+    "format_roster_report",
     "plan_candidates",
+    "plan_roster",
 ]

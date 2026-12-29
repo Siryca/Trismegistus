@@ -26,6 +26,7 @@ def _has_pyside() -> bool:
 
 needs_pyside = unittest.skipUnless(_has_pyside(), "需要 PySide6")
 SAMPLE = ROOT / "assets" / "smart" / "sample_scenario.json"
+SAMPLE_ROSTER = ROOT / "assets" / "smart" / "sample_roster.json"
 
 
 class TestSmartPlanConfigStore(unittest.TestCase):
@@ -132,6 +133,28 @@ class TestSmartPlanPage(unittest.TestCase):
         self.assertEqual(strategy.value, "stable")
         self.assertIn("最稳定", title)
         self.assertEqual(scenario.name, "示例：2波次周回本")
+
+    def test_roster_json_auto_party_generation_and_apply(self):
+        idx = self.page._strategy_combo.findData("balanced")
+        self.page._strategy_combo.setCurrentIndex(idx)
+        self.page._scenario_edit.setText(str(SAMPLE_ROSTER))
+        self.page._generate()
+        self.assertTrue(self.page._roster_mode)
+        self.assertIsNotNone(self.page._report)
+        self.assertGreater(self.page._candidate_list.count(), 0)
+        detail = self.page._detail.toPlainText()
+        self.assertIn("编队：", detail)
+        self.assertIn("粗筛理由：", detail)
+        self.assertIn("均衡方案", detail)
+        self.assertIn("从者池", self.page._status.text())
+        self.page._apply_selected()
+        loaded = self.selection_store.load()
+        self.assertIsNotNone(loaded)
+        assert loaded is not None
+        scenario, strategy, title = loaded
+        self.assertEqual(strategy.value, "balanced")
+        self.assertIn("编队", scenario.name)
+        self.assertEqual(len(scenario.party), 3)
 
     def test_missing_or_invalid_scenario_reports_error_without_raising(self):
         self.page._scenario_edit.setText(str(Path(self._tmp.name) / "missing.json"))

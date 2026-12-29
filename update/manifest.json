@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "channel": "stable",
-  "resource_version": 202612292328,
-  "min_app_version": "0.23.0",
-  "released_at": "2026-12-29T15:28:03+00:00",
+  "resource_version": 202612292335,
+  "min_app_version": "0.24.0",
+  "released_at": "2026-12-29T15:35:56+00:00",
   "rollout": 100,
   "rollout_salt": "maa-fgo",
-  "notes": "0.23.0：每日任务设置新增「启用智能通关（实验）」，选关校验当前方案并接入 smart_plan 战斗脚本/编队一致性校验",
+  "notes": "0.24.0：新增智能通关从者池自动编队搜索（粗筛 top-K 编队+逐队精算，GUI/CLI 支持 SmartRoster JSON）",
   "files": {
     "resource/base/ce_names_cn.json": {
       "sha256": "9f87fbb63cafa8ba9a557d75d4e274ece7f4d5941c0dbe3a73a18b5684887664",

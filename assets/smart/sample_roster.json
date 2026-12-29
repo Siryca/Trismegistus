@@ -1,0 +1,395 @@
+{
+  "name": "示例：从者池自动编队",
+  "quest": {
+    "name": "终章2.0 周回本",
+    "ap_cost": 40,
+    "waves": [
+      {
+        "enemies": [
+          {
+            "id": 1,
+            "name": "敌人A",
+            "hp": 55000,
+            "atk": 1500
+          },
+          {
+            "id": 2,
+            "name": "敌人B",
+            "hp": 55000,
+            "atk": 1500
+          }
+        ]
+      },
+      {
+        "enemies": [
+          {
+            "id": 3,
+            "name": "Boss",
+            "hp": 170000,
+            "atk": 2500
+          }
+        ]
+      }
+    ]
+  },
+  "members": [
+    {
+      "slot": 1,
+      "skill_levels": [
+        10,
+        10,
+        10
+      ],
+      "np_level": 1,
+      "servant": {
+        "id": 4000100,
+        "name": "U-奥尔加玛丽",
+        "atk": 14000,
+        "hp": 16000,
+        "class": "Beast",
+        "cards": [
+          "quick",
+          "arts",
+          "arts",
+          "buster",
+          "buster"
+        ],
+        "np_type": "aoe",
+        "np_multiplier_base": 300,
+        "np_multiplier_growth": 50,
+        "np_gain_per_card": 20,
+        "skills": [
+          {
+            "index": 1,
+            "name": "全体加攻",
+            "cooldown": 5,
+            "target": "all_allies",
+            "effects": [
+              {
+                "kind": "atk_up",
+                "value": 20,
+                "per_level": 1,
+                "duration": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "name": "全体充能",
+            "cooldown": 5,
+            "target": "all_allies",
+            "effects": [
+              {
+                "kind": "np_charge",
+                "value": 30,
+                "per_level": 1,
+                "duration": 1
+              }
+            ]
+          }
+        ]
+      },
+      "ce": {
+        "id": 1,
+        "name": "初始NP礼装",
+        "atk": 2000,
+        "hp": 0,
+        "effects": [
+          {
+            "kind": "np_charge",
+            "value": 50,
+            "duration": 1
+          }
+        ]
+      },
+      "is_support": false
+    },
+    {
+      "slot": 1,
+      "skill_levels": [
+        10,
+        10,
+        10
+      ],
+      "np_level": 2,
+      "servant": {
+        "id": 2801200,
+        "name": "所罗门",
+        "atk": 15000,
+        "hp": 13000,
+        "class": "Pretender",
+        "cards": [
+          "quick",
+          "arts",
+          "arts",
+          "buster",
+          "buster"
+        ],
+        "np_type": "aoe",
+        "np_multiplier_base": 300,
+        "np_multiplier_growth": 50,
+        "np_gain_per_card": 20,
+        "skills": [
+          {
+            "index": 1,
+            "name": "自增伤",
+            "cooldown": 5,
+            "target": "self",
+            "effects": [
+              {
+                "kind": "atk_up",
+                "value": 20,
+                "duration": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "name": "敌降防",
+            "cooldown": 5,
+            "target": "all_enemies",
+            "effects": [
+              {
+                "kind": "def_down",
+                "value": 20,
+                "duration": 1
+              }
+            ]
+          }
+        ]
+      },
+      "ce": {
+        "id": 2,
+        "name": "攻击礼装",
+        "atk": 2000,
+        "hp": 0,
+        "effects": [
+          {
+            "kind": "atk_up",
+            "value": 10,
+            "duration": 1
+          }
+        ]
+      },
+      "is_support": false
+    },
+    {
+      "slot": 1,
+      "skill_levels": [
+        10,
+        10,
+        10
+      ],
+      "np_level": 1,
+      "servant": {
+        "id": 4000100,
+        "name": "U-奥尔加玛丽（助战）",
+        "atk": 13000,
+        "hp": 17000,
+        "class": "Beast",
+        "cards": [
+          "quick",
+          "arts",
+          "arts",
+          "buster",
+          "buster"
+        ],
+        "np_type": "aoe",
+        "np_multiplier_base": 300,
+        "np_multiplier_growth": 50,
+        "np_gain_per_card": 20,
+        "skills": [
+          {
+            "index": 1,
+            "name": "全队增伤",
+            "cooldown": 5,
+            "target": "all_allies",
+            "effects": [
+              {
+                "kind": "atk_up",
+                "value": 15,
+                "duration": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "name": "全队充能",
+            "cooldown": 5,
+            "target": "all_allies",
+            "effects": [
+              {
+                "kind": "np_charge",
+                "value": 20,
+                "duration": 1
+              }
+            ]
+          }
+        ]
+      },
+      "ce": {
+        "id": 3,
+        "name": "初始NP礼装",
+        "atk": 0,
+        "hp": 2000,
+        "effects": [
+          {
+            "kind": "np_charge",
+            "value": 50,
+            "duration": 1
+          }
+        ]
+      },
+      "is_support": true
+    },
+    {
+      "slot": 1,
+      "servant": {
+        "id": 9900001,
+        "name": "摩根（演示）",
+        "atk": 12000,
+        "hp": 13000,
+        "class": "Berserker",
+        "cards": [
+          "buster",
+          "buster",
+          "arts",
+          "arts",
+          "quick"
+        ],
+        "np_type": "aoe",
+        "np_multiplier_base": 300,
+        "np_multiplier_growth": 50,
+        "np_gain_per_card": 20.0,
+        "skills": [
+          {
+            "index": 1,
+            "name": "加攻",
+            "cooldown": 5,
+            "target": "self",
+            "effects": [
+              {
+                "kind": "atk_up",
+                "value": 20,
+                "per_level": 2,
+                "duration": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "name": "充能",
+            "cooldown": 6,
+            "target": "self",
+            "effects": [
+              {
+                "kind": "np_charge",
+                "value": 50,
+                "duration": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "name": "宝具威力",
+            "cooldown": 5,
+            "target": "self",
+            "effects": [
+              {
+                "kind": "np_damage_up",
+                "value": 20,
+                "duration": 1
+              }
+            ]
+          }
+        ]
+      },
+      "skill_levels": [
+        10,
+        10,
+        10
+      ],
+      "np_level": 2,
+      "ce": null,
+      "is_support": false
+    },
+    {
+      "slot": 1,
+      "servant": {
+        "id": 9900002,
+        "name": "光之高扬斯卡娅（演示）",
+        "atk": 11000,
+        "hp": 12500,
+        "class": "Assassin",
+        "cards": [
+          "buster",
+          "buster",
+          "buster",
+          "quick",
+          "quick"
+        ],
+        "np_type": "aoe",
+        "np_multiplier_base": 300,
+        "np_multiplier_growth": 50,
+        "np_gain_per_card": 20.0,
+        "skills": [
+          {
+            "index": 1,
+            "name": "全队加攻",
+            "cooldown": 5,
+            "target": "all_allies",
+            "effects": [
+              {
+                "kind": "atk_up",
+                "value": 20,
+                "per_level": 2,
+                "duration": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "name": "全队充能",
+            "cooldown": 6,
+            "target": "all_allies",
+            "effects": [
+              {
+                "kind": "np_charge",
+                "value": 30,
+                "duration": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "name": "红卡提升",
+            "cooldown": 5,
+            "target": "all_allies",
+            "effects": [
+              {
+                "kind": "card_up",
+                "value": 30,
+                "duration": 1,
+                "card": "buster"
+              }
+            ]
+          }
+        ]
+      },
+      "skill_levels": [
+        10,
+        10,
+        10
+      ],
+      "np_level": 1,
+      "ce": null,
+      "is_support": false
+    }
+  ],
+  "max_turns": 3,
+  "seed": 0,
+  "max_parties": 4,
+  "assumptions": [
+    "演示数据：从者白值与技能为演示用，不代表游戏实际数据"
+  ]
+}

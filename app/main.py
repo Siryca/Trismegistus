@@ -149,7 +149,12 @@ def _run_smart_plan(
     path = Path(scenario_path)
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-        scenario = SmartScenario.from_dict(raw)
+        from agent.smart.roster import looks_like_roster  # noqa: PLC0415
+
+        if not looks_like_roster(raw):
+            scenario = SmartScenario.from_dict(raw)
+        else:
+            scenario = None
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"读取智能通关场景失败: {exc}", file=sys.stderr)
         return 2
@@ -164,6 +169,39 @@ def _run_smart_plan(
         except ValueError:
             print(f"未知智能通关策略: {piece!r}", file=sys.stderr)
             return 2
+
+    if scenario is None:
+        # 自动编队输入（含 members 不含 party）：粗筛 top-K 编队并逐队精算。
+        from agent.smart.roster import (  # noqa: PLC0415
+            SmartRoster,
+            format_roster_report,
+            plan_roster,
+        )
+
+        try:
+            roster = SmartRoster.from_dict(raw)
+        except ValueError as exc:
+            print(f"读取智能通关从者池失败: {exc}", file=sys.stderr)
+            return 2
+        roster_report = plan_roster(roster, strategies=tuple(strategies) or None)
+        roster_text = (
+            json.dumps(roster_report.to_dict(), ensure_ascii=False, indent=2)
+            if as_json
+            else format_roster_report(roster_report)
+        )
+        if output_path:
+            try:
+                Path(output_path).write_text(roster_text + "\n", encoding="utf-8")
+            except OSError as exc:
+                print(f"写入智能通关报告失败: {exc}", file=sys.stderr)
+                return 2
+        else:
+            try:
+                print(roster_text)
+            except OSError as exc:
+                print(f"输出智能通关报告失败（请改用 --smart-out）: {exc}", file=sys.stderr)
+                return 2
+        return 0 if roster_report.options else 1
 
     report = plan_candidates(scenario, strategies=tuple(strategies) or None)
     text = (
