@@ -307,7 +307,7 @@ class TestDemonGammaNavigationAndSelection(unittest.TestCase):
         self.assertEqual(task["name"], "魔神柱战·旋涡γ")
         self.assertTrue(task.get("features"))
         self.assertTrue(any("三回合" in f or "第2回合" in f for f in task["features"]))
-        self.assertEqual(data["version"], "0.19.10")
+        self.assertEqual(data["version"], "0.20.0")
 
 
 class TestDemonGammaBattleScript(unittest.TestCase):
@@ -778,7 +778,7 @@ class TestDemonGammaConfigQueueAndGui(unittest.TestCase):
             page.list.item(0).setSelected(True)
             self.assertEqual(page._demon_runs.value(), 1)
             self.assertEqual(page._demon_fruit.currentData(), "黄金果实")
-            self.assertEqual(APP_VERSION, "0.19.10")
+            self.assertEqual(APP_VERSION, "0.20.0")
 
 
 if __name__ == "__main__":

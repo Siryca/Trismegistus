@@ -3,8 +3,8 @@
   "meta": {
     "schema_version": 2,
     "game": {
-      "timestamp": 1798224682,
-      "utc": "2026-12-25T18:51:22",
+      "timestamp": 1798541164,
+      "utc": "2026-12-29T10:46:04",
       "minimal_app": "2.5.22"
     },
     "source": "chaldea",
@@ -34,9 +34,9 @@
       "Pretender": 14,
       "Beast": 3
     },
-    "built_at": "2026-12-27T11:08:29+00:00",
-    "data_version": "2026-12-25T18:51:22",
-    "checksum": "d79bcc86275b99dc99f0a7ab7a64bd9f445317ad5067ad1cc47ae9a0f1dea0ce"
+    "built_at": "2026-12-29T12:28:09+00:00",
+    "data_version": "2026-12-29T10:46:04",
+    "checksum": "ba6a48289d28ef0e232cf65fb1ad1df44f7030708177f64a6308e1ce1301b711"
   },
   "servants": [
     {

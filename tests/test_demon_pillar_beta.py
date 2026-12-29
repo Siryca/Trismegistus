@@ -245,7 +245,7 @@ class TestDemonBetaNavigationAndSelection(unittest.TestCase):
         self.assertEqual(task["label"], "魔神柱战（终章 2.0 · 阔边帽·默示录 追忆战 β）")
         self.assertTrue(task.get("features"))
         self.assertTrue(any("沿用旋涡γ" in f for f in task["features"]))
-        self.assertEqual(data["version"], "0.19.10")
+        self.assertEqual(data["version"], "0.20.0")
 
     def test_auto_battle_has_beta_gamma_script_alias(self):
         """阔边帽β 沿用旋涡 γ 的 DemonPillarGammaBattle 战斗计划。"""

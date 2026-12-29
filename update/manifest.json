@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "channel": "stable",
-  "resource_version": 202612272054,
-  "min_app_version": "0.19.10",
-  "released_at": "2026-12-27T12:54:04+00:00",
+  "resource_version": 202612292225,
+  "min_app_version": "0.20.0",
+  "released_at": "2026-12-29T14:25:06+00:00",
   "rollout": 100,
   "rollout_salt": "maa-fgo",
-  "notes": "0.19.10：魔神柱γ/β第3回合固定所罗门宝具+支援位/一号位奥尔加玛丽/其他指令卡三级配卡；新增 CommandCards SIFT 手牌归属识别",
+  "notes": "0.20.0：新增智能通关阶段一离线仿真/多策略候选规划核心与 --smart-plan CLI",
   "files": {
     "resource/base/ce_names_cn.json": {
       "sha256": "9f87fbb63cafa8ba9a557d75d4e274ece7f4d5941c0dbe3a73a18b5684887664",
@@ -81,12 +81,12 @@
       "size": 37471
     },
     "data/index/servant_index.json": {
-      "sha256": "091c5b9f3229c7e3ddcfee6a2ab0c4e47af6c49a998d0cc9fb7f184ac33af636",
+      "sha256": "74550f507c4d3f2bfb66eb504aabebcc6cc8c31b05aeacc1a4bad4c98001e24c",
       "size": 175866
     },
     "data/index/atlas_index.json": {
-      "sha256": "ff354a68843a141150375965af0595fa5ebe32de671604ff21a138b66d87753b",
-      "size": 6512938
+      "sha256": "cae0397d1ebecdb2b9f16af5dcc2b080e88045ff409bea3a54f16b760448752d",
+      "size": 6512871
     },
     "data/index/ce_face_index.npz": {
       "sha256": "4c66ceff50020b6c13831547f6667ab7b0ea49fc2e3fdd3b5a3a2c67dcbe0a26",

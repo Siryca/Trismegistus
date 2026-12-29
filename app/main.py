@@ -66,6 +66,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--log-level", default="INFO")
     parser.add_argument("--diag-dll", action="store_true",
                         help="逐个加载 MaaFramework 的 dll 并打印真实错误（排查打包问题）")
+    parser.add_argument(
+        "--smart-plan",
+        metavar="SCENARIO_JSON",
+        help="离线生成智能通关多策略候选方案（无需设备），配合 --smart-strategy / --json",
+    )
+    parser.add_argument(
+        "--smart-strategy",
+        default="",
+        help="智能通关只生成指定策略：fastest/stable/fewest_turns/low_ops/balanced（可逗号分隔）",
+    )
+    parser.add_argument(
+        "--smart-out",
+        default="",
+        help="把智能通关报告写入指定 UTF-8 文件（推荐窗口化 exe 重定向输出时使用）",
+    )
     return parser
 
 
@@ -116,9 +131,69 @@ def _diag_dll() -> int:
     return 0 if failed == 0 else 1
 
 
+def _run_smart_plan(
+    scenario_path: str,
+    strategy_text: str = "",
+    as_json: bool = False,
+    output_path: str = "",
+) -> int:
+    """离线智能通关规划 CLI（不加载 Qt/ADB/MaaFW，可打包后直接运行）。
+
+    窗口化 PyInstaller exe 的 stdout 在部分 PowerShell 捕获方式下不可靠，
+    因此提供 ``output_path``（``--smart-out``）直接写 UTF-8 报告文件。
+    """
+    import json
+
+    from agent.smart import SmartScenario, Strategy, format_report, plan_candidates
+
+    path = Path(scenario_path)
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        scenario = SmartScenario.from_dict(raw)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"读取智能通关场景失败: {exc}", file=sys.stderr)
+        return 2
+
+    strategies: list[Strategy] = []
+    for piece in str(strategy_text or "").replace("，", ",").split(","):
+        text = piece.strip().lower()
+        if not text:
+            continue
+        try:
+            strategies.append(Strategy(text))
+        except ValueError:
+            print(f"未知智能通关策略: {piece!r}", file=sys.stderr)
+            return 2
+
+    report = plan_candidates(scenario, strategies=tuple(strategies) or None)
+    text = (
+        json.dumps(report.to_dict(), ensure_ascii=False, indent=2)
+        if as_json
+        else format_report(report)
+    )
+    if output_path:
+        try:
+            Path(output_path).write_text(text + "\n", encoding="utf-8")
+        except OSError as exc:
+            print(f"写入智能通关报告失败: {exc}", file=sys.stderr)
+            return 2
+    else:
+        try:
+            print(text)
+        except OSError as exc:
+            print(f"输出智能通关报告失败（请改用 --smart-out）: {exc}", file=sys.stderr)
+            return 2
+    return 0 if report.candidates else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     _ensure_utf8_console()
     args = build_parser().parse_args(argv)
+
+    if args.smart_plan:
+        return _run_smart_plan(
+            args.smart_plan, args.smart_strategy, args.json, args.smart_out
+        )
 
     from agent.infra.logging import setup
     from agent.infra.paths import paths as get_paths
