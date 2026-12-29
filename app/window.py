@@ -3433,7 +3433,9 @@ class MainWindow(QMainWindow):
         self._nav_group = QButtonGroup(self)
         self._nav_group.setExclusive(True)
         self._nav_buttons: list[QPushButton] = []
-        for index, text in enumerate(("连接设备", "任务", "运行", "数据资源图鉴", "设置")):
+        for index, text in enumerate(
+            ("连接设备", "任务", "运行", "数据资源图鉴", "智能通关", "设置")
+        ):
             btn = QPushButton(text)
             btn.setObjectName("nav")
             btn.setCheckable(True)
@@ -3458,12 +3460,16 @@ class MainWindow(QMainWindow):
         self._task_page = TaskPage()
         self._run_page = RunPage()
         self._atlas_page = AtlasPage()
+        from app.smart_page import SmartPlanPage
+
+        self._smart_page = SmartPlanPage()
         self._settings_page = SettingsPage()
         for page in (
             self._connection_page,
             self._task_page,
             self._run_page,
             self._atlas_page,
+            self._smart_page,
             self._settings_page,
         ):
             # 每页独立滚动：窗口变窄/变矮时显示滚动条，而不是把控件裁到边框外。

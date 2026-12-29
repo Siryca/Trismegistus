@@ -7,7 +7,11 @@
 - :mod:`agent.smart.bridge`：候选方案 → 现有 ``decider.Action`` / 文本报告。
 """
 
-from agent.smart.bridge import candidate_to_battle_actions, format_report
+from agent.smart.bridge import (
+    candidate_to_battle_actions,
+    format_candidate,
+    format_report,
+)
 from agent.smart.models import (
     DEFAULT_STRATEGIES,
     STRATEGY_DESCRIPTIONS,
@@ -56,6 +60,7 @@ __all__ = [
     "Strategy",
     "WaveSpec",
     "candidate_to_battle_actions",
+    "format_candidate",
     "format_report",
     "plan_candidates",
 ]
