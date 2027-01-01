@@ -3,8 +3,8 @@
   "meta": {
     "schema_version": 2,
     "game": {
-      "timestamp": 1798690048,
-      "utc": "2026-12-31T04:07:28",
+      "timestamp": 1798800710,
+      "utc": "2027-01-01T10:51:50",
       "minimal_app": "2.5.22"
     },
     "source": "chaldea",
@@ -13,16 +13,16 @@
       "servants.2.json": "d9013e4b74a4da8e9004f92fbe20802f",
       "servants.3.json": "3c8235c4e82299df3b8fc0b08d79ba58",
       "servants.4.json": "d52603ecc386ccf84373e7f0b6627f69",
-      "servants.5.json": "5dd928075e82aa5f4a379c3bd048b1b0"
+      "servants.5.json": "13f2d6600b6a0f4589e2581a16fa13fa"
     },
-    "cn_name_count": 477,
-    "servant_count": 477,
+    "cn_name_count": 478,
+    "servant_count": 478,
     "class_counts": {
       "Saber": 59,
       "Archer": 52,
       "Lancer": 57,
       "Rider": 52,
-      "Caster": 54,
+      "Caster": 55,
       "Assassin": 48,
       "Berserker": 49,
       "Shielder": 1,
@@ -34,9 +34,9 @@
       "Pretender": 14,
       "Beast": 3
     },
-    "built_at": "2026-12-31T12:16:41+00:00",
-    "data_version": "2026-12-31T04:07:28",
-    "checksum": "6e17a91686f7c45f8c4610cd323c5c28f6218846ff483bd28849060fe49de387"
+    "built_at": "2027-01-01T12:45:26+00:00",
+    "data_version": "2027-01-01T10:51:50",
+    "checksum": "8c65674e617194bed0b37679359a3c0638325315aa975d033a3b36974c529218"
   },
   "servants": [
     {
@@ -9248,6 +9248,25 @@
         "busters"
       ],
       "atk_max": 8544
+    },
+    {
+      "id": 506200,
+      "no": 490,
+      "name": "蒼崎橙子",
+      "name_cn": "苍崎橙子",
+      "aliases": [
+        "苍崎橙子"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10650
     }
   ]
 }

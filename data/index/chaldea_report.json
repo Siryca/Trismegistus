@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T12:16:41+00:00",
+  "generated_at": "2027-01-01T12:45:26+00:00",
   "chaldea_dir": "chaldea/userdata/game",
-  "data_version": "2026-12-31T04:07:28",
-  "servant_count": 477,
+  "data_version": "2027-01-01T10:51:50",
+  "servant_count": 478,
   "class_counts": {
     "Saber": 59,
     "Archer": 52,
     "Lancer": 57,
     "Rider": 52,
-    "Caster": 54,
+    "Caster": 55,
     "Assassin": 48,
     "Berserker": 49,
     "Shielder": 1,
@@ -21,8 +21,28 @@
     "Pretender": 14,
     "Beast": 3
   },
-  "cn_name_count": 477,
-  "added": [],
+  "cn_name_count": 478,
+  "added": [
+    {
+      "id": 506200,
+      "no": 490,
+      "name": "蒼崎橙子",
+      "name_cn": "苍崎橙子",
+      "aliases": [
+        "苍崎橙子"
+      ],
+      "class": "Caster",
+      "rarity": 5,
+      "cards": [
+        "quick",
+        "arts",
+        "arts",
+        "busters",
+        "busters"
+      ],
+      "atk_max": 10650
+    }
+  ],
   "removed": [],
   "changed": [],
   "warnings": []

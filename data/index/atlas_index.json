@@ -3,23 +3,23 @@
   "meta": {
     "schema_version": 1,
     "source": "chaldea",
-    "data_version": "2026-12-31T04:07:28",
+    "data_version": "2027-01-01T10:51:50",
     "game": {
-      "timestamp": 1798690048,
-      "utc": "2026-12-31T04:07:28",
+      "timestamp": 1798800710,
+      "utc": "2027-01-01T10:51:50",
       "minimal_app": "2.5.22"
     },
     "source_files": {
-      "baseSkills.json": "37f3e6ba249cd09311aeddde86497c68",
-      "baseTds.json": "b66e3c3ce75e69347dab73b84e082a77",
-      "items.json": "3a60884e736c01fd4346d86947c1a39a",
-      "wiki.craftEssences.1.json": "4cf6a7ab6aa8696f71c360548a613f1d",
+      "baseSkills.json": "f3bcd444b9653519a3a45012a886ae9d",
+      "baseTds.json": "13a23d1ca50ca9e60c6f10dc7adb876d",
+      "items.json": "b1fc424503e278a4fd2f54e56c1d150f",
+      "wiki.craftEssences.1.json": "ef7a501fddcce039ba639605e0e64521",
       "wiki.craftEssences.2.json": "28e5a4a5cccb8341d631127fcb1924ae",
       "wiki.craftEssences.3.json": "6938411c83382686fc2c472639aef473",
       "wiki.craftEssences.4.json": "96b01a16179c85312e9a4af59d416dc3",
-      "wiki.craftEssences.5.json": "2f150e799cc0880801df291502fee9ad",
-      "wiki.craftEssences.6.json": "a1f5ad7162480d822d96f31047388531",
-      "wars.1.json": "b5bbedc3e8ed981a2b8b099e8cece267",
+      "wiki.craftEssences.5.json": "19e0758fb3dad0a3c02de9ea19e1e81f",
+      "wiki.craftEssences.6.json": "ba94ed7cb81b1b1dc1dec92bfc9b4360",
+      "wars.1.json": "ade8747d560ccd50c4ca4d96519b767d",
       "wars.2.json": "8ca97dbc82ab07258e77962273dc4264",
       "wars.3.json": "e51a95df2cf03d8ce7dd879d5a6d7375",
       "wars.4.json": "ad8add2143008f08d811ab8676e47ce3",
@@ -29,32 +29,32 @@
       "servants.2.json": "d9013e4b74a4da8e9004f92fbe20802f",
       "servants.3.json": "3c8235c4e82299df3b8fc0b08d79ba58",
       "servants.4.json": "d52603ecc386ccf84373e7f0b6627f69",
-      "servants.5.json": "5dd928075e82aa5f4a379c3bd048b1b0",
+      "servants.5.json": "13f2d6600b6a0f4589e2581a16fa13fa",
       "craftEssences.1.json": "af8acefb38230034412b1f8d3c5adf52",
       "craftEssences.2.json": "382e32b0eea4539747f5885769223ecb",
       "craftEssences.3.json": "86b31ecc88eb94605a2db49263fa9ad7",
       "craftEssences.4.json": "a3de1710a7f30574530ac1c7f89792b3",
       "craftEssences.5.json": "40cb90243f4315406ab44772656f285a",
-      "craftEssences.6.json": "aa742c4bfec2030a531c7f1d0bbd33af",
-      "commandCodes.json": "dc3bc597b3c2a76b612a0802435a0b3c",
+      "craftEssences.6.json": "db2500d028bf6bb4b0be1effe402815e",
+      "commandCodes.json": "ae6bf34bdf8241f9ba634804d9f61662",
       "mysticCodes.json": "379b7d47e59cc8c0e739cebab61d6748",
       "questPhases.1.json": "a956504f92555ce084d2e6512edcbd75",
       "questPhases.2.json": "8d92f4cc2de8f43ff5fec1d000256da9",
       "questPhases.3.json": "b31ae794abb3b5f1da4a7c70f1692691",
       "questPhases.4.json": "419e323ad4fe3d9a95b44f009e2d2d69",
-      "version.json": "7436a8c8707e145eadb45f8102a24558"
+      "version.json": "bd40bfa819e39c74b304691e369c467f"
     },
     "counts": {
-      "servant": 477,
-      "craft_essence": 2757,
-      "command_code": 239,
-      "item": 2006,
+      "servant": 478,
+      "craft_essence": 2763,
+      "command_code": 240,
+      "item": 2012,
       "mystic_code": 28,
       "quest": 343
     },
-    "entry_count": 5850,
-    "built_at": "2026-12-31T12:16:42+00:00",
-    "checksum": "749278f9d50521e2c3b480577795faf9d75991dae4dfe59bf800230b0f1c7288"
+    "entry_count": 5864,
+    "built_at": "2027-01-01T12:45:27+00:00",
+    "checksum": "126941efc86579576662f19749f86f81e8c4d0c10732d6301489c267a4bb23b5"
   },
   "entries": {
     "servant": [
@@ -28677,6 +28677,66 @@
           ]
         ],
         "image": "https://static.atlasacademy.io/JP/Faces/f_5061000.png"
+      },
+      {
+        "id": 506200,
+        "no": 490,
+        "name": "蒼崎橙子",
+        "name_cn": "苍崎橙子",
+        "subtitle": "Caster · ★5",
+        "description": "",
+        "rarity": 5,
+        "tags": [
+          "Caster",
+          "★5"
+        ],
+        "fields": [
+          [
+            "职阶",
+            "Caster"
+          ],
+          [
+            "稀有度",
+            "★5"
+          ],
+          [
+            "Cost",
+            "16"
+          ],
+          [
+            "Lv 上限",
+            "90"
+          ],
+          [
+            "ATK",
+            "10,650"
+          ],
+          [
+            "HP",
+            "15,288"
+          ],
+          [
+            "卡组",
+            "绿卡 蓝卡 蓝卡 红卡 红卡"
+          ],
+          [
+            "宝具",
+            "伽蓝之堂 / 伽蓝之堂 / 伽蓝之堂"
+          ],
+          [
+            "技能",
+            "人偶师 EX / 攻性拟体 A / 空底宇宙 EX"
+          ],
+          [
+            "画师",
+            "こやまひろかず"
+          ],
+          [
+            "CV",
+            "青木瑠璃子"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/Faces/f_5062000.png"
       }
     ],
     "craft_essence": [
@@ -142747,6 +142807,256 @@
         "image": "https://static.atlasacademy.io/JP/EquipFaces/f_93127300.png"
       },
       {
+        "id": 9409840,
+        "no": 2731,
+        "name": "厄除けの一矢",
+        "name_cn": "一箭消灾",
+        "subtitle": "概念礼装 · ★5",
+        "description": "「瞧，这个是消灾的护身符吧？\n　有了它今年就肯定没有任何麻烦啦！」\n\n当真能有这么灵验吗。\n虽然对此半信半疑，但面对那张天真无邪的笑脸，\n也只能一边在心中祈祷今年多少能少一点麻烦，一边报以无奈的笑了。",
+        "rarity": 5,
+        "tags": [
+          "★5"
+        ],
+        "fields": [
+          [
+            "图鉴号",
+            "2731"
+          ],
+          [
+            "稀有度",
+            "★5"
+          ],
+          [
+            "Cost",
+            "12"
+          ],
+          [
+            "ATK",
+            "1,000"
+          ],
+          [
+            "HP",
+            "1,600"
+          ],
+          [
+            "技能效果",
+            "自身のNPを50%チャージした状態でバトルを開始する＆宝具使用時にチャージ段階を1段階分上げる(1回)＆弱体耐性を5%アップ"
+          ],
+          [
+            "最大解放",
+            "自身のNPを60%チャージした状態でバトルを開始する＆宝具使用時にチャージ段階を1段階分上げる(1回)＆弱体耐性を10%アップ"
+          ],
+          [
+            "画师",
+            "yoco"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/EquipFaces/f_94098400.png"
+      },
+      {
+        "id": 9409850,
+        "no": 2732,
+        "name": "明くる年の此方から",
+        "name_cn": "自新年的此方",
+        "subtitle": "概念礼装 · ★4",
+        "description": "即便临近新年，各处都忙得不可开交，\n庙宇的主人依旧不紧不慢地进行着准备。\n\n降下的试炼乃是地狱的洗礼。\n然而，对于那些活在当下，立志奔赴未来的旅人而言，或许就连这个也能成为饯行的赠礼。",
+        "rarity": 4,
+        "tags": [
+          "★4"
+        ],
+        "fields": [
+          [
+            "图鉴号",
+            "2732"
+          ],
+          [
+            "稀有度",
+            "★4"
+          ],
+          [
+            "Cost",
+            "9"
+          ],
+          [
+            "ATK",
+            "1,500"
+          ],
+          [
+            "技能效果",
+            "付与自身毎回合获得4%NP的状态＆暴击威力提升5%＆暴击星集中度提升50%"
+          ],
+          [
+            "最大解放",
+            "付与自身毎回合获得5%NP的状态＆暴击威力提升10%＆暴击星集中度提升100%"
+          ],
+          [
+            "画师",
+            "あんりふれ"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/EquipFaces/f_94098500.png"
+      },
+      {
+        "id": 9409860,
+        "no": 2733,
+        "name": "子羊たちの沈黙",
+        "name_cn": "沉默的羔羊们",
+        "subtitle": "概念礼装 · ★3",
+        "description": "开始只是想救出那些被囚禁的羔羊们。\n可是，即便打开了牧场的大门，\n也没有一只羊试图逃走。\n大家只是默默地在原地一动不动。\n\n于是，我终于明白了。\n原来，大家其实都想让御主亲手为自己剃毛啊。\n\n而我，也只是静静地站在原地，等待着。",
+        "rarity": 3,
+        "tags": [
+          "★3"
+        ],
+        "fields": [
+          [
+            "图鉴号",
+            "2733"
+          ],
+          [
+            "稀有度",
+            "★3"
+          ],
+          [
+            "Cost",
+            "5"
+          ],
+          [
+            "HP",
+            "1,500"
+          ],
+          [
+            "技能效果",
+            "关卡通关时获得的QP增加2027"
+          ],
+          [
+            "最大解放",
+            "关卡通关时获得的QP增加2027 ＋ 自身的强化解除耐性提升2.7%"
+          ],
+          [
+            "画师",
+            "リヨ"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/EquipFaces/f_94098600.png"
+      },
+      {
+        "id": 9312750,
+        "no": 2734,
+        "name": "スノー・クラフト",
+        "name_cn": "雪人",
+        "subtitle": "概念礼装 · ★4",
+        "description": "将松软的新雪当作洁白的毛发，\n再竖起耳朵，一个雪人芙芙便大功告成了。\n\n为新年第一件工作而兴奋呼出的气息，在初日澄蓝的天空下化作白雾袅袅。\n\n据说就连看到雪人完成后忍不住跑上前来的后辈，\n也不禁将这明朗美好的一幕拍了下来。",
+        "rarity": 4,
+        "tags": [
+          "★4"
+        ],
+        "fields": [
+          [
+            "图鉴号",
+            "2734"
+          ],
+          [
+            "稀有度",
+            "★4"
+          ],
+          [
+            "Cost",
+            "9"
+          ],
+          [
+            "HP",
+            "2,027"
+          ],
+          [
+            "技能效果",
+            "付与自身被伤害减免300的状态"
+          ],
+          [
+            "画师",
+            "若林ちひろ(LASENGLE)"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/EquipFaces/f_93127500.png"
+      },
+      {
+        "id": 9810230,
+        "no": 2735,
+        "name": "概念礼装EXPカード：羊を数える",
+        "name_cn": "概念礼装EXP卡：数羊",
+        "subtitle": "概念礼装 · ★4",
+        "description": "这是我做的梦吗\n还是说我才是她做的梦呢\n一旦开始思考这个问题晚上也睡不着了。",
+        "rarity": 4,
+        "tags": [
+          "★4"
+        ],
+        "fields": [
+          [
+            "图鉴号",
+            "2735"
+          ],
+          [
+            "稀有度",
+            "★4"
+          ],
+          [
+            "Cost",
+            "9"
+          ],
+          [
+            "技能效果",
+            "无效果"
+          ],
+          [
+            "画师",
+            "リヨ"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/EquipFaces/f_98102300.png"
+      },
+      {
+        "id": 9312780,
+        "no": 2736,
+        "name": "クライン・ゲート",
+        "name_cn": "克莱因之门",
+        "subtitle": "概念礼装 · ★4",
+        "description": "女人是所谓的天才。\n其智慧水准、精神构造、灵魂基础，\n都可谓是所处时代的最前沿。\n但惟有肉体的基础设计，\n没能触及神秘的最深处。\n\n因为魔术回路的品质超群却无法长时间运作，\n理性总是在咏唱超过两小节时阻止她，说『不该如此』。\n\n女人是所谓的怪人。\n对于“不该进行两小节以上的咏唱”\n这一自身的缺陷，\n她却将结论偷换成了\n“把所有咏唱都变成两小节以下就好了”。\n\n女人总是能将思维逆转颠倒。\n她并不认可『自身』的独一性，\n而是将之视作量产品，并不认为有什么特别之处。\n如果存在『无法抵达』的位置，\n便将它改换成『位于内在之物』。\n\n这便是其轨迹之一。\n通过创造能够容纳一切的容器，\n来对抗包含一切的「　」。\n\n虽然最终结果也不过是诞生出了一位恶魔，\n但她却暗自笑道，“这样也挺有意思”。\n「如果厌倦了人生，就跳进这个容器里试试吧。\n　这样一来你随时都能见到我，\n　我也能随时、随心所欲地占有你了。」\n女人是所谓的天才、怪人，\n还拥有执着忘我，不长记性的性格。\n也就是说，\n让自己中意的人感到惊奇，对她来说是桩毕生的事业。",
+        "rarity": 4,
+        "tags": [
+          "★4"
+        ],
+        "fields": [
+          [
+            "图鉴号",
+            "2736"
+          ],
+          [
+            "稀有度",
+            "★4"
+          ],
+          [
+            "Cost",
+            "9"
+          ],
+          [
+            "ATK",
+            "100"
+          ],
+          [
+            "HP",
+            "100"
+          ],
+          [
+            "技能效果",
+            "苍崎橙子(Caster)装备时，自身的宝具威力提升30%＆付与「NP为0%时，攻击造成伤害前，自身的攻击力提升20%(1次)」的状态"
+          ],
+          [
+            "画师",
+            "東山雄勢"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/EquipFaces/f_93127800.png"
+      },
+      {
         "id": 90086002,
         "no": 102019,
         "name": "简中版3周年纪念",
@@ -150361,6 +150671,33 @@
           ]
         ],
         "image": "https://static.atlasacademy.io/JP/CommandCodes/c_8402420.png"
+      },
+      {
+        "id": 8402430,
+        "no": 240,
+        "name": "羊飼いの王",
+        "name_cn": "牧羊人之王",
+        "subtitle": "指令纹章 · ★3",
+        "description": "やあ、待たせたねみんな！\nちょっと遅刻したようだけど\nそこは大目に見てくれるかな？\nこれでも急いだんだ、\n羊たちにあまり無理はさせたくなくてね。\n\nいやいや、そんな事より本題だ。\n今回の相手は……なるほど防衛か。\n安心していい、僕の得意分野だ。\n\nまあ本音を言うと、\n非効率的な荒事はごめんなんだけど、\n避けられないなら仕方ない。\n手早く終わらせて帰って休むのが\nお互いにとって幸福だとも。\nああ、美女の添い寝があると更にいいな！",
+        "rarity": 3,
+        "tags": [
+          "★3"
+        ],
+        "fields": [
+          [
+            "图鉴号",
+            "240"
+          ],
+          [
+            "稀有度",
+            "★3"
+          ],
+          [
+            "画师",
+            "鈴木翔子(LASENGLE)"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/CommandCodes/c_8402430.png"
       }
     ],
     "item": [
@@ -158087,6 +158424,33 @@
         "image": "https://static.atlasacademy.io/JP/Items/10000.png"
       },
       {
+        "id": 10116,
+        "no": 10116,
+        "name": "1月交換券(2027)",
+        "name_cn": "1月交换券(2027 JP)",
+        "subtitle": "道具 · 选择券",
+        "description": "5種類の素材アイテムの中から一つと交換ができます。",
+        "rarity": 0,
+        "tags": [
+          "选择券"
+        ],
+        "fields": [
+          [
+            "类型",
+            "选择券"
+          ],
+          [
+            "背景",
+            "silver"
+          ],
+          [
+            "道具 ID",
+            "10116"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/Items/10000.png"
+      },
+      {
         "id": 80059,
         "no": 80059,
         "name": "オルテナウス開放権",
@@ -165537,6 +165901,33 @@
           ]
         ],
         "image": "https://static.atlasacademy.io/JP/Coins/506100.png"
+      },
+      {
+        "id": 50620001,
+        "no": 50620001,
+        "name": "サーヴァントコイン",
+        "name_cn": "从者币",
+        "subtitle": "道具 · 从者硬币",
+        "description": "【サーヴァント強化素材】\nサーヴァントの霊基のカケラ。",
+        "rarity": 0,
+        "tags": [
+          "从者硬币"
+        ],
+        "fields": [
+          [
+            "类型",
+            "从者硬币"
+          ],
+          [
+            "背景",
+            "silver"
+          ],
+          [
+            "道具 ID",
+            "50620001"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/Coins/506200.png"
       },
       {
         "id": 60010001,
@@ -196859,6 +197250,33 @@
         "image": "https://static.atlasacademy.io/JP/Items/94065901.png"
       },
       {
+        "id": 94138228,
+        "no": 94138228,
+        "name": "星見のティーポット",
+        "name_cn": "占星茶壶",
+        "subtitle": "道具 · 羁绊道具",
+        "description": "【絆ブーストアイテム】\nクエストクリア時のパーティ全体(控え含む)の\n絆獲得量を2倍にする。\n(絆を獲得できないクエストでは消費されない)\n\n※使用期限 [endedAt]",
+        "rarity": 0,
+        "tags": [
+          "羁绊道具"
+        ],
+        "fields": [
+          [
+            "类型",
+            "羁绊道具"
+          ],
+          [
+            "背景",
+            "silver"
+          ],
+          [
+            "道具 ID",
+            "94138228"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/Items/94065901.png"
+      },
+      {
         "id": 94138501,
         "no": 94138501,
         "name": "ホーリープレート",
@@ -201881,6 +202299,60 @@
         "image": "https://static.atlasacademy.io/JP/Items/94054401.png"
       },
       {
+        "id": 94167301,
+        "no": 94167301,
+        "name": "お正月2027交換券",
+        "name_cn": "",
+        "subtitle": "道具 · 选择券",
+        "description": "【イベント交換アイテム】\n2027年のお正月を祝う、めでたい交換券。",
+        "rarity": 0,
+        "tags": [
+          "选择券"
+        ],
+        "fields": [
+          [
+            "类型",
+            "选择券"
+          ],
+          [
+            "背景",
+            "gold"
+          ],
+          [
+            "道具 ID",
+            "94167301"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/Items/94092201.png"
+      },
+      {
+        "id": 94168001,
+        "no": 94168001,
+        "name": "霊脈石",
+        "name_cn": "灵脉石",
+        "subtitle": "道具 · 续关道具",
+        "description": "【コンティニューアイテム】\n メインストーリーのバトルにおいて\n パーティ全滅時に使用することで、\n パーティを全員復活させることができる。\n \n ※使用期限 [endedAt]",
+        "rarity": 0,
+        "tags": [
+          "续关道具"
+        ],
+        "fields": [
+          [
+            "类型",
+            "续关道具"
+          ],
+          [
+            "背景",
+            "gold"
+          ],
+          [
+            "道具 ID",
+            "94168001"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/JP/Items/94054401.png"
+      },
+      {
         "id": 94564705,
         "no": 94564705,
         "name": "Stargazer's Teapot",
@@ -201930,6 +202402,33 @@
           [
             "道具 ID",
             "94564706"
+          ]
+        ],
+        "image": "https://static.atlasacademy.io/NA/Items/94065901.png"
+      },
+      {
+        "id": 94564707,
+        "no": 94564707,
+        "name": "Stargazer's Teapot",
+        "name_cn": "",
+        "subtitle": "道具 · 羁绊道具",
+        "description": "\"Bond Boost Item\"\nDoubles Bond gained for entire party (including sub-members) when completing quests.\n(Not consumed during quests where Bond cannot be obtained)\n\n* Can be used until 2027/03/01 19:59 PST",
+        "rarity": 0,
+        "tags": [
+          "羁绊道具"
+        ],
+        "fields": [
+          [
+            "类型",
+            "羁绊道具"
+          ],
+          [
+            "背景",
+            "silver"
+          ],
+          [
+            "道具 ID",
+            "94564707"
           ]
         ],
         "image": "https://static.atlasacademy.io/NA/Items/94065901.png"
