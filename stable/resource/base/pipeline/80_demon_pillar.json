@@ -1,0 +1,99 @@
+{
+  "魔神柱-调度": {
+    "doc": "「魔神柱战」任务入口（任务页运行次数 1~99 由客户端/CLI 在外层重复整条流程）。\n\n目标关卡：终章 2.0「人理许称天球 马里斯·迦勒底亚斯」→ Lostbelt No.3 →「马亚尔·永恒 追忆战 δ」（默认 δ 难度，按标题尾部难度 OCR 识别 δ 定位，不再假设列表第一行；AP40）。\n\n链路：魔神柱-续战入口（Custom demon_run_entry：若上一轮胜利后选了「连续出击」并停在助战选择页，则重新登记任务级助战/固定打法脚本并直接改道「助战-选择」；否则走正常归位流程）→ 魔神柱-归位（ensure_home 任意界面回主界面，支持 Ordeal Call 地图「管理室」）→ 魔神柱-确认主界面（main_ui 锚点）→ 魔神柱-进入副本（Custom goto_demon_pillar）→ 魔神柱-选关卡（Custom select_demon_quest：AP<40 时按魔神柱设置自动吃指定果实补体力，OCR 右侧列表定位 δ 难度行）→ 助战-选择（任务级指定助战优先，留空走全局）→ 战斗-识别出战从者 → 战斗-点开始任务 → 战斗-进入战斗（auto_battle；非最终轮胜利后在连续出击弹窗选「连续出击」，AP 不足则关闭回首页由下一轮补体力；收尾支持 Ordeal Call 地图「管理室」回终端首页）。",
+    "next": [
+      "魔神柱-续战入口"
+    ],
+    "max_hit": 1
+  },
+  "魔神柱-续战入口": {
+    "doc": "魔神柱每轮入口的连续作战路由（Custom Action demon_run_entry）。运行次数 > 1 时，上一轮胜利后在「是否连续进行同一关卡？」弹窗点「连续出击」并停在助战选择页；本节点检测到连续作战就绪标记且画面确为助战选择页，就重新登记任务级指定助战与固定两回合打法脚本，并 override_next 直接进入「助战-选择」，跳过归位/进本/选关；否则走默认 next「魔神柱-归位」完整流程。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "demon_run_entry"
+      }
+    },
+    "post_delay": 400,
+    "next": [
+      "魔神柱-归位"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱-归位": {
+    "doc": "把界面归位到主界面（Custom Action ensure_home）：支持从 Lostbelt 地图 / Ordeal Call 地图的「返回」逐层退回，从关卡列表「关闭」退回，以及弹窗/登录页等归位；认不出画面只等待不乱点。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "ensure_home"
+      }
+    },
+    "post_delay": 800,
+    "focus": {
+      "Node.Action.Succeeded": "已归位到主界面"
+    },
+    "next": [
+      "魔神柱-确认主界面"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱-确认主界面": {
+    "doc": "显式确认主界面锚点（左上「通知」标签）。识别不到说明没归位成功，直接失败而不是在状态不明时往下点。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "main_ui.png",
+        "roi": [
+          40,
+          0,
+          140,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "魔神柱-进入副本"
+    ]
+  },
+  "魔神柱-进入副本": {
+    "doc": "终章 2.0 魔神柱战进本导航（Custom Action goto_demon_pillar）：主界面/Ordeal Call 地图点「终章」入口 → Lostbelt 地图 OCR 找 Lostbelt-No.3 晶簇（不硬记坐标，当前屏看不到就按实测序列平移，每次滑动后重新 OCR）→ 右侧面板出现「马亚尔·永恒 追忆战」行即成功。失败交给 on_error 页面回退。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "goto_demon_pillar"
+      }
+    },
+    "post_delay": 800,
+    "next": [
+      "魔神柱-选关卡"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱-选关卡": {
+    "doc": "在已打开的「马亚尔·永恒 追忆战」面板选目标关卡（Custom Action select_demon_quest）：OCR 右侧面板所有含「马亚尔」+「追忆战」的标题行，对每行标题尾部再做难度 OCR 识别 δ（2026-12-26 列表顶部新增「追忆战 5 / ε」，δ 不再固定第一行；优先直接读 δ，其次用 ε 的下一行 / γ 的上一行 / 5 的下两行推断；可见行无法确定 δ 时向上滚动列表继续找，仍无法确定则 fail-closed 不点，避免误选其它难度）；点击行内右侧空白区。先 OCR 左下行动力，AP<40 时按「魔神柱战设置」里的指定果实（默认黄金果实）自动补体力（RefillAp 等待确认弹窗消失并验证行动力回复页已关闭后才返回），补完轮询等待面板恢复并重读 AP 确认足够再点选关（不点进 AP 回复弹窗）。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "select_demon_quest"
+      }
+    },
+    "post_delay": 1500,
+    "next": [
+      "助战-选择",
+      "战斗-识别出战从者"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "体力合成": {
+    "doc": "体力合成入口：主界面点行动力条「+」→ 行动力回复页 → 兑换青铜树苗 → 点「最大」→「交换」→ 关闭成功弹窗 → 回主界面。\n\n前置：AP ≥ 40 且青铜树苗 ≥ 1；AP 不足 40 时「最大」会是 0，交换按钮不可用，任务会在「确认完成」失败。\n\n模板全部来自 2026-12-12 国服实机 1280×720 抓帧（见 templates.json 的 stamina/*）。不依赖 OCR 读 AP 数字，也不写死点击坐标。",
+    "next": [
+      "体力合成-归位"
+    ],
+    "max_hit": 1
+  },
+  "体力合成-归位": {
+    "doc": "先把界面送回主界面。ensure_home 已能关闭行动力回复页、兑换弹窗和兑换成功弹窗，因此从任意页面点「体力合成」都能重新开始。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "ensure_home"
+      }
+    },
+    "post_delay": 500,
+    "next": [
+      "体力合成-确认主界面"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "体力合成-确认主界面": {
+    "doc": "显式再确认一次主界面。action 力加号模板在弹窗遮罩下也可见，不能单独当页面锚点；这一步保证后面点「+」时确实在主界面。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "main_ui.png",
+        "roi": [
+          40,
+          0,
+          140,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "体力合成-打开行动力回复"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "体力合成-打开行动力回复": {
+    "doc": "点主界面左下行动力条上的「+」。模板只裁金色菱形加号，ROI 限定在底部左侧，避免点到从者头像/令咒。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "stamina/plus_zh.png",
+        "roi": [
+          130,
+          650,
+          80,
+          70
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 1000,
+    "focus": {
+      "Node.Action.Succeeded": "已点击行动力加号"
+    },
+    "next": [
+      "体力合成-确认回复页"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "体力合成-确认回复页": {
+    "doc": "行动力回复页锚点：标题「行动力回复」。识别不到说明加号没点开，直接失败，不在主界面乱点。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "stamina/recover_title_zh.png",
+        "roi": [
+          450,
+          10,
+          380,
+          80
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "focus": {
+      "Node.Recognition.Succeeded": "已进入行动力回复页"
+    },
+    "next": [
+      "体力合成-点击兑换树苗"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "体力合成-点击兑换树苗": {
+    "doc": "点右下角「兑换青铜树苗」。模板只裁按钮文字行，不含会随剩余次数变化的数字。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "stamina/exchange_tree_btn_zh.png",
+        "roi": [
+          760,
+          560,
+          340,
+          100
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 1000,
+    "focus": {
+      "Node.Action.Succeeded": "已点击兑换青铜树苗"
+    },
+    "next": [
+      "体力合成-确认兑换页"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "体力合成-确认兑换页": {
+    "doc": "兑换页锚点：顶部道具名「青铜果实」。识别不到说明没进兑换弹窗，直接失败。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "stamina/tree_title_zh.png",
+        "roi": [
+          420,
+          50,
+          300,
+          90
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "focus": {
+      "Node.Recognition.Succeeded": "已进入青铜果实兑换页"
+    },
+    "next": [
+      "体力合成-拖到最大"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "体力合成-拖到最大": {
+    "doc": "把数量滑条拖到最右端，等价于点「最大」。蓝色三角是 +1，且它的命中区与滑条右端重叠：AP 148 时点 (915,309) 会把默认的 3 拖成 2（实机 2026-12-12 用户复现）。这里从滑条内开始拖到右端，不点三角。",
+    "action": {
+      "type": "Swipe",
+      "param": {
+        "begin": [
+          780,
+          285,
+          40,
+          30
+        ],
+        "end": [
+          [
+            850,
+            300,
+            1,
+            1
+          ]
+        ],
+        "duration": 700
+      }
+    },
+    "post_delay": 500,
+    "focus": {
+      "Node.Action.Succeeded": "已把兑换数量拖到最大"
+    },
+    "next": [
+      "体力合成-点击交换"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "体力合成-点击交换": {
+    "doc": "点底部「交换」。此时数量已经最大；AP 不足 40 时按钮不可用，点了也不会成功，下一步确认会失败，不会假装成功。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "stamina/exchange_btn_zh.png",
+        "roi": [
+          650,
+          530,
+          300,
+          110
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 1500,
+    "focus": {
+      "Node.Action.Succeeded": "已点击交换"
+    },
+    "next": [
+      "体力合成-确认完成"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "体力合成-确认完成": {
+    "doc": "成功弹窗锚点：「成功获得」。只认这一行，不认「青铜果实 x2」里的动态数量。识别不到说明交换没生效（常见原因：AP 不足 40 / 树苗为 0），任务失败。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "stamina/done_title_zh.png",
+        "roi": [
+          480,
+          180,
+          340,
+          100
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "focus": {
+      "Node.Recognition.Succeeded": "兑换成功"
+    },
+    "next": [
+      "体力合成-关闭完成"
+    ]
+  },
+  "体力合成-关闭完成": {
+    "doc": "关闭成功弹窗。关闭后回到行动力回复页（实测 2026-12-12）。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "stamina/close_btn_zh.png",
+        "roi": [
+          520,
+          540,
+          300,
+          110
+        ],
+        "threshold": 0.92
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          600,
+          535,
+          80,
+          50
+        ]
+      }
+    },
+    "post_wait_freezes": 1200,
+    "next": [
+      "体力合成-关闭回复页"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "体力合成-关闭回复页": {
+    "doc": "关闭行动力回复页。按钮在底部中央，识别不到说明关闭成功弹窗后没回到回复页；直接失败，不盲点。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "stamina/close_recover_btn_zh.png",
+        "roi": [
+          500,
+          560,
+          300,
+          100
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          600,
+          590,
+          80,
+          50
+        ]
+      }
+    },
+    "post_wait_freezes": 800,
+    "next": [
+      "体力合成-收尾归位"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "体力合成-收尾归位": {
+    "doc": "终点再把界面送到主界面，保证任务起点和终点一致；也兜住「关闭回复页后还有公告弹窗」的情况。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "ensure_home"
+      }
+    },
+    "post_delay": 300,
+    "next": []
+  }
+}

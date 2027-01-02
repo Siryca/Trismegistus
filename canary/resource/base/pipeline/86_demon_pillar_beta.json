@@ -1,0 +1,108 @@
+{
+  "魔神柱β-调度": {
+    "doc": "「魔神柱战·阔边帽β」任务入口（任务页运行次数 1~99 或无限次数由客户端/CLI 在外层展开）。\n\n目标关卡：终章 2.0「人理许称天球 马里斯·迦勒底亚斯」→ Lostbelt No.2 →「阔边帽·默示录 追忆战 β」（该魔神柱第五个难度，按标题尾部难度 OCR 识别 β；列表 β 下方可能新增 α，可作为相邻行推断依据；AP40）。\n\n链路：魔神柱β-续战入口（Custom demon_run_entry，参数 quest=beta：若上一轮胜利后已选择连续出击并停在助战选择页，则重新登记任务级助战与 demon_pillar_beta 脚本并直接改道「助战-选择」，否则走正常归位流程）→ 魔神柱β-归位（ensure_home）→ 魔神柱β-确认主界面 → 魔神柱β-进入副本（Custom goto_demon_pillar，Lostbelt-No.2 晶簇，当前屏看不到时按实测序列平移，标签贴左边缘被裁切时继续向右平移）→ 魔神柱β-选关卡（Custom select_demon_quest，OCR 右侧面板「阔边帽/默示录 + 追忆战」行并按尾部 OCR 定位 β；AP<40 自动吃本任务设置的果实补体力）→ 助战-选择（本任务指定助战优先，留空走全局）→ 战斗-识别出战从者 → 战斗-点开始任务 → 战斗-进入战斗（auto_battle 按 demon_pillar_beta 沿用旋涡γ三回合固定打法脚本；非最终轮连续作战，AP 不足时自动吃果实后直接回助战选择页）→ 收尾回主界面。",
+    "next": [
+      "魔神柱β-续战入口"
+    ],
+    "max_hit": 1
+  },
+  "魔神柱β-续战入口": {
+    "doc": "阔边帽β 每轮入口的连续作战路由（Custom Action demon_run_entry，quest=beta）。运行次数 > 1 或无限次数时，上一轮胜利后在连续出击弹窗选择「连续出击」（体力不足则自动吃果实）并停在助战选择页；本节点检测到连续作战就绪且画面确为助战选择页，就重新登记阔边帽β任务级指定助战与 demon_pillar_beta 脚本，并 override_next 直接进入「助战-选择」；否则走默认 next「魔神柱β-归位」完整流程。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "demon_run_entry",
+        "custom_action_param": {
+          "quest": "beta"
+        }
+      }
+    },
+    "post_delay": 400,
+    "next": [
+      "魔神柱β-归位"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱β-归位": {
+    "doc": "把界面归位到主界面（Custom Action ensure_home）：支持从 Lostbelt 地图 / Ordeal Call 地图的「返回」或「管理室」逐层退回，从关卡列表「关闭」退回，以及弹窗/登录页等归位；认不出画面只等待不乱点。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "ensure_home"
+      }
+    },
+    "post_delay": 800,
+    "focus": {
+      "Node.Action.Succeeded": "已归位到主界面"
+    },
+    "next": [
+      "魔神柱β-确认主界面"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱β-确认主界面": {
+    "doc": "显式确认主界面锚点（左上「通知」标签）。识别不到说明没归位成功，直接失败而不是在状态不明时往下点。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "main_ui.png",
+        "roi": [
+          40,
+          0,
+          140,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "魔神柱β-进入副本"
+    ]
+  },
+  "魔神柱β-进入副本": {
+    "doc": "终章 2.0 阔边帽β 进本导航（Custom Action goto_demon_pillar，quest=beta）：主界面/Ordeal Call 地图点「终章」入口 → Lostbelt 地图 OCR 找 Lostbelt-No.2 晶簇（不硬记坐标；按实测序列平移，No.2 可能贴左边缘被裁切，自动追加向右拖动，每次滑动后重新 OCR，看到完整标签就停止）→ 右侧面板出现「阔边帽·默示录 追忆战」行即成功。失败交给 on_error 页面回退。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "goto_demon_pillar",
+        "custom_action_param": {
+          "quest": "beta"
+        }
+      }
+    },
+    "post_delay": 800,
+    "next": [
+      "魔神柱β-选关卡"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  },
+  "魔神柱β-选关卡": {
+    "doc": "在已打开的「阔边帽·默示录 追忆战」面板选目标关卡 β（Custom Action select_demon_quest，quest=beta）：OCR 右侧面板所有含「阔边帽/默示录」+「追忆战」的标题行（同一行被 OCR 拆成两个框时先合并），对每行标题尾部再做难度 OCR 识别 β（兼容 OCR 读成 B；也支持按固定顺序 5→ε→δ→γ→β→α 从相邻已识别行换算，β 下方 α 可作为参考）；可见行无法确定时先向下滚动列表查找（仍找不到再向上滚），仍无法确定则 fail-closed 不点，避免误选其它难度；点击行内右侧空白区。先 OCR 左下行动力，AP<40 时按本任务「魔神柱战设置」里的指定果实（默认黄金果实）自动补体力，补完等待面板恢复并确认 AP 足够再选关。",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "select_demon_quest",
+        "custom_action_param": {
+          "quest": "beta"
+        }
+      }
+    },
+    "post_delay": 1500,
+    "next": [
+      "助战-选择",
+      "战斗-识别出战从者"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  }
+}

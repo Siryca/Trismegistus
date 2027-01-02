@@ -1,0 +1,216 @@
+{
+  "战斗-识别出战从者": {
+    "doc": "队伍确认页：一次截图识别全部 6 格从者与礼装（固定槽位 + 职阶候选 + NarrowFigures ORB）。结果写入进程级单例，供后续 auto_battle 查技能顺序配置。识别不到的格子记空（fail-closed），该位回退默认全开。新流程不点详情页、不改变页面状态。若用户停在「配置变更/队伍编制」页（按钮是「决定」而不是「开始任务」），由并行节点「战斗-识别出战从者-配置变更」接管。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "battle/开始任务.png",
+        "roi": [
+          1060,
+          620,
+          200,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "identify_formation",
+        "custom_action_param": {
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      }
+    },
+    "next": [
+      "战斗-点开始任务"
+    ]
+  },
+  "战斗-识别出战从者-配置变更": {
+    "doc": "队伍编制/配置变更页：右下角是「决定」而非「开始任务」。同样一次截图识别 6 格从者与礼装；识别后点「决定」进入战斗。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "battle/编队决定.png",
+        "roi": [
+          1060,
+          620,
+          200,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "identify_formation",
+        "custom_action_param": {
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      }
+    },
+    "next": [
+      "战斗-点决定"
+    ]
+  },
+  "战斗-点决定": {
+    "doc": "队伍编制/配置变更页点右下角「决定」进入战斗。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "battle/编队决定.png",
+        "roi": [
+          1060,
+          620,
+          200,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 1200,
+    "timeout": 60000,
+    "next": [
+      "战斗-进入战斗"
+    ]
+  },
+  "战斗-点开始任务": {
+    "doc": "点编队确认页右下角「开始任务」进入战斗。识别复用同一个锚点，点击用识别中心，不写死坐标。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "battle/开始任务.png",
+        "roi": [
+          1060,
+          620,
+          200,
+          90
+        ],
+        "threshold": 0.95
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": 1200,
+    "timeout": 60000,
+    "next": [
+      "战斗-进入战斗"
+    ]
+  },
+  "战斗-进入战斗": {
+    "doc": "战斗画面（技能阶段指示灯命中）：运行 auto_battle 战斗引擎，读取出战从者映射与技能顺序配置，跑完整场。战斗引擎内部自行判定阶段并决策，pipeline 只在入口触发一次。⚠ next 指向收尾链路：战斗结束后必须把界面送回主界面（ADR-014），否则流程停在结算页，下次运行还得从头手工导航。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "battle/scene_main_battle.png",
+        "roi": [
+          1000,
+          470,
+          260,
+          120
+        ],
+        "threshold": 0.98,
+        "green_mask": true
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "auto_battle",
+        "custom_action_param": {
+          "max_turns": 40
+        }
+      }
+    },
+    "next": [
+      "收尾-调度"
+    ]
+  },
+  "编队-点加助战": {
+    "doc": "队伍确认页：点助战位的「+助战」红字按钮打开助战选择页。⚠ 助战位不固定在第 N 格（1~6 格都可能是），判据是「从者职阶图标右侧有『助战』二字标记」的那一格；这个按钮就出现在当前要填的助战位上。模板 support/btn_add_support.png（实测 1.000 vs 噪声 ≤0.353）。⚠ ROI 必须**覆盖整行 6 格**：旧版只写 x470~650，只有助战位恰好在第 3 格时才命中，换到别的格就永远点不到（ADR-017）。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "support/btn_add_support.png",
+        "roi": [
+          0,
+          150,
+          1280,
+          80
+        ],
+        "threshold": 0.85
+      }
+    },
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 1500,
+    "next": [
+      "助战-选择"
+    ]
+  },
+  "助战-选择": {
+    "doc": "助战选择页：运行 select_support 动作，按候选链挑一条助战并**点它的从者名**完成选择。⚠ 确认助战是点从者名（点一下即填入助战位并返回队伍确认页）；右侧那个「助战确认人」是查看该好友各职阶助战位都放了谁的信息按钮，**不是确认键**。候选链由 custom_action_param 传入，缺省时退回「任意一条」。候选顺序：每日任务设置里的「指定助战」（从者/礼装/好友，select_daily_quest 选关成功后写入、这里取走即清空）→ 设置页「助战选择」的全局偏好 → pipeline 默认候选。⚠ 原来 next 是空的——选完助战链路就断了（后面「识别出战从者」「开始任务」永远不会被触发）。现在接回编队页继续走。",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "助战选择界面标记.png",
+        "roi": [
+          980,
+          0,
+          320,
+          75
+        ],
+        "threshold": 0.9
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "select_support",
+        "custom_action_param": {
+          "candidates": [
+            {
+              "class_name": "Caster"
+            },
+            {
+              "source": "guest"
+            },
+            {
+              "source": "any"
+            }
+          ]
+        }
+      }
+    },
+    "post_delay": 1200,
+    "next": [
+      "战斗-进入战斗",
+      "战斗-识别出战从者",
+      "战斗-识别出战从者-配置变更"
+    ],
+    "on_error": [
+      "页面回退"
+    ]
+  }
+}
