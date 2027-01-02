@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T12:45:26+00:00",
+  "generated_at": "2027-01-02T11:25:50+00:00",
   "chaldea_dir": "chaldea/userdata/game",
-  "data_version": "2027-01-01T10:51:50",
+  "data_version": "2027-01-01T19:59:15",
   "servant_count": 478,
   "class_counts": {
     "Saber": 59,
@@ -22,27 +22,7 @@
     "Beast": 3
   },
   "cn_name_count": 478,
-  "added": [
-    {
-      "id": 506200,
-      "no": 490,
-      "name": "蒼崎橙子",
-      "name_cn": "苍崎橙子",
-      "aliases": [
-        "苍崎橙子"
-      ],
-      "class": "Caster",
-      "rarity": 5,
-      "cards": [
-        "quick",
-        "arts",
-        "arts",
-        "busters",
-        "busters"
-      ],
-      "atk_max": 10650
-    }
-  ],
+  "added": [],
   "removed": [],
   "changed": [],
   "warnings": []
